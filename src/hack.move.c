@@ -264,7 +264,7 @@ static int enter_door(pos_t newpos, unsigned to_type)
                 }
                 break;
             case ROOM_COLORS:
-                if (u_blind == 0 && (u_lamps != 0 || (cell_fl(newpos) & 0x10) != 0))
+                if (u_blind == 0 && (u_lamps != 0 || (cell_fl(newpos) & CF_LIT) != 0))
                     pline("This room is painted in strange colors.");
                 break;
             case ROOM_BOMB:
@@ -355,7 +355,7 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
     if (entering_door) nomul(0);
     if (xupstair == newpos || newpos == xdnstair) nomul(0);
 
-    if (u_blind != 0 || (u_lamps == 0 && (cell_fl(newpos) & 0x10) == 0))
+    if (u_blind != 0 || (u_lamps == 0 && (cell_fl(newpos) & CF_LIT) == 0))
         return;
 
     /* perpendicular step and "diagonal" flag for the current direction */
@@ -364,8 +364,8 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
         if (side[k].dir == adir) { perp = side[k].perp; diag = side[k].diag; break; }
 
     if (run_mode == 3) {
-        if ((cell_fl(newpos + u_dir) & 0x80) == 0 && (cell_fl(newpos + perp) & 0x80) == 0 &&
-            (cell_fl(newpos - perp) & 0x80) == 0) {
+        if ((cell_fl(newpos + u_dir) & CF_OBJ) == 0 && (cell_fl(newpos + perp) & CF_OBJ) == 0 &&
+            (cell_fl(newpos - perp) & CF_OBJ) == 0) {
             unsigned char c[5];
             const unsigned char *cp;
             int n;
@@ -539,8 +539,8 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
             prl1(newpos + u_dir, u_dir, newsym);
             prl1(oldpos - u_dir, -u_dir, maybe_unsee);
         }
-        if ((cell_fl(oldpos) & 0x10) == 0) {
-            if ((cell_fl(newpos) & 0x10) == 0) {
+        if ((cell_fl(oldpos) & CF_LIT) == 0) {
+            if ((cell_fl(newpos) & CF_LIT) == 0) {
                 if (u_lamps != 0 && entering_door) {
                     newsym(newpos - 23);
                     newsym(newpos + 23);
@@ -550,7 +550,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
             } else {
                 vision_on();
             }
-        } else if ((cell_fl(newpos) & 0x10) == 0) {
+        } else if ((cell_fl(newpos) & CF_LIT) == 0) {
             vision_off(oldpos, 1);
             if (u_lamps != 0) {
                 prl1(newpos - u_dir, -u_dir, newsym);
@@ -558,7 +558,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
             }
         }
     }
-    if (u_blind != 0 || (u_lamps == 0 && (cell_fl(oldpos) & 0x10) == 0)) {
+    if (u_blind != 0 || (u_lamps == 0 && (cell_fl(oldpos) & CF_LIT) == 0)) {
         unsigned fl = levl[oldpos].fl;
         levl[oldpos].fl = (unsigned char)(fl & BITS_NOT(CF_CANSEE));
         if ((fl & CF_SEEN) == 0)
@@ -662,7 +662,7 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
             o->opos = np;
             if (cell_typ(np) != CT_ROOM)
                 list_unlink_free(&fobj, o);   /* GUESS: display below uses the saved values */
-            if ((cell_fl(np) & 0x20) == 0)
+            if ((cell_fl(np) & CF_CANSEE) == 0)
                 levl[np].fl |= CF_OBJ;
             else
                 set_glyph(np, glyph);
@@ -687,7 +687,7 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
             m = mon_at(start + adv);
             if (m != NULL)
                 rloc(m);
-            if ((cell_fl(u_pos) & 0x10) == 0)
+            if ((cell_fl(u_pos) & CF_LIT) == 0)
                 prl1(u_pos - adv, -adv, maybe_unsee);
             u_pos += adv;
             fl2 = cell_fl(u_pos);
