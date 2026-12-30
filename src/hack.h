@@ -358,5 +358,6 @@ void *alloc(unsigned n);
 #include "hack.move.h"
 #include "hack.inv.h"
 #include "hack.pri.h"
+#include "hack.save.h"
 
 #endif /* HACK_H */

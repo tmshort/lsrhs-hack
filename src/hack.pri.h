@@ -46,4 +46,9 @@ void scr_clreol(void);          /* EXE ef86: blank to the end of the line; on ro
 void wait_for_space(void);      /* EXE f34e: wait for space, return or newline (used after --More--) */
 void scr_clear(void);           /* EXE ef39: clear the screen and reset the message-line state */
 
+/* EXE f063 "cornline" -- the corner text list used for inventories, menus and help.
+ * cornline(fmt, ...) appends a formatted line to the list; cornline(NULL, wait) ends it
+ * (wait != 0: --More-- first) and restores the screen. */
+void cornline(const char *fmt, ...);
+
 #endif

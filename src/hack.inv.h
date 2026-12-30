@@ -39,9 +39,4 @@ extern const char *const scroll_name[18];   /* DS:2df8 */
 extern const char *const wand_name[18];     /* DS:2ebc */
 extern const char *const ring_name[18];     /* DS:2fcc */
 
-/* EXE f063 "cornline" -- the corner text list (implemented in hack.pri.c).
- * cornline(fmt, ...) appends a formatted line to the list; cornline(NULL, wait) ends it
- * (wait != 0: --More-- first) and restores the screen. */
-void cornline(const char *fmt, ...);
-
 #endif

@@ -33,7 +33,5 @@ void cancel_slow_poison(void);                      /* EXE f7c1d: cancel timers 
 int  dist_manhattan(pos_t a, pos_t b);              /* EXE f7c55: |dx|+|dy| between two cells */
 void movemon(void);                                 /* EXE f7cb2: run dochug for every monster */
 
-/* ---- scr/lib helpers the EXE had in its (non-reconstructed) library, needed by main_loop ---- */
-int lib_check_savefile(void);   /* EXE f5d1: restore an old hack.sav if there is one; 0 = restored, nonzero = start a new game (hack.save.c) */
 
 #endif

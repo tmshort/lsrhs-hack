@@ -50,6 +50,4 @@ int dooptions(void);              /* 0x297e 'options' */
 int doarmor(void);                /* 0x2998 'armor' */
 void losestr(int n);              /* 0x29d3: lose n strength (n<0 gain; 0 = slow-poison death) */
 void prinv_wearing(struct obj *obj); /* 0x2a15: "You were wearing (x) <obj>." */
-/* legacy names still used by older code in other modules */
-int port_savegame(void);           /* EXE f5a4: write hack.sav (hack.save.c); 0 = success */
 #endif
