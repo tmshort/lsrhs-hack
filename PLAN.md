@@ -27,7 +27,8 @@ Not yet done:
                 `hack.mon.c` and `hack.mattk.c` (monsters and their attacks), `hack.move.c` (movement, traps, `rhack`),
                 `hack.inv.c` (inventory, `getobj`, glyph drawing), `hack.pri.c` (status line, messages, shops),
                 `hack.save.c` (portable save/restore), `port.c` (terminal, files, clock), `globals.c`, `hack.h` (shared
-                declarations and constants), `hack.*.h` (per-module prototypes)
+                types, constants and globals), `hack.X.h` (one per `.c`: its functions and private constants), `port.h`,
+                `config.h`
 - `data/`       help text and `moves` (copied next to the game when it runs)
 - `analysis/`   Ghidra output (`decomp.c`, `functions2.txt`), name tables from the first analysis pass (`names.tsv`,
                 `funcs.tsv`, `globals.tsv`: they still use the placeholder names), per-module notes (`NOTES_*.md`)
@@ -55,6 +56,8 @@ Not yet done:
 
 ## Rules
 - Behaviour identical to the EXE unless a deviation is listed in `NOTES_integration.md`.
+- Header discipline as in the README ("Source conventions"): definitions in headers, file-local things `static`,
+  each `.c` includes only the headers it uses.
 - One fix per commit; run `make testbin && tools/regress.py` before committing (`--quick` for small changes).
 - Mark guesses with `/* GUESS */`; record confirmed facts in the notes.
 

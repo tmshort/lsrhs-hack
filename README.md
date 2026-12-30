@@ -42,6 +42,23 @@ of this repository).
 
 The full list is in `analysis/NOTES_integration.md`.
 
+## Source conventions
+
+Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes where:
+
+- `hack.h` holds what several files share: the types (`struct obj`, `struct monst`, ...), constants and flag bits, the
+  global variables (declared `extern`), and a few generic helpers.  It does not include the other headers.
+- `hack.X.h` declares the functions of `hack.X.c` that other files call, plus the constants and types private to
+  that file (they live in a header, not in the `.c`).  Every header includes `hack.h` itself.
+- `port.h` is the platform layer (terminal, files, clock); `config.h` the feature-test macros, which `port.c`
+  includes before anything else; `save_scalars.h` is generated (`tools/gen_save_scalars.py`).
+- A `.c` file includes `hack.h`, its own header, and exactly the other `hack.Y.h` headers it uses.  It contains
+  no `#define`, `struct`, `enum` or `typedef` at file scope, no `extern` declarations, and no function or variable
+  that is not either declared in a header or `static`.  A file-local function or variable is `static`; a
+  `static` function used before its definition gets a forward declaration at the top of the `.c`.
+- The Makefile builds with `-Wmissing-prototypes -Wmissing-variable-declarations -Wstrict-prototypes
+  -Wold-style-definition -fno-common`, so a violation of the last rule shows up as a warning.
+
 ## Layout
 
 `src/` the game, `data/` help text, `analysis/` decompiler output and notes, `tools/` analysis, test and comparison tools,
