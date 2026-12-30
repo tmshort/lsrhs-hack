@@ -4,8 +4,16 @@
 #define HACK_OBJ_H
 
 #include "hack.h"
-struct obj;
-struct monst;
+
+/* accessors for the monster template copy in a struct monst */
+#define MON_DEFENSE(m)  ((m)->mdat.m7)  /* GUESS: m7 behaves as armour class in all to-hit rolls */
+#define MON_NAME(m)     ((m)->mdat.mname)
+#define MON_LETTER(m)   ((m)->mdat.mlet)
+#define MON_EXP(m)      ((m)->mdat.m14) /* experience value */
+#define MON_FLAGS(m)    ((m)->mdat.mflags)
+
+#define CELL_OPEN_MIN 5   /* cell types below 5 are wall/rock, 5 and above are open */
+
 
 int *ring_slot(int otyp);   /* effect slot of ring type 0..13 (timer slot or -1 while worn), NULL otherwise */
 void ringoff_effects(struct obj *ring);                    /* 0x2aa8: side effects of removing a ring */

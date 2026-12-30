@@ -116,6 +116,12 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define MF_HOOK_GOAL    0x0080  /* special function called with 5 returns the monster's movement goal */
 #define MF_REGEN        0x0100  /* regenerates 1 hp every turn */
 #define MF_REGEN2       0x0200  /* regenerates 2 more hp every turn */
+#define MF_COLD_LO      0x0400  /* GUESS: weak vs. cold (3d6) */
+#define MF_COLD_HI      0x0800  /* GUESS: very weak vs. cold (6d6) */
+#define MF_FIRE_LO      0x1000  /* GUESS: weak vs. fire (3d6 / d8 oil) */
+#define MF_FIRE_HI      0x2000  /* GUESS: very weak vs. fire (6d6 / 2d8 oil) */
+#define MF_LARGE        0x4000  /* GUESS: large monster: uses the large-weapon damage table */
+#define MF_NOSLEEPDEATH 0x8000  /* GUESS: immune to sleep and death rays */
 
 /* obj.ofl: low 6 bits = quantity, bits 10..15 = enchantment (see obj_spe) */
 #define OF_QUANMASK 0x3f

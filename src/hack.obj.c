@@ -17,37 +17,6 @@
 #include "hack.pri.h"
 #include "port.h"
 
-
-/* redraw_flags bits seen in this module */
-
-/* object flag word (struct obj.ofl); bits 10..15 are the signed enchantment/charges */
-#define OBJ_COUNT_MASK 0x003f   /* stack count (low 6 bits) */
-#define OBJ_LIT        0x0040   /* burning (lit lamp / oil flask) */
-#define OBJ_NOMERGE    0x0080   /* never merge with another stack */
-#define OBJ_CURSED     0x0200
-#define obj_spe(o)   ((int)(short)(o)->ofl >> OBJ_SPE_SHIFT)       /* signed spe */
-#define OBJ_COUNT(o)   ((o)->ofl & OBJ_COUNT_MASK)
-
-/* monster state bytes: mb4 and mb5 */
-
-/* monster template flags (permonst.mflags), meanings guessed from the ray/fire code */
-#define MF_COLD_LO      0x0400  /* GUESS: weak vs. cold (3d6) */
-#define MF_COLD_HI      0x0800  /* GUESS: very weak vs. cold (6d6) */
-#define MF_FIRE_LO      0x1000  /* GUESS: weak vs. fire (3d6 / d8 oil) */
-#define MF_FIRE_HI      0x2000  /* GUESS: very weak vs. fire (6d6 / 2d8 oil) */
-#define MF_LARGE        0x4000  /* GUESS: large monster: uses the large-weapon damage table */
-#define MF_NOSLEEPDEATH 0x8000  /* GUESS: immune to sleep and death rays */
-
-#define MON_DEFENSE(m)  ((m)->mdat.m7)  /* GUESS: m7 behaves as armour class in all to-hit rolls */
-#define MON_NAME(m)     ((m)->mdat.mname)
-#define MON_LETTER(m)   ((m)->mdat.mlet)
-#define MON_EXP(m)      ((m)->mdat.m14) /* experience value */
-#define MON_FLAGS(m)    ((m)->mdat.mflags)
-
-/* cell flag byte (levl[].fl) */
-#define CELL_TYPE(p)    (cell_fl(p) & 7)  /* <5: wall/rock, >=5: open */
-#define CELL_OPEN_MIN   5
-
 /* ---- tables from the data segment ---------------------------------------------- */
 /* DS:0ac8: names of the six ray types (zap type 0..5) */
 static const char *const ray_name[6] = {
@@ -163,7 +132,7 @@ struct monst *bhit(int delta, int range, pos_t *endpos)
         if (mp != NULL)
             break;
         range--;
-        if (CELL_TYPE(pos) < CELL_OPEN_MIN) {      /* ran into a wall: stop on the last free cell */
+        if (cell_typ(pos) < CELL_OPEN_MIN) {      /* ran into a wall: stop on the last free cell */
             *endpos = pos - delta;
             return NULL;
         }
@@ -308,7 +277,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                 trail[ntrail].ch = (cell_fl(pos) & CF_SEEN) ? levl[pos].scrsym : ' ';
                 ntrail++;
             }
-            if (CELL_TYPE(pos) >= CELL_OPEN_MIN)
+            if (cell_typ(pos) >= CELL_OPEN_MIN)
                 continue;                      /* still in open space */
             break;
         }
@@ -323,10 +292,10 @@ void buzz(int type, pos_t pos, int delta, int range)
         case 24: alt = 22; break;
         }
         {
-            int prev = CELL_TYPE(pos - delta);
-            if (prev == CELL_TYPE(pos + alt))
+            int prev = cell_typ(pos - delta);
+            if (prev == cell_typ(pos + alt))
                 delta = alt;
-            else if (prev == CELL_TYPE(pos - alt))
+            else if (prev == cell_typ(pos - alt))
                 delta = -alt;
             else
                 delta = -delta;
@@ -476,14 +445,14 @@ int cantdrop(struct obj *obj)
         return 1;
     }
     if (obj == uwep) {
-        if (obj->ofl & OBJ_CURSED) {
+        if (obj->ofl & OF_CURSED) {
             pline("Its cursed!  You can't.");
             return 1;
         }
         uwep = NULL;
     }
     if (obj == uarms) {
-        if (obj->ofl & OBJ_CURSED) {
+        if (obj->ofl & OF_CURSED) {
             pline("Its cursed!  You can't.");
             return 1;
         }
@@ -491,7 +460,7 @@ int cantdrop(struct obj *obj)
         uarms = NULL;
         redraw_flags |= REDRAW_AC;
     }
-    if (obj->ofl & OBJ_LIT)
+    if (obj->ofl & OF_LIT)
         unlight(obj);                               /* put out the light, cancel its timer */
     return 0;
 }
@@ -514,7 +483,7 @@ void pickup(void)
 
         if ((unsigned)u_wtmax < (unsigned)(u_wtcur + wt)) {
             /* too heavy: can we take a part of the stack? */
-            count = (int)OBJ_COUNT(obj);
+            count = (int)OBJ_LOW6(obj);
             n = 0;
             if (obj->olet != '[' && count != 1 && (unsigned)u_wtmax > (unsigned)u_wtcur) {
                 int per = count != 0 ? wt / count : 0;
@@ -571,8 +540,8 @@ void pickup(void)
         } else {
             p = invent;
             for (;;) {
-                if (!(cur->ofl & OBJ_NOMERGE) && merged(p, cur) != 0) {
-                    obj_add_count(p, (int)OBJ_COUNT(cur));
+                if (!(cur->ofl & OF_UNPAID) && merged(p, cur) != 0) {
+                    obj_add_count(p, (int)OBJ_LOW6(cur));
                     free(cur);
                     cur = p;
                     break;
@@ -810,7 +779,7 @@ int mhitu_roll(int mlev, int dmg, int count_hit)
         return 1;
     }
     if (uarms != NULL && -2 < tmp - r) {
-        wear = (OBJ_COUNT(uarms)) - 1;
+        wear = (OBJ_LOW6(uarms)) - 1;
         if (wear == 0) {
             struct obj *shield = uarms;
             pline("Your shield shatters.");
@@ -841,7 +810,7 @@ int dothrow(struct obj *obj)
         pline("Some magic force prevents you!");
         return 0;
     }
-    if (obj->olet == '"' && obj->otyp == 6 && (obj->ofl & OBJ_LIT))
+    if (obj->olet == '"' && obj->otyp == 6 && (obj->ofl & OF_LIT))
         lit_oil = 1;
     if (cantdrop(obj) != 0)
         return 0;
@@ -862,7 +831,7 @@ int dothrow(struct obj *obj)
     }
 
     mp = bhit(u_dir, range, &endpos);
-    if (obj->olet != '[' && OBJ_COUNT(obj) > 1)
+    if (obj->olet != '[' && OBJ_LOW6(obj) > 1)
         obj = splitobj(obj);
     wt = obj_weight(obj);
     u_wtcur -= wt;
