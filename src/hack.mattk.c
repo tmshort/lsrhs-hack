@@ -9,7 +9,7 @@
  * monsters, a special function (`hook`).  Whether the hook is called, and when, is controlled by bits of
  * permonst.mflags (the private copy in monst.mdat.mflags):
  *
- *      0x04  hook(0) once per turn from dochug (when mb4 bit 0x20 clear)
+ *      0x04  hook(0) once per turn from dochug (when mattr bit 0x20 clear)
  *      0x08  hook(1) when you bump into / attack the monster (domove)
  *      0x10  hook(2) once at creation (makemon);  also hook(0) from newcham
  *      0x20  hook(3) every turn while the monster has engulfed you (u_stuck)
@@ -19,10 +19,10 @@
  * The other functions here (steal_gold_effect, purr_paralyze_effect, shock_effect ...) are *attack effects*
  * named in the attack lists, run when the attack hits.  Hooks and effects are all `int f(int)`.
  *
- * monst.mb4 bits (GUESS names):   0x04 hiding/dormant (dochug skips)   0x08 invisible
+ * monst.mattr bits (GUESS names):   0x04 hiding/dormant (dochug skips)   0x08 invisible
  *                                 0x10 shape changed                    0x20 unknown
  *                                 0x40 unknown (invisibility display)
- * monst.mb5 low 2 bits = mode:    0 normal, 1 fleeing(GUESS), 2 dormant until you are
+ * monst.mmode low 2 bits = mode:    0 normal, 1 fleeing(GUESS), 2 dormant until you are
  *                                 in view, 3 frozen.  bits 2..3 = monster kind
  *                                 (2 == shopkeeper).
  *
@@ -57,7 +57,7 @@ static const char *const weapon_name[14] = {
 
 static void set_mode(struct monst *m, int mode)
 {
-    m->mb5 = (unsigned char)((m->mb5 & ~MB5_MSTAT_MASK) | mode);
+    m->mmode = (unsigned char)((m->mmode & ~MMODE_MSTAT_MASK) | mode);
 }
 
 /* subtract damage from your hit points, flag the status line */
@@ -122,7 +122,7 @@ static void place_hidden_mimic(int force_door);
 /* EXE f9049: pickpocket creation hook -- amount of gold carried */
 static int pickpocket_init(int when UNUSED)
 {
-    mtmp->mw1c = d(dlevel, 35) + 1;
+    mtmp->mgold = d(dlevel, 35) + 1;
     return 0;
 }
 
@@ -140,7 +140,7 @@ static int steal_gold_effect(int unused_when UNUSED)
                     amount = u_gold;
             }
             u_gold -= amount;
-            mtmp->mw1c += (int)amount;
+            mtmp->mgold += (int)amount;
             if (score_get() > (long)(int)amount)      /* EXE long compare via f819 */
                 score_add(-(long)(int)amount);
             redraw_flags |= REDRAW_GOLD;
@@ -187,7 +187,7 @@ static int acid_blob_hook(int when UNUSED)
 static int evil_eye_hook(int when)
 {
     if (when == 4) {
-        if (rn2(3) != 0 || (mtmp->mb5 & MB5_MSTAT_MASK) == MSTAT_FROZ)
+        if (rn2(3) != 0 || (mtmp->mmode & MMODE_MSTAT_MASK) == MSTAT_FROZ)
             return 0;
         monnam("%s%s transfixes itself.", mtmp);
         set_mode(mtmp, MSTAT_FROZ);
@@ -272,13 +272,13 @@ static int stalactoid_hook(int when)
     int ac, dmg;
 
     if (when == 2) {
-        mtmp->mb4 |= (MB4_SINV | MB4_INVIS);
+        mtmp->mattr |= (MATTR_SINV | MATTR_INVIS);
         rloc(mtmp);
     } else if (when == 1) {
         ac = u_ac;
         if (rnd(20) < 15 - ac
             && LEVL(mtmp->mpos).scrsym != mtmp->mdat.mlet
-            && (mtmp->mb4 & MB4_CANCELLED) == 0) {
+            && (mtmp->mattr & MATTR_CANCELLED) == 0) {
             dmg = d(4, 6);
             hurt_you(dmg);
             if (u_hp < 1)
@@ -287,7 +287,7 @@ static int stalactoid_hook(int when)
         } else {
             pline("You duck a falling stalactoid!");
         }
-        mtmp->mb4 &= ~(MB4_SINV | MB4_INVIS);
+        mtmp->mattr &= ~(MATTR_SINV | MATTR_INVIS);
         mtmp->mdat.mflags &= (unsigned short)~MF_HOOK_BUMP;
         mon_display(mtmp);
     }
@@ -394,9 +394,9 @@ static int ghost_hook(int when UNUSED)
 {
     pos_t p;
 
-    if ((mtmp->mb4 & MB4_INVIS) == 0) {
+    if ((mtmp->mattr & MATTR_INVIS) == 0) {
         if (rn2(10) == 0) {
-            mtmp->mb4 |= MB4_INVIS;
+            mtmp->mattr |= MATTR_INVIS;
             p = mtmp->mpos;
             if (levl[p].scrsym == mtmp->mdat.mlet)
                 show_background(p);
@@ -404,7 +404,7 @@ static int ghost_hook(int when UNUSED)
         }
     } else {
         if (rn2(2) != 0) {
-            mtmp->mb4 &= (unsigned char)~MB4_INVIS;
+            mtmp->mattr &= (unsigned char)~MATTR_INVIS;
             if ((LEVL(mtmp->mpos).fl & CF_CANSEE) != 0)
                 set_glyph(mtmp->mpos, mtmp->mdat.mlet);
         }
@@ -536,12 +536,12 @@ static int level_change_effect(int unused_when UNUSED)
 static int mimic_hook(int when)
 {
     if (when == 2) {
-        mtmp->mb4 |= (MB4_SINV | MB4_INVIS);
+        mtmp->mattr |= (MATTR_SINV | MATTR_INVIS);
         place_hidden_mimic(0);
     } else if (when == 1) {
         if ((LEVL(mtmp->mpos).fl & CF_CANSEE) != 0)
             pline("That's a %s!", mtmp->mdat.mname);
-        mtmp->mb4 &= ~(MB4_SINV | MB4_INVIS);
+        mtmp->mattr &= ~(MATTR_SINV | MATTR_INVIS);
         mtmp->mdat.mflags &= (unsigned short)~MF_HOOK_BUMP;
         u_stuck = mtmp;
         mon_display(mtmp);
@@ -564,17 +564,17 @@ static int phase_shifter_hook(int when)
     unsigned char b4;
 
     if (when == 2) {
-        mtmp->mb4 |= MB4_INVIS;
+        mtmp->mattr |= MATTR_INVIS;
     } else if (when == 0 && rn2(10) != 0) {
         p = mtmp->mpos;
-        b4 = mtmp->mb4;
-        if ((b4 & MB4_INVIS) == 0) {
-            b4 = mtmp->mb4;
-            mtmp->mb4 |= MB4_INVIS;
-            if ((b4 & MB4_SHOWN) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CF_CANSEE) != 0)
+        b4 = mtmp->mattr;
+        if ((b4 & MATTR_INVIS) == 0) {
+            b4 = mtmp->mattr;
+            mtmp->mattr |= MATTR_INVIS;
+            if ((b4 & MATTR_SHOWN) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CF_CANSEE) != 0)
                 show_background(p);
         } else {
-            mtmp->mb4 = (unsigned char)(b4 & ~MB4_INVIS);
+            mtmp->mattr = (unsigned char)(b4 & ~MATTR_INVIS);
             if ((LEVL(p).fl & CF_CANSEE) != 0)
                 set_glyph(p, mtmp->mdat.mlet);
         }
@@ -611,7 +611,7 @@ static int chameleon_hook(int when UNUSED)
 {
     int lev, idx;
 
-    mtmp->mb4 |= MB4_CHAM;
+    mtmp->mattr |= MATTR_CHAM;
     lev = rn1(6, 2);
     idx = rn2(7);
     newcham(mtmp, &mon[lev][idx]);        /* EXE f8bfc: change monster form to the template */
@@ -671,7 +671,7 @@ static int floor_fiend_hook(int when)
     if (when == 3) {
         youswld("%s%s crushes you!", 20 - u_ac, 5);
     } else if (when == 2) {
-        mtmp->mb4 |= (MB4_SINV | MB4_INVIS);
+        mtmp->mattr |= (MATTR_SINV | MATTR_INVIS);
         rloc(mtmp);
     } else if (when == 1) {
         engulf_you();
@@ -703,7 +703,7 @@ static int argus_hook(int when)
         }
         set_mode(mtmp, MSTAT_FLEE);
     } else if (when == 0) {
-        if ((mtmp->mb5 & MB5_MSTAT_MASK) != MSTAT_FLEE)
+        if ((mtmp->mmode & MMODE_MSTAT_MASK) != MSTAT_FLEE)
             set_mode(mtmp, MSTAT_FLEE);
         if (mon_line_to_you(4) != 0) {
             if (rn2(10) == 0) {
@@ -795,9 +795,9 @@ static int shopkeeper_hook(int when)
     if (when != 5) {
         if (when == 2) {
             give_random_object();
-            mtmp->mw1c = d(dlevel, 1500) + 3000;
+            mtmp->mgold = d(dlevel, 1500) + 3000;
         } else if (when == 0) {
-            if (((mtmp->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT) != 0)
+            if (((mtmp->mmode & MMODE_PEACE_MASK) >> MMODE_PEACE_SHIFT) != 0)
                 return 0;
             if (rn2(3) != 0)
                 m_throw(4);
@@ -812,7 +812,7 @@ static int shopkeeper_hook(int when)
         return 0;
     }
     /* hook 5 */
-    if (((mtmp->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT) != KIND_SHOPKEEPER)
+    if (((mtmp->mmode & MMODE_PEACE_MASK) >> MMODE_PEACE_SHIFT) != KIND_SHOPKEEPER)
         return m_goal();
     door = shop_door;
     if (shop_bill != 0)
@@ -921,7 +921,7 @@ static void archer_hook(int when)
 static void engulf_you(void)
 {
     mtmp->mdat.mflags &= (unsigned short)~MF_HOOK_BUMP;
-    mtmp->mb4 &= ~(MB4_SINV | MB4_INVIS);
+    mtmp->mattr &= ~(MATTR_SINV | MATTR_INVIS);
     justswld("%s%s engulfs you!");
 }
 

@@ -192,8 +192,8 @@ static void savemon(int fd, struct monst *m)
 
     wr16(fd, template_index(m->data));           /* 0 would read back as the end marker */
     wr16(fd, m->mpos);
-    wr8(fd, m->mb4);
-    wr8(fd, m->mb5);
+    wr8(fd, m->mattr);
+    wr8(fd, m->mmode);
     wr8(fd, m->mdat.mlet);
     wr16(fd, m->mdat.mhd);
     wr16(fd, (int)m->mdat.mspeed);
@@ -203,7 +203,7 @@ static void savemon(int fd, struct monst *m)
     wr16(fd, m->mdat.mexp);
     wr16(fd, m->mhp);
     wr16(fd, m->orig_hp);
-    wr16(fd, m->mw1c);
+    wr16(fd, m->mgold);
     wr16(fd, m->minvent != NULL);            /* inventory follows? */
     if (m->minvent != NULL) {
         for (o = m->minvent; o; o = next) {
@@ -327,8 +327,8 @@ static struct monst *restmon(int fd, unsigned elapsed)
         memset(&rec, 0, sizeof rec);
         rec.data = template_from_index(idx);
         rec.mpos = rd16(fd);
-        rec.mb4 = (unsigned char)rd8(fd);
-        rec.mb5 = (unsigned char)rd8(fd);
+        rec.mattr = (unsigned char)rd8(fd);
+        rec.mmode = (unsigned char)rd8(fd);
         rec.mdat.mlet = (unsigned char)rd8(fd);
         rec.mdat.mhd = (short)rd16(fd);
         rec.mdat.mspeed = (unsigned short)rd16(fd);
@@ -344,7 +344,7 @@ static struct monst *restmon(int fd, unsigned elapsed)
         rec.mdat.mexp = (short)rd16(fd);
         rec.mhp = rd16(fd);
         rec.orig_hp = rd16(fd);
-        rec.mw1c = rd16(fd);
+        rec.mgold = rd16(fd);
         hasinv = rd16(fd);
         rec.mdat.mname = rec.data ? rec.data->mname : NULL;
 

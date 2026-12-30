@@ -253,7 +253,7 @@ static void mon_dump(void)
     if (!f) return;
     fprintf(f, "R%d,%d,%d,%d|", u_regeneration, u_searching, u_see_invisible, u_stealth);
     for (m = fmon; m; m = m->nmon)
-        fprintf(f, "%d,%d,%c,%02x,%02x,%d;", m->mpos / ROWNO, m->mpos % ROWNO, m->mdat.mlet ? m->mdat.mlet : '?', m->mb4, m->mb5, m->mhp);
+        fprintf(f, "%d,%d,%c,%02x,%02x,%d;", m->mpos / ROWNO, m->mpos % ROWNO, m->mdat.mlet ? m->mdat.mlet : '?', m->mattr, m->mmode, m->mhp);
     fprintf(f, "\n"); fflush(f);
 }
 #endif

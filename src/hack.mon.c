@@ -9,7 +9,7 @@
  *
  * Conventions used in this file (see analysis/NOTES_m5.md for the evidence):
  *   - "mtmp" (DS:1770) is the current monster; dochug()/steal()/justswld() etc. work on it.
- *   - Instance flag byte mb4 (monst+4) and mb5 (monst+5): see MB4_* / MB5_* below.
+ *   - Instance flag byte mattr (monst+4) and mmode (monst+5): see MATTR_* / MMODE_* below.
  *   - Cell flag byte levl[p].fl: see CF_* below.
  *   - A monster's attack list is an array of struct attack (permonst.attacks); its "special" function is
  *     permonst.hook, which the EXE called through a near pointer with a small selector argument
@@ -86,7 +86,7 @@ void justswld(const char *msg)
     pos_t oldpos;
 
     u_swallowed = 1;
-    m->mb5 &= ~MB5_MSTAT_MASK;
+    m->mmode &= ~MMODE_MSTAT_MASK;
     oldpos = m->mpos;
     u_trap_turns = 0;
     u_stuck = m;
@@ -104,15 +104,15 @@ void mon_display(struct monst *m)
 {
     pos_t p = m->mpos;
 
-    if (!(m->mb4 & MB4_SHOWN)) {
-        if ((levl[p].fl & CF_CANSEE) && (!(m->mb4 & MB4_INVIS) || u_see_invisible))
+    if (!(m->mattr & MATTR_SHOWN)) {
+        if ((levl[p].fl & CF_CANSEE) && (!(m->mattr & MATTR_INVIS) || u_see_invisible))
             set_glyph(p, m->mdat.mlet);
     } else {
         unsigned char fl = levl[p].fl;
         if ((!(fl & CF_SEEN) && !(fl & CF_NEW)) || levl[p].scrsym == ' ')
-            m->mb4 |= MB4_ONMEM;
+            m->mattr |= MATTR_ONMEM;
         else
-            m->mb4 &= BITS_NOT(MB4_ONMEM);
+            m->mattr &= BITS_NOT(MATTR_ONMEM);
         set_glyph(p, m->mdat.mlet);
     }
 }
@@ -165,13 +165,13 @@ static int door_goals(const struct room *r, pos_t from, struct cand *out)
 pos_t m_goal(void)
 {
     pos_t mpos = mtmp->mpos;
-    unsigned char mb5 = mtmp->mb5;
+    unsigned char mmode = mtmp->mmode;
     struct room *room = roomat(mpos);
     struct cand list[10];
     int n, i, best, k;
     pos_t q;
 
-    if ((mb5 & MB5_MSTAT_MASK) == MSTAT_FLEE) {
+    if ((mmode & MMODE_MSTAT_MASK) == MSTAT_FLEE) {
         /* run away: head for an exit far from you */
         n = 0;
         if (room != u_room || cell_typ(mpos) == CT_ROOM) {
@@ -257,7 +257,7 @@ static int m_move(void)
         return 0;
     omp = m->mpos;
 
-    if ((m->mb4 & MB4_SPEED_MASK) == 1 || (u_invisible != 0 && m->data != &mon_extra[1])) {
+    if ((m->mattr & MATTR_SPEED_MASK) == 1 || (u_invisible != 0 && m->data != &mon_extra[1])) {
         /* random walk */
         int d9 = dirs[rn2(9)];
         if (m_cellcheck(omp + d9) != 0)
@@ -295,23 +295,23 @@ static int m_move(void)
 
     m = mtmp;
     m->mpos = nmp;
-    if (!(m->mb4 & MB4_SHOWN)) {
+    if (!(m->mattr & MATTR_SHOWN)) {
         if (levl[omp].scrsym == m->mdat.mlet)
             show_background(omp);
         mon_display(mtmp);
     } else {
-        if (!(m->mb4 & MB4_ONMEM) || (levl[omp].fl & CF_CANSEE)) {
+        if (!(m->mattr & MATTR_ONMEM) || (levl[omp].fl & CF_CANSEE)) {
             show_background(omp);
         } else {
             set_glyph(omp, ' ');
-            mtmp->mb4 &= BITS_NOT(MB4_ONMEM);
+            mtmp->mattr &= BITS_NOT(MATTR_ONMEM);
         }
         {
             unsigned char fl = levl[nmp].fl;
             if (!(fl & CF_SEEN) && !(fl & CF_NEW))
-                mtmp->mb4 |= MB4_ONMEM;
+                mtmp->mattr |= MATTR_ONMEM;
             if (levl[nmp].scrsym == ' ')
-                mtmp->mb4 |= MB4_ONMEM;
+                mtmp->mattr |= MATTR_ONMEM;
             set_glyph(nmp, mtmp->mdat.mlet);
         }
     }
@@ -350,7 +350,7 @@ void dochug(void)
     unsigned more;
 
     /* shape changers */
-    if ((mtmp->mb4 & MB4_CHAM) && rn2(6) == 0) {
+    if ((mtmp->mattr & MATTR_CHAM) && rn2(6) == 0) {
         int lev = rn1(6, 2);
         int idx = rn2(7);
         newcham(mtmp, &mon[lev][idx]);
@@ -369,15 +369,15 @@ void dochug(void)
         }
     }
 
-    if ((mtmp->mb5 & MB5_MSTAT_MASK) == MSTAT_FROZ || (mtmp->mb4 & MB4_SINV))
+    if ((mtmp->mmode & MMODE_MSTAT_MASK) == MSTAT_FROZ || (mtmp->mattr & MATTR_SINV))
         return;
 
-    if ((mtmp->mb5 & MB5_MSTAT_MASK) == MSTAT_SLEEP) {
+    if ((mtmp->mmode & MMODE_MSTAT_MASK) == MSTAT_SLEEP) {
         if (u_stealth != 0 || !(levl[mtmp->mpos].fl & CF_CANSEE))
             return;
         if (u_aggravate == 0 && rn2(7) != 0)
             return;
-        mtmp->mb5 &= ~MB5_MSTAT_MASK;
+        mtmp->mmode &= ~MMODE_MSTAT_MASK;
     }
 
     /* the monster holding / swallowing you */
@@ -392,7 +392,7 @@ void dochug(void)
             killer = mtmp->mdat.mname;
     }
 
-    if (!(mtmp->mb4 & MB4_CANCELLED) && (mtmp->mdat.mflags & MF_HOOK_TURN))
+    if (!(mtmp->mattr & MATTR_CANCELLED) && (mtmp->mdat.mflags & MF_HOOK_TURN))
         call_special(mtmp, 0);
 
     dir = mon_line_to_you(1);                    /* nonzero if you are adjacent */
@@ -401,9 +401,9 @@ void dochug(void)
     tmp = rn2(20);
     if (tmp < speed) {
         int skip = 0;
-        if (dir != 0 && (mtmp->mb4 & MB4_SPEED_MASK) != 1 &&
-            (mtmp->mb5 & MB5_MSTAT_MASK) != MSTAT_FLEE) {
-            if (rn2((mtmp->mb4 & MB4_INVIS) ? 2 : 15) != 0)
+        if (dir != 0 && (mtmp->mattr & MATTR_SPEED_MASK) != 1 &&
+            (mtmp->mmode & MMODE_MSTAT_MASK) != MSTAT_FLEE) {
+            if (rn2((mtmp->mattr & MATTR_INVIS) ? 2 : 15) != 0)
                 skip = 1;
         }
         if (!skip && m_move()) {
@@ -415,7 +415,7 @@ void dochug(void)
 
     /* attack */
     ap = mtmp->mdat.attacks;
-    if (((mtmp->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT) == 0 && dir != 0 &&
+    if (((mtmp->mmode & MMODE_PEACE_MASK) >> MMODE_PEACE_SHIFT) == 0 && dir != 0 &&
         ap->sides != 0 &&
         (u_invisible == 0 || rn2(8) == 0) && u_swallowed == 0) {
         int fought = is_fought(mtmp);
@@ -435,13 +435,13 @@ void dochug(void)
                     hit_flag |= 1;
                 if (ap->flags & AT_CLRHIT)
                     hit_flag &= 1;
-                if ((ap->flags & AT_EFFECT_HIT) && !(mtmp->mb4 & MB4_CANCELLED)) {
+                if ((ap->flags & AT_EFFECT_HIT) && !(mtmp->mattr & MATTR_CANCELLED)) {
                     if (pending)
                         call_effect(pending);
                     pending = ap->effect;
                 }
             }
-            if ((ap->flags & AT_EFFECT_IFHIT) && hit_flag != 0 && !(mtmp->mb4 & MB4_CANCELLED)) {
+            if ((ap->flags & AT_EFFECT_IFHIT) && hit_flag != 0 && !(mtmp->mattr & MATTR_CANCELLED)) {
                 if (pending)
                     call_effect(pending);
                 pending = ap->effect;
@@ -636,7 +636,7 @@ void newcham(struct monst *m, const struct permonst *t)
     p = m->mpos;
     if (p != 0 && levl[p].scrsym == m->mdat.mlet)
         show_background(p);
-    m->mb4 &= BITS_NOT(MB4_SINV | MB4_INVIS);                        /* clears sinv and invis */
+    m->mattr &= BITS_NOT(MATTR_SINV | MATTR_INVIS);                        /* clears sinv and invis */
     while (t->mlet == 0 && (uintptr_t)t > base)
         t--;
     if ((uintptr_t)t == base) {            /* nothing left: retry from the last template */
@@ -690,9 +690,9 @@ struct monst *makemon(const struct permonst *pm)
     memset(m, 0, sizeof *m);
     m->mpos = 0;
     m->minvent = NULL;
-    m->mw1c = 0;
-    m->mb5 = 0;
-    m->mb4 = 0;
+    m->mgold = 0;
+    m->mmode = 0;
+    m->mattr = 0;
     m->data = pm;
     memcpy(&m->mdat, pm, sizeof(struct permonst));
     m->nmon = fmon;
@@ -727,11 +727,11 @@ void delmon(struct monst *m)
 {
     pos_t p = m->mpos;
     struct obj *loot = (m)->minvent;
-    unsigned char mb4 = m->mb4;
+    unsigned char mattr = m->mattr;
     unsigned char mlet = m->mdat.mlet;
     struct monst **pp;
 
-    if (m->mw1c != 0) {
+    if (m->mgold != 0) {
         struct gold *g;
         for (g = fgold; g; g = g->ngold)
             if (g->gpos == p)
@@ -741,10 +741,10 @@ void delmon(struct monst *m)
             memset(g, 0, sizeof *g);
             g->ngold = fgold;
             g->gpos = p;
-            g->amount = (unsigned)m->mw1c;            /* gold amount lives in the word at +4 */
+            g->amount = (unsigned)m->mgold;            /* gold amount lives in the word at +4 */
             fgold = g;
         } else {
-            g->amount += (unsigned)m->mw1c;
+            g->amount += (unsigned)m->mgold;
         }
         if (!(levl[p].fl & CF_CANSEE))
             levl[p].fl |= CF_OBJ;
@@ -783,8 +783,8 @@ void delmon(struct monst *m)
     }
     graveyard[ngrave++] = m;
 
-    if (!(mb4 & MB4_ONMEM)) {
-        if (levl[p].scrsym == mlet || (mb4 & MB4_CHAM))
+    if (!(mattr & MATTR_ONMEM)) {
+        if (levl[p].scrsym == mlet || (mattr & MATTR_CHAM))
             show_background(p);
     } else {
         set_glyph(p, ' ');

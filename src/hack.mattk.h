@@ -14,7 +14,7 @@
 
 #include "hack.h"
 
-#define KIND_SHOPKEEPER 2   /* (mb5 & MB5_PEACE_MASK) >> 2 for a shopkeeper */
+#define KIND_SHOPKEEPER 2   /* (mmode & MMODE_PEACE_MASK) >> 2 for a shopkeeper */
 
 
 #endif

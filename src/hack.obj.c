@@ -166,7 +166,7 @@ static void zhitm(struct monst *mp, int type)
         break;
     case 2:
         if (!(flags & MF_UNDEAD))
-            mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_FROZ);
+            mp->mmode = (unsigned char)((mp->mmode & ~MMODE_MSTAT_MASK) | MSTAT_FROZ);
         break;
     case 3:
         if (flags & MF_COLD_HEAVY)
@@ -601,20 +601,20 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
                 tmp += 2;
         }
     }
-    state = mp->mb5 & MB5_MSTAT_MASK;
+    state = mp->mmode & MMODE_MSTAT_MASK;
     if (state == MSTAT_FROZ) {
         tmp += 4;
         if (rn2(26) == 0)
-            mp->mb5 &= ~MB5_MSTAT_MASK;
+            mp->mmode &= ~MMODE_MSTAT_MASK;
     } else if (state == MSTAT_SLEEP) {
-        mp->mb5 &= ~MB5_MSTAT_MASK;
+        mp->mmode &= ~MMODE_MSTAT_MASK;
         tmp += 2;
     } else if (state == MSTAT_FLEE) {
         tmp += 2;
     }
-    if ((mp->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT != 0) {
+    if ((mp->mmode & MMODE_PEACE_MASK) >> MMODE_PEACE_SHIFT != 0) {
         monnam("%s%s gets angry.", mp);
-        mp->mb5 &= ~MB5_PEACE_MASK;
+        mp->mmode &= ~MMODE_PEACE_MASK;
     }
     if (rnd(20) <= tmp)
         return 1;
@@ -671,13 +671,13 @@ void attack(struct monst *mp, struct obj *weapon)
             hit_msg(weapon_name[weapon->otyp], mp);
     }
     if (rn2(25) == 0 && mp->mhp < mp->orig_hp / 2 && mp != u_stuck)
-        mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_FLEE);
-    if (u_confuse_touch != 0 && (mp->mb4 & MB4_SPEED_MASK) != MSPEED_CONF) {
+        mp->mmode = (unsigned char)((mp->mmode & ~MMODE_MSTAT_MASK) | MSTAT_FLEE);
+    if (u_confuse_touch != 0 && (mp->mattr & MATTR_SPEED_MASK) != MSPEED_CONF) {
         if (--u_confuse_touch == 0)
             pline("Your hands stop glowing blue.");
         if (cell_fl(mp->mpos) & CF_CANSEE)
             pline("The %s seems confused.", MON_NAME(mp));
-        mp->mb4 = (unsigned char)((mp->mb4 & ~MB4_SPEED_MASK) | MSPEED_CONF);
+        mp->mattr = (unsigned char)((mp->mattr & ~MATTR_SPEED_MASK) | MSPEED_CONF);
     }
 }
 
@@ -689,7 +689,7 @@ void killed(struct monst *mp)
 
     if (run_mode > 3)
         nomul(0);                                  /* nomul(0) */
-    if (mp->mb4 & MB4_CHAM)
+    if (mp->mattr & MATTR_CHAM)
         mp->data = &mon[6][6];                       /* DS:25a6, the chameleon template */
     if (mp->data == &mon_extra[2]) {                 /* guard: DS:2662 */
         if (rn2(10) == 0) {
@@ -710,7 +710,7 @@ void killed(struct monst *mp)
         shop_walk_out();
         u_inshop = 0;
     }
-    if (u_confuse_touch != 0 && (mp->mb4 & MB4_SPEED_MASK) != MSPEED_CONF) {
+    if (u_confuse_touch != 0 && (mp->mattr & MATTR_SPEED_MASK) != MSPEED_CONF) {
         if (--u_confuse_touch == 0)
             pline("Your hands stop glowing blue.");
     }
@@ -911,7 +911,7 @@ int dothrow(struct obj *obj)
         default:
             break;
         }
-        mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_SLEEP);
+        mp->mmode = (unsigned char)((mp->mmode & ~MMODE_MSTAT_MASK) | MSTAT_SLEEP);
         return 0;
     }
 

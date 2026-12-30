@@ -1032,9 +1032,9 @@ void newsym(pos_t p)   /* EXE fd4cf */
 
     m = find_by_pos(p, fmon);
     if (m != NULL) {
-        if (((m->mb4 & MB4_INVIS) == 0 || u_see_invisible != 0) && levl[p].scrsym != m->mdat.mlet)
+        if (((m->mattr & MATTR_INVIS) == 0 || u_see_invisible != 0) && levl[p].scrsym != m->mdat.mlet)
             set_glyph(p, m->mdat.mlet);
-        m->mb4 &= BITS_NOT(MB4_ONMEM);
+        m->mattr &= BITS_NOT(MATTR_ONMEM);
     }
     if ((levl[p].fl & CF_NEW) && levl[p].scrsym == ' ')
         show_background(p);

@@ -222,10 +222,10 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         }
         for (m = fmon; m != NULL; m = m->nmon) {
             unsigned char b;
-            m->mb4 |= MB4_SHOWN;
+            m->mattr |= MATTR_SHOWN;
             b = levl[m->mpos].fl;
             if ((b & 8) == 0 && (b & 0x40) == 0)
-                m->mb4 |= MB4_ONMEM;
+                m->mattr |= MATTR_ONMEM;
             set_glyph(m->mpos, m->mdat.mlet);
         }
         pline("You sense monsters.");
@@ -370,9 +370,9 @@ int doread(struct obj *obj)                        /* EXE f09ba */
     case SC_SCARE_MONSTERS: {
         struct monst *m;
         for (m = fmon; m != NULL; m = m->nmon) {
-            if (m != shopkeeper && (m->mb5 & MB5_MSTAT_MASK) != MSTAT_FROZ) {
-                m->mb5 &= BITS_NOT(MB5_MSTAT_MASK);
-                m->mb5 |= MSTAT_FLEE;
+            if (m != shopkeeper && (m->mmode & MMODE_MSTAT_MASK) != MSTAT_FROZ) {
+                m->mmode &= BITS_NOT(MMODE_MSTAT_MASK);
+                m->mmode |= MSTAT_FLEE;
             }
         }
         pline("You hear a strange warbling noise.");
@@ -525,8 +525,8 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         if (xdnstair != 0 && (levl[xdnstair].fl & CF_SEEN) == 0)
             set_glyph(xdnstair, '>');
         for (m = fmon; m != NULL; m = m->nmon) {
-            if ((m->mb4 & MB4_SHOWN) != 0 && (levl[m->mpos].fl & CF_TYPE) != CT_ROOM)
-                m->mb4 &= BITS_NOT(MB4_ONMEM);
+            if ((m->mattr & MATTR_SHOWN) != 0 && (levl[m->mpos].fl & CF_TYPE) != CT_ROOM)
+                m->mattr &= BITS_NOT(MATTR_ONMEM);
         }
         break;
     }
@@ -1062,7 +1062,7 @@ static void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
         }
     }
     for (m = fmon; m != NULL; m = m->nmon) {
-        if (pred(m->mpos) != 0 && (u_see_invisible != 0 || (m->mb4 & MB4_INVIS) == 0)) {
+        if (pred(m->mpos) != 0 && (u_see_invisible != 0 || (m->mattr & MATTR_INVIS) == 0)) {
             const char *name = m->mdat.mname;
             pline("You see %s %s. (%c)", an(name), name, m->mdat.mlet);
             dodescribe_under(m->mpos);
@@ -1343,22 +1343,22 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         }
         break;
     case WA_SLOW_MONSTER:                                        /* slow monster */
-        tgt->mb4 = (tgt->mb4 & BITS_NOT(MB4_SPEED_MASK)) | MSPEED_SLOW;
+        tgt->mattr = (tgt->mattr & BITS_NOT(MATTR_SPEED_MASK)) | MSPEED_SLOW;
         break;
     case WA_SPEED_MONSTER:                                        /* speed monster */
-        tgt->mb4 = (tgt->mb4 & BITS_NOT(MB4_SPEED_MASK)) | MSPEED_FAST;
+        tgt->mattr = (tgt->mattr & BITS_NOT(MATTR_SPEED_MASK)) | MSPEED_FAST;
         break;
     case WA_FRIGHTEN_MONSTER:                                        /* frighten monster */
-        tgt->mb5 = (tgt->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_FLEE;
+        tgt->mmode = (tgt->mmode & BITS_NOT(MMODE_MSTAT_MASK)) | MSTAT_FLEE;
         break;
     case WA_CANCELATION:                                        /* cancelation */
-        tgt->mb4 |= MB4_CANCELLED;
+        tgt->mattr |= MATTR_CANCELLED;
         break;
     case WA_TELEPORT_MONSTER:                                       /* teleport monster */
         rloc(tgt);
         break;
     case WA_MONSTER_INVISIBILITY:                                       /* monster invisibility */
-        tgt->mb4 |= MB4_INVIS;
+        tgt->mattr |= MATTR_INVIS;
         if ((levl[tgt->mpos].fl & CF_CANSEE) != 0)
             show_background(tgt->mpos);
         break;
@@ -1367,7 +1367,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         int idx = rn2(7);
         newcham(tgt, &mon[lvl][idx]);
         if (rn2(5) == 0)
-            tgt->mb4 |= MB4_CHAM;
+            tgt->mattr |= MATTR_CHAM;
         break;
     }
     default: {                                     /* rays */
@@ -1419,7 +1419,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
     case TL_MIRROR:                                        /* mirror */
         for (m = fmon; m != NULL; m = m->nmon) {
             if ((levl[m->mpos].fl & CF_CANSEE) != 0 && (m->mdat.mflags & MF_HOOK_EVENT) != 0 &&
-                (m->mb4 & MB4_CANCELLED) == 0) {
+                (m->mattr & MATTR_CANCELLED) == 0) {
                 call_gaze_hook(m, 4);
             }
         }
@@ -1431,7 +1431,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
             if ((levl[m->mpos].fl & CF_CANSEE) != 0 && (m->mdat.mflags & MF_UNDEAD) != 0 &&
                 rn2(2) != 0) {
                 monnam("%s%s is frightened off.", m);
-                m->mb5 = (m->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_FLEE;
+                m->mmode = (m->mmode & BITS_NOT(MMODE_MSTAT_MASK)) | MSTAT_FLEE;
             }
         }
         if (topl_state != 3)

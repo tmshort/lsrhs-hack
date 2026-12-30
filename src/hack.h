@@ -109,39 +109,40 @@ struct permonst {
 struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
     struct monst *nmon;  /* +0 */
     pos_t mpos;          /* +2 */
-    unsigned char mb4, mb5;      /* +4,+5 flag bytes (zeroed by makemon) */
+    unsigned char mattr; /* attributes: speed class, hidden, invisible, shape changer, cancelled ... (MATTR_*; zeroed by makemon) */
+    unsigned char mmode; /* state (MSTAT_*) and peaceful field (MMODE_*) */
     struct permonst mdat;        /* +6..+0x15: private copy of template */
     const struct permonst *data; /* +0x16: original template pointer */
     int mhp;             /* +0x18 */
     int orig_hp;         /* +0x1a */
-    int mw1c;            /* +0x1c: gold carried (pickpocket etc.) / shopkeeper cash */
+    int mgold;           /* gold carried (pickpocket etc.) / a shopkeeper's cash */
     struct obj *minvent; /* +0x1e: objects the monster carries (stolen/amulet), was int mw1e */
 };
 
 /* ---- flag bits shared by all modules --------------------------------------------------------- */
 
-/* monst.mb4 (+4).  The low two bits are the speed class (the original Hack's mspeed). */
-#define MB4_SPEED_MASK 0x03
+/* monst.mattr (+4).  The low two bits are the speed class (the original Hack's mspeed). */
+#define MATTR_SPEED_MASK 0x03
 #define MSPEED_NORMAL  0        /* normal speed */
 #define MSPEED_CONF    1        /* confused: wanders at random */
 #define MSPEED_SLOW    2        /* slow: moves on odd turns only */
 #define MSPEED_FAST    3        /* fast: moves twice */
-#define MB4_SINV       0x04     /* hidden / inert: dochug returns at once (the original's sinv) */
-#define MB4_INVIS      0x08     /* invisible (seen only with see invisible) */
-#define MB4_CHAM       0x10     /* shape changer (chameleon, vampire): changes shape 1 turn in 6 */
-#define MB4_CANCELLED  0x20     /* cancelled: no special abilities */
-#define MB4_SHOWN      0x40     /* GUESS: drawn regardless of sight (detected/remembered monster) */
-#define MB4_ONMEM      0x80     /* GUESS: the glyph shown sits on a remembered/unseen cell */
+#define MATTR_SINV       0x04     /* hidden / inert: dochug returns at once (the original's sinv) */
+#define MATTR_INVIS      0x08     /* invisible (seen only with see invisible) */
+#define MATTR_CHAM       0x10     /* shape changer (chameleon, vampire): changes shape 1 turn in 6 */
+#define MATTR_CANCELLED  0x20     /* cancelled: no special abilities */
+#define MATTR_SHOWN      0x40     /* GUESS: drawn regardless of sight (detected/remembered monster) */
+#define MATTR_ONMEM      0x80     /* GUESS: the glyph shown sits on a remembered/unseen cell */
 
-/* monst.mb5 (+5) */
-#define MB5_MSTAT_MASK 0x03     /* monster state: */
+/* monst.mmode (+5) */
+#define MMODE_MSTAT_MASK 0x03     /* monster state: */
 #define MSTAT_NORMAL   0
 #define MSTAT_FLEE     1        /* fleeing */
 #define MSTAT_SLEEP    2        /* asleep / busy */
 #define MSTAT_FROZ     3        /* frozen / helpless */
-#define MB5_PEACE_MASK 0x0c     /* GUESS: nonzero = does not attack (shopkeeper mood: 0 angry, 2 calm) */
-#define MB5_PEACE_SHIFT 2
-#define MB5_CALM       0x08     /* the peace field set to 2: calm */
+#define MMODE_PEACE_MASK 0x0c     /* GUESS: nonzero = does not attack (shopkeeper mood: 0 angry, 2 calm) */
+#define MMODE_PEACE_SHIFT 2
+#define MMODE_CALM       0x08     /* the peace field set to 2: calm */
 
 /* permonst.mflags (monster template +12) */
 #define MF_ITEMLIKE     0x0003  /* mask: what kind of thrown object it likes to catch: */

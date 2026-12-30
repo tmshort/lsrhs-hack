@@ -192,14 +192,14 @@ int dist_manhattan(pos_t a, pos_t b)
     return dx + dy;
 }
 
-/* EXE f7cb2: give every monster its move(s) this turn.  The two low bits of mb4 are the speed class:
+/* EXE f7cb2: give every monster its move(s) this turn.  The two low bits of mattr are the speed class:
  * 0,1 = one move, 2 = one move on odd turns only, 3 = two moves. */
 void movemon(void)
 {
     free_dead_monsters();
     mtmp = fmon;
     while (mtmp != NULL) {
-        switch (mtmp->mb4 & MB4_SPEED_MASK) {
+        switch (mtmp->mattr & MATTR_SPEED_MASK) {
         case MSPEED_SLOW:
             if ((moves & 1) != 0)
                 dochug();
@@ -639,7 +639,7 @@ static void mkshop(void)
     r->rtype = ROOM_SHOP;
 
     makemon(&mon_extra[1]);         /* shopkeeper template (DS:264c) */
-    fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_PEACE_MASK)) | MB5_CALM);
+    fmon->mmode = (unsigned char)((fmon->mmode & BITS_NOT(MMODE_PEACE_MASK)) | MMODE_CALM);
     fmon->mpos = door;
     shop_door = door;
     shopkeeper = fmon;
@@ -766,7 +766,7 @@ static void makemaz(void)
             p = maze_node();
         } while (find_by_pos(p, fmon) != NULL);
         fmon->mpos = p;
-        fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_SLEEP);
+        fmon->mmode = (unsigned char)((fmon->mmode & BITS_NOT(MMODE_MSTAT_MASK)) | MSTAT_SLEEP);
     }
     for (n = rn1(10, 7); n != 0; n--) {
         do {
@@ -789,7 +789,7 @@ static void makemaz(void)
      * carries an object of class '"' (the Amulet) with enchantment 2..4 */
     makemon(&mon_extra[2]);
     fmon->mpos = p;
-    fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_SLEEP);
+    fmon->mmode = (unsigned char)((fmon->mmode & BITS_NOT(MMODE_MSTAT_MASK)) | MSTAT_SLEEP);
     amulet = alloc(sizeof(struct obj));
     amulet->nobj = (fmon)->minvent;
     (fmon)->minvent = amulet;
@@ -934,7 +934,7 @@ rooms_done:
                         p = somexy(croom);
                     } while (xupstair == p);
                 } while (find_by_pos(p, fmon->nmon) != NULL);
-                fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_SLEEP);
+                fmon->mmode = (unsigned char)((fmon->mmode & BITS_NOT(MMODE_MSTAT_MASK)) | MSTAT_SLEEP);
                 fmon->mpos = p;
                 free_area--;
             } while (free_area != 0 && rn2(5) == 0);

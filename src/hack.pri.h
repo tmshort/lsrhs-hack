@@ -23,12 +23,12 @@
 #define STATUS_COL_END         0x3e
 #define STATUS_COL_END_HUNGRY  0x4a
 
-/* shopkeeper "mood": 2-bit field at bits 2..3 of monst byte +5 (mb5).  0 = angry (charges +1/3,
+/* shopkeeper "mood": 2-bit field at bits 2..3 of monst byte +5 (mmode).  0 = angry (charges +1/3,
  * must be calmed with gold), 2 = calm.  GUESS for the name; behaviour is exact. */
-#define SHK_MOOD(m)       (((m)->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT)
-#define SHK_SET_CALM(m)   ((m)->mb5 = (unsigned char)(((m)->mb5 & BITS_NOT(MB5_PEACE_MASK)) | MB5_CALM))
-#define SHK_SET_ANGRY(m)  ((m)->mb5 = (unsigned char)((m)->mb5 & BITS_NOT(MB5_PEACE_MASK)))
-#define SHK_GOLD(m)       ((m)->mw1c)    /* shopkeeper's cash: monst +0x1c */
+#define SHK_MOOD(m)       (((m)->mmode & MMODE_PEACE_MASK) >> MMODE_PEACE_SHIFT)
+#define SHK_SET_CALM(m)   ((m)->mmode = (unsigned char)(((m)->mmode & BITS_NOT(MMODE_PEACE_MASK)) | MMODE_CALM))
+#define SHK_SET_ANGRY(m)  ((m)->mmode = (unsigned char)((m)->mmode & BITS_NOT(MMODE_PEACE_MASK)))
+#define SHK_GOLD(m)       ((m)->mgold)    /* shopkeeper's cash: monst +0x1c */
 
 /* corner text list limits */
 #define CORN_MAXLINES 0x16

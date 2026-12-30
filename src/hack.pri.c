@@ -502,7 +502,7 @@ void unsee_cell(pos_t p)
 
     levl[p].fl &= (unsigned char)BITS_NOT(CF_CANSEE);
     m = mon_at(p);
-    if (m != NULL && (m->mb4 & MB4_SHOWN) == 0 && levl[p].scrsym == m->mdat.mlet) {
+    if (m != NULL && (m->mattr & MATTR_SHOWN) == 0 && levl[p].scrsym == m->mdat.mlet) {
         show_background(p);
         return;
     }
