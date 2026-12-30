@@ -31,6 +31,14 @@
  */
 #include <stdint.h>
 #include "hack.h"
+#include "hack.cmd.h"
+#include "hack.obj.h"
+#include "hack.misc.h"
+#include "hack.lev.h"
+#include "hack.mon.h"
+#include "hack.mattk.h"
+#include "hack.inv.h"
+#include "hack.pri.h"
 #include "port.h"
 
 /* functions used before their definition below */

@@ -16,6 +16,9 @@
  *  - The floor-object list head is fobj (DS:4608) and the gold list head is fgold (DS:4604).
  */
 #include "hack.h"
+#include "hack.misc.h"
+#include "hack.inv.h"
+#include "hack.pri.h"
 #include "port.h"
 #include <stdarg.h>
 

@@ -9,6 +9,8 @@
 #ifndef HACK_MATTK_H
 #define HACK_MATTK_H
 
+#include "hack.h"
+
 mattk_fn_t mattk_fn_from_code(unsigned short code);  /* attk_tab word (EXE code offset) -> handler */
 mattk_fn_t mattk_hook_of(const struct monst *m);     /* handler stored just before m->mdat.attk */
 

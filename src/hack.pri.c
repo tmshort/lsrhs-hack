@@ -22,6 +22,10 @@
  *     adjust scr_x by hand.  The small static scr_* helpers below reproduce that.
  */
 #include "hack.h"
+#include "hack.misc.h"
+#include "hack.lev.h"
+#include "hack.inv.h"
+#include "hack.pri.h"
 #include "port.h"
 #include <stdarg.h>
 #include <stdio.h>

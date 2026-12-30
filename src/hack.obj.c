@@ -8,6 +8,13 @@
  * globals used here are given in the macro block below.
  */
 #include "hack.h"
+#include "hack.cmd.h"
+#include "hack.obj.h"
+#include "hack.misc.h"
+#include "hack.lev.h"
+#include "hack.mon.h"
+#include "hack.inv.h"
+#include "hack.pri.h"
 #include "port.h"
 
 #define hunger_clock    (timers[0].when)  /* DS:4780: timer slot 0 = next hunger step */

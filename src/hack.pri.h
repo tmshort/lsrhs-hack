@@ -3,6 +3,8 @@
 #ifndef HACK_PRI_H
 #define HACK_PRI_H
 
+#include "hack.h"
+
 
 void bot(void);                          /* 0xd8b5 status line (redraw_flags bits) */
 void clear_dirty_rect(void);             /* 0xdab9 */

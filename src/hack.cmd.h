@@ -5,6 +5,8 @@
  * (the command table casts them to int (*)()). */
 #ifndef HACK_CMD_H
 #define HACK_CMD_H
+
+#include "hack.h"
 struct obj;
 int dosave(void);                 /* 0x043c 'save': dump state to hack.sav, exit on success */
 int dodrink(struct obj *obj);     /* 0x0470 'drink' (potion effects) */

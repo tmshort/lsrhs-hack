@@ -4,6 +4,8 @@
 #ifndef HACK_LEV_H
 #define HACK_LEV_H
 
+#include "hack.h"
+
 /* ---- level creation (EXE 0x5f55..0x7521) ---- */
 void mklev(void);                                   /* EXE f5f55 */
 pos_t dodoor(pos_t p);                              /* EXE f64de: put a door in wall cell p (or reuse neighbour), returns door cell */

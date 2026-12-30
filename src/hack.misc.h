@@ -3,6 +3,8 @@
 #ifndef HACK_MISC_H
 #define HACK_MISC_H
 
+#include "hack.h"
+
 long score_get(void);        /* the score: a 32-bit value kept as two 16-bit words (DS:4886 low, DS:4888 high) */
 void score_add(long n);      /* add n (may be negative) to the score */
 struct obj; struct monst;

@@ -2,6 +2,8 @@
  * Each function lists its EXE address. */
 #ifndef HACK_MON_H
 #define HACK_MON_H
+
+#include "hack.h"
 struct monst; struct permonst; struct obj;
 void dochug(void);                 /* EXE f7d0e: mtmp (DS:1770) takes its turn */
 pos_t m_goal(void);                /* EXE f842d: movement goal of mtmp (also called by the attack hooks in hack.mattk.c) */

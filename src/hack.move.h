@@ -2,6 +2,8 @@
  * */
 #ifndef HACK_MOVE_H
 #define HACK_MOVE_H
+
+#include "hack.h"
 struct monst; struct room;
 int domove(void);               /* EXE fa665 move/run/fight one step, doors, rooms, traps */
 void room_slide_walls(int ri);  /* EXE fb492 timer: sliding-wall room (arg = index into rooms[]) */

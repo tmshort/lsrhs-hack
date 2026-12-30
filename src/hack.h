@@ -358,17 +358,7 @@ void *alloc(unsigned n);
 
 #define LEVL(p) (levl[p])
 
-/* ---- per-module prototypes (each file owned by exactly one module agent) ---- */
-#include "hack.cmd.h"
-#include "hack.obj.h"
-#include "hack.misc.h"
-#include "hack.lev.h"
-#include "hack.mon.h"
-#include "hack.mattk.h"
-#define mon_at(p) ((struct monst *)find_by_pos((p), fmon))   /* monster standing on cell p */
-#include "hack.move.h"
-#include "hack.inv.h"
-#include "hack.pri.h"
-#include "hack.save.h"
+/* monster standing on cell p */
+#define mon_at(p) ((struct monst *)find_by_pos((p), fmon))
 
 #endif /* HACK_H */

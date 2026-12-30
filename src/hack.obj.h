@@ -2,6 +2,8 @@
  * (EXE offsets and evidence: analysis/NOTES_m2.md) */
 #ifndef HACK_OBJ_H
 #define HACK_OBJ_H
+
+#include "hack.h"
 struct obj;
 struct monst;
 

@@ -10,6 +10,13 @@
  * stair commands do; restoring reads it back with getlev().
  */
 #include "hack.h"
+#include "hack.cmd.h"
+#include "hack.misc.h"
+#include "hack.lev.h"
+#include "hack.move.h"
+#include "hack.inv.h"
+#include "hack.pri.h"
+#include "hack.save.h"
 #include "port.h"
 #include <stdint.h>
 

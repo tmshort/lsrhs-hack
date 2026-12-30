@@ -3,6 +3,8 @@
  * */
 #ifndef HACK_INV_H
 #define HACK_INV_H
+
+#include "hack.h"
 struct obj; struct monst;
 
 int getdir(int prompt);                          /* 0xbbda  read a direction key -> dirs[] delta (also u_dir) */
