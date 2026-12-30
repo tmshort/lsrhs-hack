@@ -48,7 +48,6 @@
 
 /* levl[p].fl */
 
-#define ATTK_BASE       0x1fa4   /* DS address of attk_tab[0] */
 #define MON_NTEMPL      (8 * 7)
 
 /* ------------------------------------------------------------------------------------
@@ -66,12 +65,6 @@ static anyfn_t attk_fn_lookup(unsigned code)
     case 0xb492: return (anyfn_t)room_slide_walls;
     default:     return (anyfn_t)mattk_fn_from_code((unsigned short)code);
     }
-}
-
-/* index of the first attack word of a template inside attk_tab */
-static int attk_index(const struct permonst *pm)
-{
-    return ((int)pm->attk - ATTK_BASE) / 2;
 }
 
 /* call the monster's special function (word preceding its attack list) with selector sel */

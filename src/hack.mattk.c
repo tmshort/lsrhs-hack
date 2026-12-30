@@ -1069,8 +1069,8 @@ mattk_fn_t mattk_fn_from_code(unsigned short code)
 /* the handler word stored just before m->mdat.attk in attk_tab (0 if none/data) */
 mattk_fn_t mattk_hook_of(const struct monst *m)
 {
-    unsigned idx = ((unsigned)m->mdat.attk - 2u - 0x1fa4u) / 2u;
-    if (m->mdat.attk < 0x1fa6u || idx >= 152u)
+    unsigned idx = (unsigned)(attk_index(&m->mdat) - 1);
+    if (m->mdat.attk < ATTK_BASE + 2u || idx >= ATTK_TAB_LEN)
         return NULL;
     return mattk_fn_from_code(attk_tab[idx]);
 }

@@ -1375,7 +1375,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
 /* call the per-monster attack hook of m (word just before mdat.attk in attk_tab) */
 static void call_gaze_hook(struct monst *m, int when)
 {
-    unsigned short code = attk_tab[(m->mdat.attk - 0x1fa4) / 2 - 1];
+    unsigned short code = attk_tab[attk_index(&m->mdat) - 1];
     mattk_fn_t fn = mattk_fn_from_code(code);
     if (fn != NULL) {
         mtmp = m;

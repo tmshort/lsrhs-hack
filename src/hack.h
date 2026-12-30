@@ -354,7 +354,11 @@ extern int rng_acc;  /* DS:4faa H accumulator inside d(n,x) */
 /* constant tables (globals.c) */
 extern struct permonst mon[8][7];          /* writable: genocide clears mlet */
 extern struct permonst mon_extra[3];   /* [0] vampire bat, [1] shopkeeper, [2] guard */
-extern const unsigned short attk_tab[];      /* DS:1fa4.., word index = (DS offset-0x1fa4)/2 */
+#define ATTK_TAB_LEN 152
+extern const unsigned short attk_tab[ATTK_TAB_LEN];      /* DS:1fa4.., word index = (DS offset-0x1fa4)/2 */
+#define ATTK_BASE 0x1fa4                     /* DS address of attk_tab[0] */
+/* index in attk_tab of the first attack word of a monster template; the word before it is its special function */
+static inline int attk_index(const struct permonst *pm) { return ((int)pm->attk - ATTK_BASE) / 2; }
 extern const char *const trapname[10];
 extern const char *const foodname[11];
 extern const char *const potion_app_init[NOBJ], *const scroll_app_init[NOBJ], *const wand_app_init[NOBJ], *const ring_app_init[NOBJ];  /* unshuffled DS tables */
