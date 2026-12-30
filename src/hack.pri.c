@@ -656,7 +656,7 @@ void search_cell(pos_t p)
         nomul(0);
         return;
     }
-    trap = (struct gen *)find_by_pos(p, ftrap);
+    trap = find_by_pos(p, ftrap);
     if (trap == NULL)
         return;
     if (u_searching != 0 && (trap->gflag & TRAP_SEEN) != 0) {
@@ -805,7 +805,7 @@ void addtobill(struct obj *o)
         o->ofl &= (unsigned short)~OF_UNPAID;
         return;
     }
-    b = (struct bill *)alloc(sizeof *b);
+    b = alloc(sizeof *b);
     b->next = shop_bill;
     shop_bill = b;
     r = shop_room;

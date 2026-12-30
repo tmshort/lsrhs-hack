@@ -435,8 +435,8 @@ int doread(struct obj *obj)                        /* EXE f09ba */
                 return 0;
             }
             /* NOTE: hack.h declares mon[]/mon_extra[] const; they must live in writable memory */
-            for (pm = (struct permonst *)&mon[0][0];
-                 pm < (struct permonst *)&mon[0][0] + 56; pm++) {
+            for (pm = &mon[0][0];
+                 pm < &mon[0][0] + 56; pm++) {
                 if (pm->mlet == c) {
                     pline("Farewell to all %ss.", pm->mname);
                     pm->mlet = 0;
@@ -444,7 +444,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
                 }
             }
             if (c == 0x42) {                    /* 'B': the vampire bat template (DS:2632+2) */
-                ((struct permonst *)&mon_extra[0])->mlet = 0;
+                (&mon_extra[0])->mlet = 0;
                 n++;
             }
         } while (n == 0);
@@ -1621,15 +1621,15 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
             n = 0;
             for (s = linebuf; *s > '/' && *s < ':'; s++)
                 n = n * 10 + *s - '0';
-            if (n < 1 || (int)(obj->ofl & OF_QUANMASK) < n) {
+            if (n < 1 || (obj->ofl & OF_QUANMASK) < n) {
                 pline("You can't drop that many!");
                 multi = 0;
                 move_flag = 0;
                 return 0;
             }
         }
-        if (n != (int)(obj->ofl & OF_QUANMASK)) {
-            struct obj *part = (struct obj *)alloc(sizeof(struct obj));
+        if (n != (obj->ofl & OF_QUANMASK)) {
+            struct obj *part = alloc(sizeof(struct obj));
             *part = *obj;
             obj_add_count(obj, -n);
             part->ofl = (unsigned short)((part->ofl & 0xffc0) | n);

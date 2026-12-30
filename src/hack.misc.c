@@ -580,7 +580,7 @@ void done(const char *how)
         killer = how;
         for (o = invent; o; o = o->nobj) {
             if (o->olet == '*') {
-                unsigned v = (unsigned)((o->ofl & 0x3f) * 20u * o->otyp) & 0xffffu;
+                unsigned v = ((o->ofl & 0x3f) * 20u * o->otyp) & 0xffffu;
                 score_add((long)(short)v);       /* 16-bit product sign-extended, as in the EXE */
             } else if (o->olet == '"' && o->otyp == 0) {
                 score_add(5000);

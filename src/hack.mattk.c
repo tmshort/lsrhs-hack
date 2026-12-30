@@ -282,7 +282,7 @@ static int stalactoid_hook(int when)
     } else if (when == 1) {
         ac = u_ac;
         if (rnd(20) < 15 - ac
-            && LEVL(mtmp->mpos).scrsym != (unsigned char)mtmp->mdat.mlet
+            && LEVL(mtmp->mpos).scrsym != mtmp->mdat.mlet
             && (mtmp->mb4 & MB4_CANCELLED) == 0) {
             dmg = d(4, 6);
             hurt_you(dmg);
@@ -406,7 +406,7 @@ static int ghost_hook(int when)
         if (rn2(10) == 0) {
             mtmp->mb4 |= MB4_INVIS;
             p = mtmp->mpos;
-            if (levl[p].scrsym == (unsigned char)mtmp->mdat.mlet)
+            if (levl[p].scrsym == mtmp->mdat.mlet)
                 show_background(p);
             mon_display(mtmp);
         }
@@ -528,7 +528,7 @@ static int teleporter_hook(int when)
     }
     oldpos = mtmp->mpos;
     mnexto(mtmp);
-    if (levl[oldpos].scrsym == (unsigned char)mtmp->mdat.mlet)
+    if (levl[oldpos].scrsym == mtmp->mdat.mlet)
         show_background(oldpos);
     return 0;
 }
@@ -816,7 +816,7 @@ static int shopkeeper_hook(int when)
             if (rn2(3) == 0) {
                 p = mtmp->mpos;
                 mnexto(mtmp);
-                if (levl[p].scrsym == (unsigned char)mtmp->mdat.mlet)
+                if (levl[p].scrsym == mtmp->mdat.mlet)
                     show_background(p);
             }
         }
@@ -985,8 +985,8 @@ static void place_hidden_mimic(int force_door)
             idx = rn2((int)(dp - first));   /* never selects the last door (as in the EXE) */
             dp = first + idx;
         }
-        if (mon_at((pos_t)*dp) == NULL)
-            mtmp->mpos = (pos_t)*dp;
+        if (mon_at(*dp) == NULL)
+            mtmp->mpos = *dp;
         else
             place_hidden_mimic(0);
         return;

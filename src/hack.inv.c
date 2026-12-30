@@ -480,7 +480,7 @@ int obj_weight(const struct obj *obj)   /* EXE fcba4 */
     case '/': w = 30; break;
     default: return 400;
     }
-    return (int)(obj->ofl & 0x3f) * w;
+    return (obj->ofl & 0x3f) * w;
 }
 
 /* Use up one of an inventory object (remove it entirely if it is the last).

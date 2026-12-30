@@ -132,7 +132,7 @@ struct monst *bhit(int delta, int range, pos_t *endpos)
             return NULL;
         }
         pos += delta;
-        mp = (struct monst *)find_by_pos(pos, fmon);
+        mp = find_by_pos(pos, fmon);
         if (mp != NULL)
             break;
         range--;
@@ -221,7 +221,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                 return;
             }
             pos += delta;
-            mp = (struct monst *)find_by_pos(pos, fmon);
+            mp = find_by_pos(pos, fmon);
             if (mp == NULL) {
                 if (pos == u_pos) {
                     if (rn2(20) < 21 - u_ac) {
@@ -431,7 +431,7 @@ int docall(struct obj *obj)
     if (linebuf[0] == '\0') {
         name = NULL;
     } else {
-        name = (char *)alloc((unsigned)strlen(linebuf) + 1);
+        name = alloc((unsigned)strlen(linebuf) + 1);
         strcpy(name, linebuf);
     }
     switch (obj->olet) {
@@ -446,7 +446,7 @@ int docall(struct obj *obj)
         return 0;
     }
     if (*slot != NULL)
-        free((void *)*slot);
+        free(*slot);
     *slot = name;
     return 0;
 }
@@ -490,7 +490,7 @@ void pickup(void)
     int wt, count, n, c;
 
     for (;;) {
-        obj = (struct obj *)find_by_pos(u_pos, scan);
+        obj = find_by_pos(u_pos, scan);
         if (obj == NULL)
             return;
         scan = obj->nobj;
@@ -498,7 +498,7 @@ void pickup(void)
 
         if ((unsigned)u_wtmax < (unsigned)(u_wtcur + wt)) {
             /* too heavy: can we take a part of the stack? */
-            count = (int)OBJ_LOW6(obj);
+            count = OBJ_LOW6(obj);
             n = 0;
             if (obj->olet != '[' && count != 1 && (unsigned)u_wtmax > (unsigned)u_wtcur) {
                 int per = count != 0 ? wt / count : 0;
@@ -522,7 +522,7 @@ void pickup(void)
                     return;
             }
             /* split n items off into a new object that goes right after the original */
-            cur = (struct obj *)alloc(sizeof(struct obj));
+            cur = alloc(sizeof(struct obj));
             memcpy(cur, obj, sizeof(struct obj));
             obj_set_count(cur, n);
             obj_add_count(obj, -n);                /* reduce the original's count */
@@ -556,7 +556,7 @@ void pickup(void)
             p = invent;
             for (;;) {
                 if (!(cur->ofl & OF_UNPAID) && merged(p, cur) != 0) {
-                    obj_add_count(p, (int)OBJ_LOW6(cur));
+                    obj_add_count(p, OBJ_LOW6(cur));
                     free(cur);
                     cur = p;
                     break;
@@ -692,15 +692,15 @@ void killed(struct monst *mp)
         mp->data = &mon[6][6];                       /* DS:25a6, the chameleon template */
     if (mp->data == &mon_extra[2]) {                 /* guard: DS:2662 */
         if (rn2(10) == 0) {
-            ((struct permonst *)&mon_extra[2])->m7 += 1;
+            (&mon_extra[2])->m7 += 1;
             if (mon_extra[2].mhd < 25)
-                ((struct permonst *)&mon_extra[2])->mhd += 1;
+                (&mon_extra[2])->mhd += 1;
         }
     }
     if (mp->data == &mon_extra[1]) {                 /* shopkeeper: DS:264c, gets tougher */
-        ((struct permonst *)&mon_extra[1])->m7 += 2;
+        (&mon_extra[1])->m7 += 2;
         if (mon_extra[1].mhd < 17)
-            ((struct permonst *)&mon_extra[1])->mhd += 1;
+            (&mon_extra[1])->mhd += 1;
     }
     if (mp == shopkeeper) {                             /* shopkeeper bookkeeping */
         shop_room->fl = 0;
@@ -918,7 +918,7 @@ int dothrow(struct obj *obj)
         bonus -= 4;                                  /* ammo thrown without its launcher */
     if (attmon_to_hit(mp, obj, bonus) == 0) {
         addobj(obj, &fobj, endpos);     /* missed: drops at the monster's cell */
-        if ((unsigned char)levl[endpos].scrsym != (unsigned char)MON_LETTER(mp))
+        if (levl[endpos].scrsym != (unsigned char)MON_LETTER(mp))
             levl[endpos].fl |= CF_OBJ;
         return 0;
     }
