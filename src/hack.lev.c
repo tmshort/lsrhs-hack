@@ -30,13 +30,6 @@
 /* functions used before their definition below */
 static void mkcorr_line(pos_t a, pos_t b, int step);
 
-/* ---- cell types (levl[p].fl & 7) ---------------------------------------------------------- */
-
-/* ---- cell flag bits (levl[p].fl & ~7) ------------------------------------------------------ */
-#define CF_MARK    CF_CANSEE   /* scratch mark while building (corridor search / maze "unvisited"); display code reuses it */
-
-
-
 /* Cell pre-image: the 24 cells before levl[0] (x=-1 column) lie in the EXE's DS string pool and are read by
  * create_room when it probes x1-2 == -1.  Their flag bytes (byte 1 of each 2-byte cell) are reproduced here. */
 static const unsigned char pre_levl[48] = {
