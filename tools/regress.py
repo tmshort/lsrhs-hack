@@ -9,7 +9,11 @@ original EXE in the emulator (tools/dosrun.py) and cached in run/golden/ (not co
 usage: tools/regress.py [--refresh] [--quick] [--jobs N] [NAME ...]
    --refresh   regenerate the golden files from HACK.EXE
    --quick     only a few short sessions (fast check after each change)
-Exit status 0 if every compared screen is identical."""
+Exit status 0 if every compared screen is identical.
+
+Optional words after the five fields of a line in sessions/manifest.txt:
+   moves=orig     run the new build with the original CP437 MOVES (../MOVES) instead of data/moves
+   ignore=TEXT    rows that contain TEXT (no spaces) in both screens are not compared (an intended difference)"""
 import argparse, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -22,8 +26,10 @@ def sessions():
     out = []
     for line in open(os.path.join(root, 'tools/sessions/manifest.txt')):
         line = line.split('#')[0].split()
-        if len(line) == 5:
-            out.append(dict(name=line[0], time=line[1], godhp=line[2], dive=line[3], limit=int(line[4])))
+        if len(line) >= 5:
+            opts = dict(w.split('=', 1) for w in line[5:] if '=' in w)
+            out.append(dict(name=line[0], time=line[1], godhp=line[2], dive=line[3], limit=int(line[4]),
+                            moves=opts.get('moves', ''), ignore=opts.get('ignore', '')))
     return out
 
 def keys_of(s):
@@ -48,6 +54,8 @@ def run_new(s):
     d = os.path.join(root, 'run/regress', s['name']); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     for f in os.listdir(os.path.join(root, 'data')):
         shutil.copy(os.path.join(root, 'data', f), d)
+    if s['moves'] == 'orig':
+        shutil.copy(os.path.join(root, '..', 'MOVES'), os.path.join(d, 'moves'))
     out = d + '.json'
     env = dict(os.environ)
     for k in ('HACK_GODHP', 'HACK_DIVE'): env.pop(k, None)
@@ -62,7 +70,11 @@ def check(s, g, n):
     E = json.load(open(g)); N = json.load(open(n))
     lim = s['limit'] or min(len(E), len(N))
     for i in range(min(lim, len(E), len(N))):
-        if E[i] != N[i]:
+        e, n = E[i], N[i]
+        if s['ignore']:                                   # blank the rows that are meant to differ
+            e = '\n'.join('' if s['ignore'] in r else r for r in e.split('\n'))
+            n = '\n'.join('' if s['ignore'] in r else r for r in n.split('\n'))
+        if e != n:
             return '%-5s FAIL at screen %d of %d' % (s['name'], i, lim), (E[i], N[i])
     if len(N) < min(lim, len(E)):
         return '%-5s FAIL: new build stopped after %d screens (expected %d)' % (s['name'], len(N), lim), None
