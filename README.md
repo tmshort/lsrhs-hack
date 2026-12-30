@@ -64,7 +64,7 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
 
 ## Layout
 
-`src/` the game, `data/` help text, `analysis/` decompiler output and notes, `tools/` analysis, test and comparison tools,
+`src/` the game, `data/` help text, `analysis/` notes and name tables (see `analysis/README.md`), `tools/` analysis, test and comparison tools,
 `PLAN.md` status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`.
 
 ## License
@@ -80,8 +80,8 @@ credit (including to Hack and its authors, see below) and distribute your change
 
 - It is the same license as the recovered 1982 source of Hack that this work consulted (see the references below).
 - Creative Commons itself recommends other licenses for software; this one has no wording about source and object code.
-- The license covers only what was written for this repository.  It grants no rights in `HACK.EXE`, in Hack itself, or in
-  the data in `analysis/` that was extracted from the EXE; those remain with their authors.
+- The license covers only what was written for this repository.  It grants no rights in `HACK.EXE` or in Hack itself, which
+  remain with their authors (and the same goes for anything you extract from the EXE with `tools/regen_analysis.sh`).
 
 ## Credits
 
@@ -108,8 +108,9 @@ emulator-based tools that check it against `HACK.EXE`.
 This reconstruction was written from the decompilation of the supplied `HACK.EXE`.  The recovered 1982 source of Jay Fenlason's
 original Hack (below) was consulted only for vocabulary, that is for names and the general structure of the program (for
 example `struct monst` and the names in `hack.vars`); the game logic and the data tables were taken from the EXE, which is a
-much later and much larger program than that source.  `analysis/` contains data extracted from the EXE and a decompilation
-of it.
+much later and much larger program than that source.  `analysis/` holds my notes and name tables; the data extracted from
+the EXE (its code and data segments and the Ghidra decompilation) is not in the repository, and
+`tools/regen_analysis.sh` recreates it from your own copy of `HACK.EXE`.
 
 Sources I read:
 - https://github.com/Critlist/protoHack: the original 1981-82 Hack restored to run on modern systems.  Its README gives the

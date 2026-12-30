@@ -46,5 +46,7 @@ Sanitizer build with the test hooks: `make OBJDIR=obj_tasan BIN=hack_tasan CFLAG
 
 `gen_save_scalars.py` regenerates `src/save_scalars.h` (the list of globals written to a save file) from the externs in
 `hack.h`; run it after adding, removing or renaming a global.  `rename_globals.py MAP` renames globals across the source.
-`ghidra/` and `match.py` are the analysis scripts used to produce `analysis/decomp.c` (Ghidra headless).
+`regen_analysis.sh` recreates the files extracted from `HACK.EXE` (`analysis/code.bin`, `ds.bin`, `ds_image.c`,
+`ds_strings.txt`, `decomp.c`, `functions2.txt`) from your own copy of the EXE; the Ghidra half uses the scripts in `ghidra/`
+(see `analysis/README.md`).  `match.py` is a leftover from the first analysis pass.
 `first-pass/` is retired, see its README: do not run it.

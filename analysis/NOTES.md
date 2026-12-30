@@ -31,7 +31,8 @@ funcs.tsv uses real hex offsets (0x....).
 - Prototypes are `int f();` until a module owner resolves signatures (C99 allows it; pedantic builds warn).
 - Screen layer: plain ANSI escapes + termios, no curses (80x25).  Keyboard: ASCII or 0x100|scancode for extended keys.
 - File names: `hack.lst`, `hack.sav`, `level.N` relative to cwd or $HACKDIR; backslashes converted.
-- `analysis/ds_image.c` is the verbatim DS and is NOT compiled (it used to live in src/); consult it for any table not yet decoded.
+- `analysis/ds_image.c` is the verbatim DS and is NOT compiled (it used to live in src/; it is not in the repository,
+  `tools/regen_analysis.sh` recreates it); consult it for any table not yet decoded.
 - 9 modules rather than 6-8: sizes 4.9-7.6 KB each; merging any two exceeds 10 KB.
 
 ## Uncertain (do not trust without checking against decomp.c / DOSBox-X)
