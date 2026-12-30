@@ -99,7 +99,9 @@ Andries Brouwer (Hack 1.0, CWI Amsterdam, 1984) and extended by Huisjes and de W
 descends from Fenlason's original program, not from those versions.
 
 The files do not say who made the DOS port that `HACK.EXE` is.  `data/HACKINFO.TXT`, its manual, is credited to Todd Short.
-The reconstruction (`src/`, `tools/`) is by Todd Short.
+The reconstruction (`src/`, `tools/`) is by Todd Short, written with the help of Claude (Anthropic's AI model; Claude
+Sonnet 5.5 running in Claude Code), which analysed the decompilation, wrote and tested the C source, and built the
+emulator-based tools that check it against `HACK.EXE`.
 
 ## Provenance and references
 
