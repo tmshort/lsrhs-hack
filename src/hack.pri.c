@@ -500,7 +500,7 @@ void unsee_cell(pos_t p)
 {
     struct monst *m;
 
-    levl[p].fl &= (unsigned char)~CF_CANSEE;
+    levl[p].fl &= (unsigned char)CF_NOT(CF_CANSEE);
     m = mon_at(p);
     if (m != NULL && (m->mb4 & 0x40) == 0 && levl[p].scrsym == m->mdat.mlet) {
         show_background(p);
@@ -511,7 +511,7 @@ void unsee_cell(pos_t p)
             if (levl[p].fl & CF_SEEN)
                 set_glyph(p, ' ');
         } else {
-            levl[p].fl &= (unsigned char)~CF_NEW;
+            levl[p].fl &= (unsigned char)CF_NOT(CF_NEW);
         }
     }
 }
@@ -544,7 +544,7 @@ static void c_fix_new(pos_t p)
         c->fl &= 0x97;
         c->scrsym = (unsigned char)back_to_glyph(p);
     } else {
-        c->fl &= (unsigned char)~CF_NEW;
+        c->fl &= (unsigned char)CF_NOT(CF_NEW);
         c->fl |= CF_SEEN;
     }
 }
@@ -572,13 +572,13 @@ void vision_off(pos_t p, int redisplay)
     if (redisplay) {
         show_background(p);
         if (u_blind != 0) {
-            levl[p].fl &= (unsigned char)~CF_CANSEE;
+            levl[p].fl &= (unsigned char)CF_NOT(CF_CANSEE);
             return;
         }
     }
     if ((levl[p].fl & CF_LIT) == 0) {
         if (u_lamps == 0)
-            levl[p].fl &= (unsigned char)~CF_CANSEE;
+            levl[p].fl &= (unsigned char)CF_NOT(CF_CANSEE);
         else
             for_each_cell(p - 24, p + 24, unsee_cell);
     } else {
@@ -603,7 +603,7 @@ void lamp_out(void)
     if (--u_lamps != 0)
         return;
     f = levl[u_pos].fl;
-    if ((f & CF_LIT) == 0 || (f & CF_TYPE) == 4 || (f & CF_TYPE) == 5)
+    if ((f & CF_LIT) == 0 || (f & CF_TYPE) == CT_DOOR || (f & CF_TYPE) == CT_NODOOR)
         for_each_cell(u_pos - 24, u_pos + 24, unsee_if_visible);
 }
 
@@ -646,8 +646,8 @@ void search_cell(pos_t p)
 
     if (rn2(7) != 0)
         return;
-    if ((levl[p].fl & CF_TYPE) == 3) {                     /* secret door */
-        levl[p].fl = (unsigned char)((levl[p].fl & 0xf8) | 4);
+    if ((levl[p].fl & CF_TYPE) == CT_SDOOR) {                     /* secret door */
+        levl[p].fl = (unsigned char)((levl[p].fl & CF_NOT(CF_TYPE)) | CT_DOOR);
         set_glyph(p, 0xce);
         if (u_blind == 0)
             levl[p].fl |= CF_CANSEE;
@@ -808,7 +808,7 @@ void addtobill(struct obj *o)
     b->next = shop_bill;
     shop_bill = b;
     r = shop_room;
-    if ((levl[r->w[0]].fl & CF_TYPE) == 4)
+    if ((levl[r->w[0]].fl & CF_TYPE) == CT_DOOR)
         r->w[6] = 1;
     b->obj = o;
     price = (unsigned short)getprice(o);
@@ -826,7 +826,7 @@ void sellobj(struct obj *o)
     unsigned short offer;
     int c;
 
-    if ((levl[u_pos].fl & CF_TYPE) != 7 || u_room != roomat(shk->mpos) || shop_markup == -1) {
+    if ((levl[u_pos].fl & CF_TYPE) != CT_ROOM || u_room != roomat(shk->mpos) || shop_markup == -1) {
         if ((o->ofl & OF_UNPAID) == 0)
             o->ofl |= OF_UNPAID;
         else

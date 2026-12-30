@@ -1190,9 +1190,9 @@ void teleds_random(void)
         x = rn2(80);
         y = rn2(23);
         cell = XY2POS(x, y);
-        if ((levl[cell].fl & 7) != 0)
+        if ((levl[cell].fl & CF_TYPE) != CT_STONE)
             room = roomat(cell);
-    } while ((levl[cell].fl & 7) < 4
+    } while ((levl[cell].fl & CF_TYPE) < CT_DOOR
              || pos_in_mons(cell)
              || pos_in_gens(cell, ftrap)
              || pos_in_gens(cell, fgold)

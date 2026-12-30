@@ -128,7 +128,7 @@ static int m_cellcheck(pos_t p)
 
     if (p < 0 || p >= NCELLS)
         return 1;
-    if (cell_typ(p) > 3) {
+    if (cell_typ(p) > CT_SDOOR) {
         if (mon_at(p) == NULL && p != u_pos) {
             if (cell_typ(p) != CT_DOOR)
                 return 0;

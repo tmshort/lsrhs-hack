@@ -258,7 +258,7 @@ static int enter_door(pos_t newpos, unsigned to_type)
                 u_inshop++;
                 break;
             case ROOM_LOCK_ENTRY:
-                if (to_type == 4) {
+                if (to_type == CT_DOOR) {
                     pline("You hear a click.");
                     room->w[ROOM_NDOORS] = (int)((unsigned)room->w[ROOM_NDOORS] | bit);
                 }
@@ -288,7 +288,7 @@ static int enter_door(pos_t newpos, unsigned to_type)
             }
         }
         u_room = room;
-    } else if (u_room->fl == ROOM_LOCK_EXIT && to_type == 4) {
+    } else if (u_room->fl == ROOM_LOCK_EXIT && to_type == CT_DOOR) {
         pline("You hear a click.");
         u_room->w[ROOM_NDOORS] = (int)((unsigned)u_room->w[ROOM_NDOORS] | bit);
     }
@@ -305,7 +305,7 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
         return;
     rtype = u_room->fl;
 
-    if (to_type == 6) {
+    if (to_type == CT_CORR) {
         if (rtype == ROOM_HAPPY) {
             pline("You feel rather sad now.");
         } else if (rtype == ROOM_COLORS) {
@@ -326,9 +326,9 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
             for (i = 0; i < ROOM_NDOORS && u_room->w[i] != 0; i++) {
                 pos_t dp = u_room->w[i];
                 unsigned fl = levl[dp].fl;
-                if ((fl & 7) == 4) {
-                    levl[dp].fl = (unsigned char)((fl & 0xf8) | 3);
-                    if ((fl & 8) == 0)
+                if ((fl & CF_TYPE) == CT_DOOR) {
+                    levl[dp].fl = (unsigned char)((fl & CF_NOT(CF_TYPE)) | CT_SDOOR);
+                    if ((fl & CF_SEEN) == 0)
                         levl[dp].scrsym = (unsigned char)back_to_glyph(dp);
                     else
                         show_background(dp);
@@ -336,7 +336,7 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
             }
         }
     } else if (rtype == ROOM_WALLS) {
-        if (from_type == 4)
+        if (from_type == CT_DOOR)
             u_room->w[ROOM_NDOORS] = 0xffff;
         start_timer(10, room_slide_walls, room_index(u_room), 0, 0);
     }
@@ -395,9 +395,9 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
     } else {
         unsigned t1 = (unsigned)cell_typ(newpos - perp);
         unsigned t2 = (unsigned)cell_typ(newpos + perp);
-        if (opt_passgo != 0 && to_type == 6 && cell_typ(newpos + u_dir) > 3 && (t1 > 3 || t2 > 3))
+        if (opt_passgo != 0 && to_type == CT_CORR && cell_typ(newpos + u_dir) > CT_SDOOR && (t1 > CT_SDOOR || t2 > CT_SDOOR))
             nomul(0);
-        if (to_type == 7 && (t1 == 4 || t1 == 5 || t2 == 4 || t2 == 5))
+        if (to_type == CT_ROOM && (t1 == CT_DOOR || t1 == CT_NODOOR || t2 == CT_DOOR || t2 == CT_NODOOR))
             nomul(0);
     }
 }
@@ -489,13 +489,13 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     to_type = (unsigned)cell_typ(newpos);
 
     /* target is solid: possibly follow a corridor bend ('passgo'), else stop */
-    if (to_type < 4) {
-        if (opt_passgo != 0 && from_type == 6 && multi != 0 && moved_flag != 0) {
+    if (to_type < CT_DOOR) {
+        if (opt_passgo != 0 && from_type == CT_CORR && multi != 0 && moved_flag != 0) {
             unsigned mask = 0;
-            if (u_dir != 23 && cell_typ(oldpos - 23) > 3) mask |= 1;
-            if (u_dir != -23 && cell_typ(oldpos + 23) > 3) mask |= 2;
-            if (u_dir != -1 && cell_typ(oldpos + 1) > 3) mask |= 4;
-            if (u_dir != 1 && cell_typ(oldpos - 1) > 3) mask |= 8;
+            if (u_dir != 23 && cell_typ(oldpos - 23) > CT_SDOOR) mask |= 1;
+            if (u_dir != -23 && cell_typ(oldpos + 23) > CT_SDOOR) mask |= 2;
+            if (u_dir != -1 && cell_typ(oldpos + 1) > CT_SDOOR) mask |= 4;
+            if (u_dir != 1 && cell_typ(oldpos - 1) > CT_SDOOR) mask |= 8;
             u_dir = corner_dir[mask];
             if (u_dir != 0) {
                 move_flag = 0;
@@ -510,8 +510,8 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
         return 0;
     }
 
-    entering_door = (to_type == 4 || to_type == 5);
-    leaving_door = (from_type == 4 || from_type == 5);
+    entering_door = (to_type == CT_DOOR || to_type == CT_NODOOR);
+    leaving_door = (from_type == CT_DOOR || from_type == CT_NODOOR);
 
     if (entering_door) {
         if (!enter_door(newpos, to_type))
@@ -560,8 +560,8 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     }
     if (u_blind != 0 || (u_lamps == 0 && (cell_fl(oldpos) & 0x10) == 0)) {
         unsigned fl = levl[oldpos].fl;
-        levl[oldpos].fl = (unsigned char)(fl & 0xdf);
-        if ((fl & 8) == 0)
+        levl[oldpos].fl = (unsigned char)(fl & CF_NOT(CF_CANSEE));
+        if ((fl & CF_SEEN) == 0)
             mark_cell_dirty(oldpos);
     }
     if (multi < 2)
@@ -622,13 +622,13 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
     c = XY2POS(room->hx - 1, room->ly + 1);
     dd = XY2POS(room->hx - 1, room->hy - 1);
 
-    if (cell_typ(door0 + 1) == 7) {            /* door in the top wall: bottom wall rises */
+    if (cell_typ(door0 + 1) == CT_ROOM) {            /* door in the top wall: bottom wall rises */
         step = 23; adv = -1; wallch = 0xc4;
         start = b; stop = a; far_end = dd;
-    } else if (cell_typ(door0 - 1) == 7) {     /* door in the bottom wall: top wall descends */
+    } else if (cell_typ(door0 - 1) == CT_ROOM) {     /* door in the bottom wall: top wall descends */
         step = 23; adv = 1; wallch = 0xc4;
         start = a; stop = b; far_end = c;
-    } else if (cell_typ(door0 + 23) == 7) {    /* door in the left wall: right wall moves left */
+    } else if (cell_typ(door0 + 23) == CT_ROOM) {    /* door in the left wall: right wall moves left */
         step = 1; adv = -23; wallch = 0xb3;
         start = c; stop = a; far_end = dd;
     } else {                                /* door in the right wall: left wall moves right */
@@ -637,7 +637,7 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
     }
 
     /* skip over wall segments that already moved */
-    for (; cell_typ(start) == 2 && start != stop; start += adv)
+    for (; cell_typ(start) == CT_WALL && start != stop; start += adv)
         far_end += adv;
     if (start != stop)
         start_timer(10, room_slide_walls, ri, 0, 0);
@@ -648,9 +648,9 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
         struct obj *o;
         struct monst *m;
 
-        levl[start].fl = (unsigned char)((fl & 0xf8) | 2);
-        if ((fl & 0x20) == 0)
-            levl[start].fl |= 0x80;
+        levl[start].fl = (unsigned char)((fl & CF_NOT(CF_TYPE)) | CT_WALL);
+        if ((fl & CF_CANSEE) == 0)
+            levl[start].fl |= CF_OBJ;
         else
             set_glyph(start, wallch);
 
@@ -660,17 +660,17 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
             pos_t np = o->opos + adv;
             unsigned char glyph = (unsigned char)o->olet;
             o->opos = np;
-            if (cell_typ(np) != 7)
+            if (cell_typ(np) != CT_ROOM)
                 list_unlink_free(&fobj, o);   /* GUESS: display below uses the saved values */
             if ((cell_fl(np) & 0x20) == 0)
-                levl[np].fl |= 0x80;
+                levl[np].fl |= CF_OBJ;
             else
                 set_glyph(np, glyph);
         }
         m = mon_at(start);
         if (m != NULL) {
             m->mpos += adv;
-            if (cell_typ(m->mpos) == 7)
+            if (cell_typ(m->mpos) == CT_ROOM)
                 mon_display(m);
             else
                 rloc(m);
@@ -691,9 +691,9 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
                 prl1(u_pos - adv, -adv, maybe_unsee);
             u_pos += adv;
             fl2 = cell_fl(u_pos);
-            if ((fl2 & 0x10) == 0 || (fl2 & 7) == 5)
+            if ((fl2 & CF_LIT) == 0 || (fl2 & CF_TYPE) == CT_NODOOR)
                 prl1(u_pos + adv, adv, newsym);
-            if ((cell_fl(u_pos) & 7) < 5) {
+            if ((cell_fl(u_pos) & CF_TYPE) < CT_NODOOR) {
                 u_hp = -1;
                 killer = "sliding wall";
             }

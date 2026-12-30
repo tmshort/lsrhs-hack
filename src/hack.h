@@ -46,6 +46,7 @@ enum {                       /* cell types: levl[p].fl & CF_TYPE */
 #define CF_CANSEE 0x20       /* in view right now */
 #define CF_NEW    0x40       /* changed since it was drawn: needs a redraw */
 #define CF_OBJ    0x80       /* an object or gold lies here (remembered when out of sight) */
+#define CF_NOT(f) ((unsigned char)~(f))   /* mask that clears the flag bits f: levl[p].fl &= CF_NOT(CF_SEEN) */
 
 /* Glyphs of the map, as IBM PC code page 437 bytes (port_putch translates them for the terminal). */
 #define G_FLOOR    0xb0     /* room floor (shade) */

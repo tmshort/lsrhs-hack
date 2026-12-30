@@ -70,7 +70,7 @@ static int in_levl(int idx) { return idx >= 0 && idx < NCELLS; }
 static int cell_typ_exe(int idx)
 {
     if (idx >= 0 && idx < NCELLS)
-        return levl[idx].fl & 7;
+        return levl[idx].fl & CF_TYPE;
     if (idx < 0 && idx >= -24)
         return pre_levl[2 * (idx + 24) + 1] & 7;
     /* Past the end of levl[] the EXE's cell reads (create_room's overlap check for a room reaching
@@ -87,7 +87,7 @@ static int cell_typ_exe(int idx)
 
 static void set_typ(pos_t p, int typ)
 {
-    levl[p].fl = (unsigned char)((levl[p].fl & 0xf8) | typ);
+    levl[p].fl = (unsigned char)((levl[p].fl & CF_NOT(CF_TYPE)) | typ);
 }
 
 static void make_corr(pos_t p)
@@ -296,7 +296,7 @@ static int create_room(int lowx, int hix, int lowy, int hiy)
     { static FILE *crf; static int crinit;
       if (!crinit) { const char *f = getenv("HACK_CRLOG"); crinit = 1; if (f) crf = fopen(f, "w"); }
       if (crf) { int i; fprintf(crf, "%d %d %d %d ", lowx, hix, lowy, hiy);
-        for (i = 0; i < NCELLS; i++) fprintf(crf, "%x0", levl[i].fl & 7);
+        for (i = 0; i < NCELLS; i++) fprintf(crf, "%x0", levl[i].fl & CF_TYPE);
         fprintf(crf, "\n"); fflush(crf); } }
 #endif
 
@@ -345,7 +345,7 @@ pos_t dodoor(pos_t p)
     struct room *r;
     int k;
 
-    if (!in_levl(p) || (levl[p].fl & 7) != CT_WALL)
+    if (!in_levl(p) || (levl[p].fl & CF_TYPE) != CT_WALL)
         return p;
     r = roomat(p);
     for (k = 0; k < 6; k++) {
@@ -450,13 +450,13 @@ static pos_t dig_corridor(struct room *a, struct room *b)
         if (!in_levl(p))
             return -1;              /* GUESS: the EXE would write outside the map; this never happens in practice */
 
-        switch (levl[p].fl & 7) {
+        switch (levl[p].fl & CF_TYPE) {
         case CT_STONE: {
             int nbr = 0;
             make_corr(p);
             first = 0;
             for (k = 0; k < 4; k++)
-                if (cell_typ_exe(p + dir4[k]) > 2)
+                if (cell_typ_exe(p + dir4[k]) > CT_WALL)
                     nbr++;
             if (nbr > 1)
                 return p;
@@ -542,7 +542,7 @@ static struct room *find_room_via_corridor(pos_t p, struct room *avoid, pos_t fr
         for (k = 0; k < 4; k++) {
             pos_t c = p + dir4[k];
             if (in_levl(c) && c != from && (levl[c].fl & CF_MARK) == 0) {
-                int t = levl[c].fl & 7;
+                int t = levl[c].fl & CF_TYPE;
                 if (t == CT_DOOR || t == CT_SDOOR || t == CT_NODOOR)
                     doors[nd++] = c;
                 else if (t == CT_CORR)
@@ -565,11 +565,11 @@ static struct room *find_room_via_corridor(pos_t p, struct room *avoid, pos_t fr
     while (nc > 0) {
         struct room *r = find_room_via_corridor(corrs[--nc], avoid, p);
         if (r != NULL) {
-            levl[p].fl &= ~CF_MARK;
+            levl[p].fl &= CF_NOT(CF_MARK);
             return r;
         }
     }
-    levl[p].fl &= ~CF_MARK;
+    levl[p].fl &= CF_NOT(CF_MARK);
     return NULL;
 }
 
@@ -746,7 +746,7 @@ static void makemaz(void)
             cur += dir;
             make_corr(cur);
             cur += dir;
-            levl[cur].fl &= (unsigned char)~CF_MARK;
+            levl[cur].fl &= (unsigned char)CF_NOT(CF_MARK);
         }
     }
 
@@ -846,7 +846,7 @@ void mklev(void)
                     y = 3;
                 else if (y > 17)
                     y = 17;
-                if ((levl[x * ROWNO + y].fl & 7) == CT_STONE) {
+                if ((levl[x * ROWNO + y].fl & CF_TYPE) == CT_STONE) {
                     int hix = rn1(10, x + 2);
                     int hiy = rn1(4, y + 2);
                     if (create_room(x, hix, y, hiy) && nroom > 13)

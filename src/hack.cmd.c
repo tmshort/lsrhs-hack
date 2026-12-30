@@ -71,7 +71,7 @@ static int pos_is_you(pos_t p)               /* EXE f188f */
 
 static int pos_in_view(pos_t p)              /* EXE f18ac */
 {
-    return p != 0 && (levl[p].fl & 0x20) != 0;
+    return p != 0 && (levl[p].fl & CF_CANSEE) != 0;
 }
 
 /* EXE d245 (an unlisted helper in the m8 range): "Your <weapon> glows <colour>." */
@@ -184,8 +184,8 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
     case 3: {
         pos_t p;
         for (p = 0; p < NCELLS; p++) {
-            if ((levl[p].fl & 0x20) == 0 && (levl[p].fl & 8) != 0)
-                levl[p].fl &= 0xf7;
+            if ((levl[p].fl & CF_CANSEE) == 0 && (levl[p].fl & CF_SEEN) != 0)
+                levl[p].fl &= CF_NOT(CF_SEEN);
         }
         doredraw(NULL);
         pline("You feel very forgetful.");
@@ -239,7 +239,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         }
         pline("You sense objects.");
         for (o = fobj; o != NULL; o = o->nobj)
-            if ((levl[o->opos].fl & 8) == 0)
+            if ((levl[o->opos].fl & CF_SEEN) == 0)
                 set_glyph(o->opos, o->olet);
         break;
     }
@@ -329,7 +329,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
     unsigned char kb;
     int r;
 
-    if (u_blind != 0 || (u_lamps == 0 && (levl[u_pos].fl & 0x10) == 0)) {
+    if (u_blind != 0 || (u_lamps == 0 && (levl[u_pos].fl & CF_LIT) == 0)) {
         pline("It is hard to read in the dark.");
         return 0;
     }
@@ -468,7 +468,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
             return 0;
         }
         for (g = gold_piles(); g != NULL; g = g->ngen)
-            if ((levl[g->gpos].fl & 8) == 0)
+            if ((levl[g->gpos].fl & CF_SEEN) == 0)
                 set_glyph(g->gpos, '$');
         pline("You sense gold!");
         break;
@@ -513,19 +513,19 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         pline("You found a map!");
         for (p = 0; p < NCELLS; p++) {
             unsigned char fl = levl[p].fl;
-            if ((fl & 7) == CT_SDOOR) {
-                levl[p].fl = (unsigned char)((fl & 0xf8) | CT_DOOR);
+            if ((fl & CF_TYPE) == CT_SDOOR) {
+                levl[p].fl = (unsigned char)((fl & CF_NOT(CF_TYPE)) | CT_DOOR);
                 set_glyph(p, 0xce);
-            } else if ((fl & 7) != 0 && (fl & 7) < 7 && (fl & 8) == 0) {
+            } else if ((fl & CF_TYPE) != CT_STONE && (fl & CF_TYPE) < CT_ROOM && (fl & CF_SEEN) == 0) {
                 mark_cell_dirty(p);
             }
         }
-        if ((levl[xupstair].fl & 8) == 0)
+        if ((levl[xupstair].fl & CF_SEEN) == 0)
             set_glyph(xupstair, '<');
-        if (xdnstair != 0 && (levl[xdnstair].fl & 8) == 0)
+        if (xdnstair != 0 && (levl[xdnstair].fl & CF_SEEN) == 0)
             set_glyph(xdnstair, '>');
         for (m = fmon; m != NULL; m = m->nmon) {
-            if ((m->mb4 & 0x40) != 0 && (levl[m->mpos].fl & 7) != 7)
+            if ((m->mb4 & 0x40) != 0 && (levl[m->mpos].fl & CF_TYPE) != CT_ROOM)
                 m->mb4 &= 0x7f;
         }
         break;
@@ -845,7 +845,7 @@ static int dolock(struct obj *key)                        /* EXE f14cf */
             return 0;
     }
     door = u_pos + u_dir;
-    if ((levl[door].fl & 7) != CT_DOOR) {
+    if ((levl[door].fl & CF_TYPE) != CT_DOOR) {
         pline("There's no door there.");
         return 0;
     }
@@ -1295,9 +1295,9 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
             if (cy == 0x16 || cx == 0x4f)
                 break;
             fl = levl[p].fl;
-            switch (fl & 7) {
+            switch (fl & CF_TYPE) {
             case 0:
-                levl[p].fl = (unsigned char)((fl & 0xf8) | CT_CORR);
+                levl[p].fl = (unsigned char)((fl & CF_NOT(CF_TYPE)) | CT_CORR);
                 set_glyph(p, 0xb1);
                 break;
             case 1:
@@ -1306,7 +1306,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                 break;
             case 2:
                 if (dodoor(p) == p) {
-                    levl[p].fl = (unsigned char)((fl & 0xf8) | CT_NODOOR);
+                    levl[p].fl = (unsigned char)((fl & CF_NOT(CF_TYPE)) | CT_NODOOR);
                     set_glyph(p, 0xb1);
                 } else {
                     n = 1;
@@ -1317,7 +1317,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                 left = n;                          /* corridor: digging strength not used up */
                 FALLTHROUGH;
             case 3:
-                levl[p].fl = (unsigned char)((fl & 0xf8) | CT_NODOOR);
+                levl[p].fl = (unsigned char)((fl & CF_NOT(CF_TYPE)) | CT_NODOOR);
                 set_glyph(p, 0xb1);
                 break;
             default:                                /* 5, 6, 7: nothing to dig */
@@ -1358,7 +1358,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         break;
     case 11:                                       /* monster invisibility */
         tgt->mb4 |= 8;
-        if ((levl[tgt->mpos].fl & 0x20) != 0)
+        if ((levl[tgt->mpos].fl & CF_CANSEE) != 0)
             show_background(tgt->mpos);
         break;
     case 12: {                                     /* polymorph */
@@ -1417,7 +1417,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
     }
     case 1:                                        /* mirror */
         for (m = fmon; m != NULL; m = m->nmon) {
-            if ((levl[m->mpos].fl & 0x20) != 0 && (m->mdat.mflags & MF_HOOK_EVENT) != 0 &&
+            if ((levl[m->mpos].fl & CF_CANSEE) != 0 && (m->mdat.mflags & MF_HOOK_EVENT) != 0 &&
                 (m->mb4 & 0x20) == 0) {
                 call_gaze_hook(m, 4);
             }
@@ -1427,7 +1427,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
         return;
     case 2:                                        /* cross */
         for (m = fmon; m != NULL; m = m->nmon) {
-            if ((levl[m->mpos].fl & 0x20) != 0 && (m->mdat.mflags & MF_UNDEAD) != 0 &&
+            if ((levl[m->mpos].fl & CF_CANSEE) != 0 && (m->mdat.mflags & MF_UNDEAD) != 0 &&
                 rn2(2) != 0) {
                 monnam("%s%s is frightened off.", m);
                 m->mb5 = (m->mb5 & 0xfc) | 1;

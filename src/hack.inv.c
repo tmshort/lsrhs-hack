@@ -252,7 +252,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
     else if (u_lamps != 0)
         unseen = 0;
     else
-        unseen = (levl[u_pos].fl & 0x10) == 0;
+        unseen = (levl[u_pos].fl & CF_LIT) == 0;
 
     if (spe < 0) {
         spe = -spe;
@@ -914,7 +914,7 @@ void set_glyph(pos_t p, int ch)   /* EXE fd278 */
  * EXE fd28b */
 void mark_cell_dirty(pos_t p)   /* EXE fd28b */
 {
-    levl[p].fl |= 0x40;
+    levl[p].fl |= CF_NEW;
     pos2xy(p);
     if (dirty_hx < 0) {
         dirty_lx = cx;
@@ -956,8 +956,8 @@ int doredraw(struct obj *unused_obj UNUSED)   /* EXE fd32b */
     for (y = 0; y < ROWNO; y++) {
         for (x = 0; x < COLNO; x++) {
             struct rm *r = &levl[XY2POS(x, y)];
-            if ((r->fl & 0x40) == 0) {
-                if (r->fl & 8)
+            if ((r->fl & CF_NEW) == 0) {
+                if (r->fl & CF_SEEN)
                     put_map_char(x, y, r->scrsym);
             } else {
                 int ch;
@@ -993,14 +993,14 @@ void show_you(void)   /* EXE fd41c */
 {
     pos_t p = u_pos;
 
-    levl[p].fl |= 0x20;
+    levl[p].fl |= CF_CANSEE;
     if (u_invisible == 0 && levl[p].scrsym != 1) {
         set_glyph(p, 1);
-    } else if ((levl[u_pos].fl & 8) == 0) {
+    } else if ((levl[u_pos].fl & CF_SEEN) == 0) {
         mark_cell_dirty(p);
     }
     if (u_lamps != 0 && u_blind == 0 &&
-        (levl[u_pos].fl & 7) != 6 && (levl[u_pos].fl & 0x10) == 0) {
+        (levl[u_pos].fl & CF_TYPE) != CT_CORR && (levl[u_pos].fl & CF_LIT) == 0) {
         /* DS:3628 holds the address of refresh_floor_cb (DS:3628 = 0xd4a8) */
         for_each_cell(u_pos - 24, u_pos + 24, refresh_floor_cb);
     }
@@ -1010,7 +1010,7 @@ void show_you(void)   /* EXE fd41c */
  * redrawn.  EXE fd4a8 */
 static void refresh_floor_cb(pos_t p)   /* EXE fd4a8 */
 {
-    if (levl[p].scrsym == 0xb0 && (levl[p].fl & 8) == 0)
+    if (levl[p].scrsym == 0xb0 && (levl[p].fl & CF_SEEN) == 0)
         mark_cell_dirty(p);
 }
 
@@ -1018,18 +1018,18 @@ static void refresh_floor_cb(pos_t p)   /* EXE fd4a8 */
  * needed.  (EXE "newsym".)  EXE fd4cf */
 void newsym(pos_t p)   /* EXE fd4cf */
 {
-    int typ = levl[p].fl & 7;
+    int typ = levl[p].fl & CF_TYPE;
     struct monst *m;
 
-    if (typ == 0 || (typ < 4 && (levl[u_pos].fl & 7) == 6))
+    if (typ == CT_STONE || (typ < CT_DOOR && (levl[u_pos].fl & CF_TYPE) == CT_CORR))
         return;
-    if (levl[p].fl & 0x20)
+    if (levl[p].fl & CF_CANSEE)
         return;
-    if (levl[p].fl & 0x80) {
+    if (levl[p].fl & CF_OBJ) {
         show_background(p);
-        levl[p].fl &= 0x7f;
+        levl[p].fl &= CF_NOT(CF_OBJ);
     }
-    levl[p].fl |= 0x20;
+    levl[p].fl |= CF_CANSEE;
 
     m = find_by_pos(p, fmon);
     if (m != NULL) {
@@ -1037,11 +1037,11 @@ void newsym(pos_t p)   /* EXE fd4cf */
             set_glyph(p, m->mdat.mlet);
         m->mb4 &= 0x7f;
     }
-    if ((levl[p].fl & 0x40) && levl[p].scrsym == ' ')
+    if ((levl[p].fl & CF_NEW) && levl[p].scrsym == ' ')
         show_background(p);
-    if (multi != 0 && (levl[p].fl & 0x10) == 0 && levl[p].scrsym == 0xb0)
+    if (multi != 0 && (levl[p].fl & CF_LIT) == 0 && levl[p].scrsym == 0xb0)
         return;
-    if ((levl[p].fl & 8) == 0)
+    if ((levl[p].fl & CF_SEEN) == 0)
         mark_cell_dirty(p);
 }
 
@@ -1062,19 +1062,19 @@ int back_to_glyph(pos_t p)   /* EXE fd5eb */
     if (g != NULL && (g->gflag & 0x100) != 0)
         return '^';
 
-    typ = levl[p].fl & 7;
+    typ = levl[p].fl & CF_TYPE;
     switch (typ) {
     case 1:
-        if (cell_typ(p + 24) == 7)
+        if (cell_typ(p + 24) == CT_ROOM)
             return 0xda;
-        if (cell_typ(p - 24) == 7)
+        if (cell_typ(p - 24) == CT_ROOM)
             return 0xd9;
-        if (cell_typ(p - 22) == 7)
+        if (cell_typ(p - 22) == CT_ROOM)
             return 0xbf;
         return 0xc0;
     case 2:
     case 3:
-        if (cell_typ(p - 1) == 7 || cell_typ(p + 1) == 7)
+        if (cell_typ(p - 1) == CT_ROOM || cell_typ(p + 1) == CT_ROOM)
             return 0xc4;
         return 0xb3;
     case 4:
@@ -1097,7 +1097,7 @@ int back_to_glyph(pos_t p)   /* EXE fd5eb */
 void show_background(pos_t p)   /* EXE fd748 */
 {
     int g = back_to_glyph(p);
-    if (g == 0xb0 && (levl[p].fl & 0x20) == 0 && (levl[p].fl & 0x10) == 0 && u_blind == 0)
+    if (g == 0xb0 && (levl[p].fl & CF_CANSEE) == 0 && (levl[p].fl & CF_LIT) == 0 && u_blind == 0)
         g = ' ';
     set_glyph(p, g);
 }
@@ -1105,7 +1105,7 @@ void show_background(pos_t p)   /* EXE fd748 */
 /* Unless both p and the cell behind the hero (u_pos - direction) are lit, unsee_cell p.  EXE fd791 */
 void maybe_unsee(pos_t p)   /* EXE fd791 */
 {
-    if ((levl[p].fl & 0x10) == 0 || (levl[u_pos - u_dir].fl & 0x10) == 0)
+    if ((levl[p].fl & CF_LIT) == 0 || (levl[u_pos - u_dir].fl & CF_LIT) == 0)
         unsee_cell(p);
 }
 
@@ -1120,7 +1120,7 @@ void flush_dirty(void)   /* EXE fd7cb */
     for (y = dirty_ly; y <= dirty_hy; y++) {
         for (x = x0; x <= dirty_hx; x++) {
             struct rm *r = &levl[XY2POS(x, y)];
-            if (r->fl & 0x40) {
+            if (r->fl & CF_NEW) {
                 r->fl &= 0xbf;
                 put_map_char(x, y, r->scrsym);
                 if (r->scrsym == ' ') {
