@@ -1,12 +1,10 @@
 /* hack.misc.h -- declarations from hack.misc.c: level file I/O, done()/death/score, quit, alloc, names, poison, HACK= options, lamps, hunger, rust, start-of-game shop
- * Real signatures; old (funcs.tsv) names are given in each comment.
- * See analysis/NOTES_m3.md for the EXE offsets. */
+ * (EXE offsets: analysis/NOTES_m3.md) */
 #ifndef HACK_MISC_H
 #define HACK_MISC_H
 
 long score_get(void);        /* the score: a 32-bit value kept as two 16-bit words (DS:4886 low, DS:4888 high) */
 void score_add(long n);      /* add n (may be negative) to the score */
-#include <stdint.h>
 struct obj; struct monst;
 
 void savelev(void);                               /* 0x4209 write level.N and free all level lists */
@@ -35,7 +33,7 @@ int rust(void);                                   /* 0x5639 returns 1 if nothing
 void losexp(void);                                /* 0x56f4 lose a level ("Goodbye level %d.") */
 void doshell(void);                               /* 0x5752 */
 int merged(const struct obj *a, const struct obj *b); /* 0x5766 can the two stacks merge? */
-void tele(void);                                  /* 0x582b teleport (EXE label was docrt) */
+void tele(void);                                  /* 0x582b teleport (the EXE's analysis label was docrt) */
 void teleds_random(void);                         /* 0x5881 put you on a random free spot */
 void startshop(void);                             /* 0x5949 start-of-game purchase menu */
 

@@ -10,7 +10,7 @@ pos_t dodoor(pos_t p);                              /* EXE f64de: put a door in 
 
 /* ---- helpers used by other modules ---- */
 struct room *roomat(pos_t p);                       /* EXE f7af7: room containing cell p, or NULL */
-void addobj(struct obj *o, struct obj **head, pos_t pos); /* EXE f7b4a (named addgold in the first pass) */
+void addobj(struct obj *o, struct obj **head, pos_t pos); /* EXE f7b4a: add o to the list *head at cell pos (pos 0 = inventory); merges into an identical stack when it can */
 void unlight(struct obj *o);                        /* EXE f7bde: put out a lit lamp/torch, cancel its timer */
 void cancel_slow_poison(void);                      /* EXE f7c1d: cancel timers whose fn is losestr */
 int  dist_manhattan(pos_t a, pos_t b);              /* EXE f7c55: |dx|+|dy| between two cells */

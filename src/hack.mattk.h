@@ -1,5 +1,5 @@
 /* hack.mattk.h -- declarations from hack.mattk.c: monster special-attack hooks and attack effects
- * EXE offsets in comments; see analysis/NOTES_m6.md.
+ * (EXE offsets: analysis/NOTES_m6.md)
  *
  * Hooks take `when`: 0 per turn, 1 you bump/hit it, 2 at creation, 3 while it has engulfed you,
  * 4 broadcast event, 5 "goal position" query (returns a pos_t).  Attack effects take no arguments.

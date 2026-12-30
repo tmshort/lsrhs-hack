@@ -1,5 +1,5 @@
 /* hack.pri.h -- declarations from hack.pri.c: status line, pline(), dirty-rect screen
- * bookkeeping, lamp/room-light vision helpers, search, shop bill + pay.  * Renamed from fn_XXXX; see analysis/NOTES_m9.md for the old-name -> new-name table. */
+ * bookkeeping, lamp/room-light vision helpers, search, shop bill + pay. (EXE offsets: analysis/NOTES_m9.md) */
 #ifndef HACK_PRI_H
 #define HACK_PRI_H
 
@@ -15,7 +15,7 @@ void litroom(void);                      /* 0xe191 */
 void vision_off(pos_t p, int redisplay); /* 0xe207 */
 void lamp_out(void);                     /* 0xe2f9 */
 void vision_on(void);                    /* 0xe353 */
-void search_cell(pos_t p);               /* 0xe473 was seeoff_mon */
+void search_cell(pos_t p);               /* 0xe473 */
 void set_cell_lit(pos_t p);              /* 0xe57d */
 void mkobj_at(pos_t p);                  /* 0xe596: make an object of class mkobj_class at cell p */
 void shop_walk_out(void);                /* 0xe73a */
