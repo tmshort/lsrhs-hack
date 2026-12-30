@@ -1,6 +1,5 @@
 /* port.c -- POSIX implementation of port.h.  ANSI escape sequences, no curses dependency. */
-#define _POSIX_C_SOURCE 200809L   /* localtime_r, strcasecmp, select ... under strict -std=c99 (glibc) */
-#define _DARWIN_C_SOURCE 1         /* keep macOS's usual extras */
+#include "config.h"   /* first: feature-test macros */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
