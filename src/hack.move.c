@@ -269,7 +269,7 @@ static int enter_door(pos_t newpos, unsigned to_type)
                 break;
             case ROOM_BOMB:
                 start_timer(rn1(20, 10), TIMER_FN(room_explode), room_index(room), 0, 0);
-                /* fall through */
+                FALLTHROUGH;
             case ROOM_SMELLY:
                 pline("This room smells funny.");
                 break;

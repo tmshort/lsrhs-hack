@@ -1307,7 +1307,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                 break;
             case 4:
                 left = n;                          /* corridor: digging strength not used up */
-                /* fall through */
+                FALLTHROUGH;
             case 3:
                 levl[p].fl = (unsigned char)((fl & 0xf8) | CT_NODOOR);
                 set_glyph(p, 0xb1);
@@ -1447,7 +1447,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
             multi = 0;
             return;
         }
-        /* fall through: light something with it */
+        FALLTHROUGH;                               /* light something with it */
     case 3:                                        /* tinderbox */
         o = getobj(":", "light");
         if (o == NULL) {

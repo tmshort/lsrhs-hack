@@ -206,7 +206,7 @@ void movemon(void)
             break;
         case 3:
             dochug();
-            /* fall through */
+            FALLTHROUGH;
         case 0:
         case 1:
             dochug();
