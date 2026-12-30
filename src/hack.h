@@ -122,7 +122,7 @@ extern unsigned char keymap[128];
 
 /* ---- globals (see analysis/names.tsv: offsets, evidence, confidence) ----------------- */
 extern const char * plname;  /* DS:1058 M player name pointer; default DS:0e2f 'J. Random Hacker'; set by name= option (f5012, f4871) */
-extern char * gv_1660;  /* DS:1660 L cursor into linebuf (DS:48fa) in dolook */
+extern char * input_ptr;  /* DS:1660 read position in the canned input / line buffer */
 extern struct room * croom;  /* DS:1666 M mklev: current room pointer iterating rooms[] stride 0x18 */
 extern struct room * troom;  /* DS:1668 L mklev: copy of croom */
 extern int gv_166a;  /* DS:166a L mklev: free-area counter */
@@ -131,11 +131,11 @@ extern struct monst * mtmp;  /* DS:1770 M current monster (90+ refs; saved/resto
 extern int gv_1772;  /* DS:1772 L counter incremented in monster code */
 extern unsigned gv_1774;  /* DS:1774 L */
 extern struct monst * gv_1c56;  /* DS:1c56 monster picked by the fight command (read by domove) */
-extern int gv_34ca;  /* DS:34ca L screen row/limit compared with DS:48c6 in main loop */
-extern int gv_34fa;  /* DS:34fa L status-line layout (bot) */
-extern int gv_34fc;  /* DS:34fc L last-key/ pending-input flag: tested '-1 < x' before d7cb in main loop */
-extern int gv_34fe;  /* DS:34fe L status-line layout (bot) */
-extern int gv_3500;  /* DS:3500 L status-line layout (bot) */
+extern int topl_col;  /* DS:34ca column after the last message on the top line */
+extern int dirty_lx;  /* DS:34fa dirty rectangle: low x (cells to redraw) */
+extern int dirty_hx;  /* DS:34fc dirty rectangle: high x (-1 = nothing dirty) */
+extern int dirty_ly;  /* DS:34fe dirty rectangle: low y */
+extern int dirty_hy;  /* DS:3500 dirty rectangle: high y */
 extern struct rm levl[NCELLS];  /* DS:379e H 80x23 cells x 2 bytes (DS:379e..45fe); pos = cell pointer */
 
 /* Bounds-safe reads of a map cell's flag byte, glyph and type bits (0 outside the map; the EXE would read whatever
@@ -164,7 +164,7 @@ extern unsigned char objknown[20];  /* DS:4de8 1 potion, 2 scroll, 4 wand, 8 rin
 extern char *called_potion[18], *called_scroll[18], *called_wand[18], *called_ring[18];  /* DS:4b50,4c6e,4d10,4dc4 names given with 'call' */
 extern int u_adornment;  /* DS:48c0 ring-effect slot for ring type 13 */
 extern unsigned redraw_flags;  /* DS:4848 M bit flags OR'd by almost every command: 4,8,0x20,0x24,0xcc etc.; d8b5 (bot) runs when nonzero */
-extern int gv_484a;  /* DS:484a L message line state: 0 idle,1 text shown,2 --More-- pending,3 */
+extern int topl_state;  /* DS:484a top line: 0 idle, 1 shown, 2 --More-- pending, 3 in use */
 extern int gv_484c;  /* DS:484c L special-level flag (mklev compares with dlevel) */
 extern int gv_484e;  /* DS:484e L 'moving' flag: main loop runs monsters/turn processing only when nonzero */
 extern int gv_4850;  /* DS:4850 L */
@@ -226,9 +226,9 @@ extern int u_magic_prot;  /* DS:48be ring of protection from magic */
 extern int scr_x;  /* DS:48c2 H BIOS cursor column (scr_gotoxy) */
 extern int scr_y;  /* DS:48c4 H BIOS cursor row */
 extern int scr_lasty;  /* DS:48c6 M last cursor row */
-extern int gv_48c8;  /* DS:48c8 L */
-extern int gv_48ca;  /* DS:48ca L */
-extern int gv_48cc;  /* DS:48cc L */
+extern int topl_cur;  /* DS:48c8 which of the two top-line buffers is current */
+extern int topl_end0;  /* DS:48ca end column of the text in top-line buffer 0 */
+extern int topl_end1;  /* DS:48cc end column of the text in top-line buffer 1 */
 extern int gv_48ce;  /* DS:48ce L */
 extern int dlevel;  /* DS:48d0 H dungeon level number (init 1) */
 extern int cx;  /* DS:48d2 H scratch x from pos2xy */
@@ -248,9 +248,9 @@ extern int nroom;  /* DS:4dfc M number of rooms (saved in level file) */
 extern const char * killer;  /* DS:4dfe M death cause string pointer: 'died'/'quit'/'escaped' */
 extern int gv_4f52;  /* DS:4f52 L */
 extern int gv_4f54;  /* DS:4f54 L */
-extern int gv_4f99;  /* DS:4f99 L */
-extern int gv_4f9f;  /* DS:4f9f L */
-extern int gv_4fa3;  /* DS:4fa3 L */
+extern int corner_overlay;  /* DS:4f99 a corner text list is on the screen */
+extern int corner_width;  /* DS:4f9f corner text list: widest line */
+extern int corner_lines;  /* DS:4fa3 corner text list: lines so far */
 extern unsigned rng_seed;  /* DS:4fa8 H LFSR state for rn2 (DS init 0; randomize adds DOS time) */
 extern int rng_acc;  /* DS:4faa H accumulator inside d(n,x) */
 

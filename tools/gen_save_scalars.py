@@ -3,8 +3,8 @@
 Run from the reconstruct/ directory after changing the globals in src/hack.h."""
 import re
 skip = {"cx", "cy",                       # scratch values recomputed from positions
-        "scr_x", "scr_y", "scr_lasty", "gv_484a", "gv_4fa3", "gv_34c8", "gv_34ca",   # screen state: keep the fresh values
-        "gv_34fa", "gv_34fc", "gv_34fe", "gv_3500"}            # dirty rectangle
+        "scr_x", "scr_y", "scr_lasty", "topl_state", "corner_lines", "topl_col",   # screen state: keep the fresh values
+        "dirty_lx", "dirty_hx", "dirty_ly", "dirty_hy"}            # dirty rectangle
 names = []
 for l in open("src/hack.h"):
     m = re.match(r"extern (int|unsigned|pos_t)\s+(\w+);", l)

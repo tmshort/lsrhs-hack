@@ -916,26 +916,26 @@ void set_glyph(pos_t p, int ch)   /* EXE fd278 */
     mark_cell_dirty(p);
 }
 
-/* Flag a cell for redraw and grow the dirty rectangle (gv_34fa..34fc x, gv_34fe..3500 y).
+/* Flag a cell for redraw and grow the dirty rectangle (dirty_lx..34fc x, dirty_ly..3500 y).
  * EXE fd28b */
 void mark_cell_dirty(pos_t p)   /* EXE fd28b */
 {
     levl[p].fl |= 0x40;
     pos2xy(p);
-    if (gv_34fc < 0) {
-        gv_34fa = cx;
-        gv_34fc = cx;
-        gv_34fe = cy;
-        gv_3500 = cy;
+    if (dirty_hx < 0) {
+        dirty_lx = cx;
+        dirty_hx = cx;
+        dirty_ly = cy;
+        dirty_hy = cy;
     } else {
-        if (cx < gv_34fa)
-            gv_34fa = cx;
-        else if (gv_34fc < cx)
-            gv_34fc = cx;
-        if (cy < gv_34fe)
-            gv_34fe = cy;
-        else if (gv_3500 < cy)
-            gv_3500 = cy;
+        if (cx < dirty_lx)
+            dirty_lx = cx;
+        else if (dirty_hx < cx)
+            dirty_hx = cx;
+        if (cy < dirty_ly)
+            dirty_ly = cy;
+        else if (dirty_hy < cy)
+            dirty_hy = cy;
     }
 }
 
@@ -979,11 +979,11 @@ int doredraw(void)   /* EXE fd32b */
             }
         }
     }
-    gv_34fa = COLNO;
-    gv_34fe = ROWNO;
+    dirty_lx = COLNO;
+    dirty_ly = ROWNO;
     redraw_flags = 1;
-    gv_34fc = -1;
-    gv_3500 = -1;
+    dirty_hx = -1;
+    dirty_hy = -1;
     bot();
     return 0;
 }
@@ -1117,9 +1117,9 @@ void flush_dirty(void)   /* EXE fd7cb */
 
     if (u_swallowed != 0)
         return;
-    x0 = gv_34fa;
-    for (y = gv_34fe; y <= gv_3500; y++) {
-        for (x = x0; x <= gv_34fc; x++) {
+    x0 = dirty_lx;
+    for (y = dirty_ly; y <= dirty_hy; y++) {
+        for (x = x0; x <= dirty_hx; x++) {
             struct rm *r = &levl[XY2POS(x, y)];
             if (r->fl & 0x40) {
                 r->fl &= 0xbf;
@@ -1133,8 +1133,8 @@ void flush_dirty(void)   /* EXE fd7cb */
             }
         }
     }
-    gv_34fa = COLNO;
-    gv_34fe = ROWNO;
-    gv_34fc = -1;
-    gv_3500 = -1;
+    dirty_lx = COLNO;
+    dirty_ly = ROWNO;
+    dirty_hx = -1;
+    dirty_hy = -1;
 }

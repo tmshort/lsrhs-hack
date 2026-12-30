@@ -27,13 +27,12 @@
 
 #define flags_move     gv_484e   /* 0: this command does not take game time */
 #define flags_mv       gv_4850   /* multi-move mode used by domove (5 = fight) (GUESS name) */
-#define msgstate       gv_484a   /* message line state: 0 idle, 1 text, 2 --More--, 3 list shown */
+
 #define lastkey        gv_48ce   /* last key typed (the command character) */
 #define udelta         gv_48d6   /* direction delta (cell index units) set by getdir() */
 #define fight_target   gv_1c56   /* monster picked by the fight command, read by domove */
 #define hack_version_major gv_4f52
 #define hack_version_minor gv_4f54
-#define cornline_lines gv_4fa3   /* number of lines in the current cornline list */
 
 /* object flag bits in ofl */
 #define OF_LIT      0x40
@@ -789,7 +788,7 @@ int dorings(void)                                  /* EXE f12be */
         prinv(uleft);
     if (uright != NULL)
         prinv(uright);
-    if (msgstate != 3)
+    if (topl_state != 3)
         pline("You aren't wearing any rings.");
     return 0;
 }
@@ -1148,9 +1147,9 @@ void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
     } else if (wait != 0) {
         scr_home();
         scr_clreol();
-        gv_48ca = 0;
-        gv_48cc = 0;
-        msgstate = 0;
+        topl_end0 = 0;
+        topl_end1 = 0;
+        topl_state = 0;
     }
 }
 
@@ -1166,7 +1165,7 @@ void dodescribe_under(pos_t p)                     /* EXE f1b82 */
     pos2xy(p);
     scr_gotoxy(cx, cy + 1);
     wait_for_space();
-    msgstate = 2;
+    topl_state = 2;
 }
 
 /* 0x1bd6  'describe' (discoveries) */
@@ -1476,7 +1475,7 @@ void douse_tool(struct obj *obj)                   /* EXE f233b (was fn_233b) */
                 call_gaze_hook(m, 4);
             }
         }
-        if (msgstate != 3)
+        if (topl_state != 3)
             pline("Nothing happens.");
         return;
     case 2:                                        /* cross */
@@ -1487,7 +1486,7 @@ void douse_tool(struct obj *obj)                   /* EXE f233b (was fn_233b) */
                 m->mb5 = (m->mb5 & 0xfc) | 1;
             }
         }
-        if (msgstate != 3)
+        if (topl_state != 3)
             pline("Nothing happens.");
         return;
     case 4:
@@ -1611,7 +1610,7 @@ int dohelp(void)                                   /* EXE f2668 */
 int doget(void)                                    /* EXE f270a */
 {
     pickup();
-    if (msgstate < 2)
+    if (topl_state < 2)
         pline("There's nothing here.");
     return 0;
 }
@@ -1636,7 +1635,7 @@ int doinv(void)                                    /* EXE f273e */
 int dounpaid(void)                                 /* EXE f2772 */
 {
     listinv("$");
-    if (cornline_lines == 0)
+    if (corner_lines == 0)
         pline("You have nothing that is unpaid.");
     else
         cornline(NULL, 1);
@@ -1723,7 +1722,7 @@ int doarmor(void)                                  /* EXE f2998 */
         prinv(uarm);
     if (uarms != NULL)
         prinv(uarms);
-    if (msgstate != 3)
+    if (topl_state != 3)
         pline("You aren't wearing anything.");
     return 0;
 }

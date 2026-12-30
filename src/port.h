@@ -50,7 +50,7 @@ void port_beep(void);
  * pgup=0x49 end=0x4f pgdn=0x51 ins=0x52 del=0x53) so the key-binding tables from the EXE
  * (cmdtab[].key 0xc8.. == 0x80|scan) can be matched with (code & 0xff) | 0x80. */
 int  port_getkey(void);
-int  port_keypending(void);        /* nonzero if a key is waiting (EXE: gv_34fc test) */
+int  port_keypending(void);        /* nonzero if a key is waiting (EXE: dirty_hx test) */
 
 /* ---- files: DOS-handle-style API (EXE read/write by handle) ---- */
 int  port_open(const char *name, int mode);   /* mode 'r','w','a'; returns fd or -1 */

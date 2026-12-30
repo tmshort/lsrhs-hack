@@ -15,8 +15,8 @@
  *       0x08 "seen" (glyph shown)        0x10 lit room cell
  *       0x20 can see now                 0x40 glyph changed, needs redraw (dirty)
  *       0x80 gold lies here (set by put_gold_at) / redisplay pending
- *   - Dirty rectangle of changed cells: gv_34fa=lo x, gv_34fc=hi x (-1 = clean),
- *     gv_34fe=lo y, gv_3500=hi y.
+ *   - Dirty rectangle of changed cells: dirty_lx=lo x, dirty_hx=hi x (-1 = clean),
+ *     dirty_ly=lo y, dirty_hy=hi y.
  *   - Screen row 0 is the message line, row 24 (0x18) the status line.  The EXE keeps a
  *     shadow cursor in scr_x/scr_y (DS:48c2/48c4) that only gotoxy/home set; writers
  *     adjust scr_x by hand.  The small static scr_* helpers below reproduce that.
@@ -49,14 +49,7 @@
 #define SHK_GOLD(m)       ((m)->mw1c)    /* shopkeeper's cash: monst +0x1c */
 
 /* aliases for the DS globals declared in hack.h under placeholder names */
-#define dirty_lx    gv_34fa
-#define dirty_hx    gv_34fc
-#define dirty_ly    gv_34fe
-#define dirty_hy    gv_3500
 
-#define topl_state  gv_484a          /* 0 idle, 1 text shown, 2 --More-- pending, 3 line in use */
-#define topl_col    gv_34ca          /* column after the last message written */
-#define topl_cur    gv_48c8          /* index (0/1) of the current top-line buffer */
 #define shop_debt   gv_4772          /* shopper's "grudge"/surcharge counter, -1 = robbed */
 
 static const char more_str[] = "--More--";                       /* DS:4e8e */
@@ -78,7 +71,7 @@ static const short amulet_cost[7] = { 20000, 100, 20, 10, 70, 5, 10 };
 static char toplines[2][0x5a + 0x40];
 static char *topl_ptr;                    /* DS:34c8: start of the text of the newest message part */
 
-static int *topl_end(int which) { return which ? &gv_48cc : &gv_48ca; }
+static int *topl_end(int which) { return which ? &topl_end1 : &topl_end0; }
 
 /* ------------------------------------------------------------------ screen shadow-cursor helpers */
 /* EXE f ef22 scr_gotoxy */
@@ -100,7 +93,7 @@ void scr_clear(void)
     port_cls();
     scr_x = scr_y = scr_lasty = 0;
     topl_state = 0;
-    gv_48ca = gv_48cc = 0;
+    topl_end0 = topl_end1 = 0;
 }
 /* EXE f0127: formatted write at the cursor (does not move the shadow cursor) */
 static void scr_printf(const char *fmt, ...)
@@ -1028,14 +1021,14 @@ void cornline(const char *fmt, ...)
         va_list ap;
         int len;
 
-        if (gv_4fa3 == CORN_MAXLINES && fmt != corner_more) {   /* screen full: --More-- and wrap */
+        if (corner_lines == CORN_MAXLINES && fmt != corner_more) {   /* screen full: --More-- and wrap */
             scr_gotoxy(0, 0x17);
             port_puts(more_str);
             wait_for_space();
             port_putch('\r');
-            if (gv_4f9f < 8)
-                gv_4f9f = 8;
-            gv_4fa3 = 0;
+            if (corner_width < 8)
+                corner_width = 8;
+            corner_lines = 0;
         }
         va_start(ap, fmt);
         vsnprintf(buf, sizeof buf, fmt, ap);
@@ -1045,30 +1038,30 @@ void cornline(const char *fmt, ...)
             buf[CORN_MAXWIDTH] = '\0';
             len = CORN_MAXWIDTH;
         }
-        scr_gotoxy(0, gv_4fa3 + 1);
+        scr_gotoxy(0, corner_lines + 1);
         port_puts(buf);
         scr_x += len;
         if (opt_clear == 0) {
-            if (corner_ext[gv_4fa3] < len) {
-                corner_ext[gv_4fa3] = len;
+            if (corner_ext[corner_lines] < len) {
+                corner_ext[corner_lines] = len;
             } else {
                 /* previous text on this row was wider: repaint the leftover map cells */
                 int x;
-                for (x = len; x <= corner_ext[gv_4fa3]; x++) {
-                    struct rm *r = &levl[XY2POS(x, gv_4fa3)];
+                for (x = len; x <= corner_ext[corner_lines]; x++) {
+                    struct rm *r = &levl[XY2POS(x, corner_lines)];
                     if ((r->fl & CF_SEEN) == 0)
                         port_putch(' ');
                     else
                         port_putch(r->scrsym);
                     scr_x++;
                 }
-                corner_ext[gv_4fa3] = len;
+                corner_ext[corner_lines] = len;
             }
         } else {
             scr_clreol();
-            corner_ext[gv_4fa3] = 0x50;
+            corner_ext[corner_lines] = 0x50;
         }
-        gv_4fa3++;
+        corner_lines++;
         return;
     } else {
         int wait, row;
@@ -1081,8 +1074,8 @@ void cornline(const char *fmt, ...)
             cornline(corner_more);
             wait_for_space();
         }
-        gv_4fa3 = 0;
-        if (u_swallowed != 0 || (gv_4f99 != 0 && opt_clear != 0)) {
+        corner_lines = 0;
+        if (u_swallowed != 0 || (corner_overlay != 0 && opt_clear != 0)) {
             for (row = 0; row < 0x18; row++)
                 corner_ext[row] = 0;
             doredraw();

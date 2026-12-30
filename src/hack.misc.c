@@ -1313,32 +1313,32 @@ int shop_getchar(void)
         }
         return (unsigned char)*istring++;
     }
-    if (gv_1660 == NULL)
-        gv_1660 = linebuf;
-    c = (unsigned char)*gv_1660;
+    if (input_ptr == NULL)
+        input_ptr = linebuf;
+    c = (unsigned char)*input_ptr;
     if (c != 0) {
-        gv_1660++;
+        input_ptr++;
         return c;
     }
-    gv_1660 = linebuf;
+    input_ptr = linebuf;
     for (;;) {
         k = port_getkey();
         if (k == 0x7f || k == 0x08) {
-            if (gv_1660 != linebuf) {
+            if (input_ptr != linebuf) {
                 port_puts("\b \b");
-                gv_1660--;
+                input_ptr--;
             }
         } else if (k == 0x0a || k == 0x0d) {
             port_putch('\r');
             port_putch('\n');
-            *gv_1660++ = '\n';
-            *gv_1660 = 0;
-            gv_1660 = linebuf;
-            c = (unsigned char)*gv_1660++;
+            *input_ptr++ = '\n';
+            *input_ptr = 0;
+            input_ptr = linebuf;
+            c = (unsigned char)*input_ptr++;
             return c;
         } else {
             port_putch(k);
-            *gv_1660++ = (char)k;
+            *input_ptr++ = (char)k;
         }
     }
 }

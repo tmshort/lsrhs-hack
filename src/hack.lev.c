@@ -59,8 +59,6 @@
 #define u_moving     gv_484e     /* nonzero: a turn is being processed */
 
 #define u_run        gv_4850     /* GUESS: running/travel mode flag, changes countdown of 'multi' */
-#define msg_state    gv_484a     /* message line state: 0 idle, 1 text shown, 2 --More-- pending */
-#define key_pending  gv_34fc     /* >=0 means a key is available / input state (tested before flush_dirty) */
 
 /* Cell pre-image: the 24 cells before levl[0] (x=-1 column) lie in the EXE's DS string pool and are read by
  * create_room when it probes x1-2 == -1.  Their flag bytes (byte 1 of each 2-byte cell) are reproduced here. */
@@ -1092,11 +1090,11 @@ int main_loop(void)
                     struct obj *o, *next;
 
                     pline("You die...");
-                    if (msg_state != 2) {
+                    if (topl_state != 2) {
                         pline("--More--");
                         scr_clreol();
                         wait_for_space();
-                        msg_state = 2;
+                        topl_state = 2;
                     }
                     if (u_another_chance == 0)
                         done("died");
@@ -1148,27 +1146,27 @@ int main_loop(void)
                 }
             }
 
-            if (u_confused != 0 && key_pending >= 0)
+            if (u_confused != 0 && dirty_hx >= 0)
                 flush_dirty();
             if (multi != 0)
                 break;
-            if (key_pending >= 0)
+            if (dirty_hx >= 0)
                 flush_dirty();
             if (redraw_flags != 0)
                 bot();
-            if (msg_state != 0) {
-                if (msg_state == 1) {
+            if (topl_state != 0) {
+                if (topl_state == 1) {
                     scr_home();
                     scr_clreol();
-                    gv_48cc = 0;
-                    gv_48ca = 0;
-                    msg_state = 0;
+                    topl_end1 = 0;
+                    topl_end0 = 0;
+                    topl_state = 0;
                 } else {
-                    msg_state = 1;
-                    gv_48c8 = (gv_48c8 == 0);
+                    topl_state = 1;
+                    topl_cur = (topl_cur == 0);
                 }
-                if (gv_34ca < scr_lasty) {
-                    scr_gotoxy(gv_34ca, 0);
+                if (topl_col < scr_lasty) {
+                    scr_gotoxy(topl_col, 0);
                     scr_clreol();
                 }
             }
