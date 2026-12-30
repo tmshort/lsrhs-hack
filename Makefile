@@ -6,6 +6,7 @@
 #   make asan         build ./hack_asan with AddressSanitizer + UBSan
 #   make fuzz         build ./hack_fuzz (sanitizers + test hooks);  make levtest = level generator stress test
 #   make play         run the game in ./play (data files copied from data/)
+#   make warn         compile every file with (almost) every warning, as errors; make analyze = clang static analyzer
 #   make OBJDIR=obj2 BIN=hack2   build into a separate place (does not touch ./hack)
 CC      ?= cc
 CFLAGS  ?= -std=c99 -O2 -g -Wall -Wextra
@@ -47,6 +48,29 @@ testbin:
 
 asan:
 	$(MAKE) OBJDIR=obj_asan BIN=hack_asan CFLAGS="-std=c99 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-omit-frame-pointer" hack_asan
+
+# every warning clang has, as errors, except the ones that do not apply to this code:
+#   -Wpadded                      struct layout is not something to tune here
+#   -Wcast-function-type-strict   the command and monster-hook tables hold generic function pointers (anyfn_t)
+#   -Wimplicit-void-ptr-cast      C++ compatibility; this is C
+#   -Wdeclaration-after-statement C99 allows it
+#   -Wreserved-macro-identifier   config.h must define _POSIX_C_SOURCE
+#   -Wpoison-system-directories   about the toolchain's include paths, not the code
+WARN_CLANG := -Weverything -Wpedantic -Wno-padded -Wno-cast-function-type-strict -Wno-implicit-void-ptr-cast \
+              -Wno-declaration-after-statement -Wno-reserved-macro-identifier -Wno-poison-system-directories
+WARN_GCC   := -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Wcast-align -Wwrite-strings -Wundef -Wredundant-decls \
+              -Wnull-dereference -Wduplicated-cond -Wlogical-op
+WARNFLAGS  := $(shell $(CC) -Weverything -fsyntax-only -x c /dev/null >/dev/null 2>&1 && echo '$(WARN_CLANG)' || echo '$(WARN_GCC)')
+CSRCS      := $(addprefix src/,$(addsuffix .c,$(SRCS)))
+DATADIR_DEF := -DHACK_DATADIR='"$(CURDIR)/data"'
+
+warn:
+	@set -e; for f in $(CSRCS); do $(CC) -std=c99 -O2 -c -o /dev/null $(WARNFLAGS) -Werror -Isrc $(DATADIR_DEF) $$f; done; echo "no warnings"
+
+# clang's static analyzer.  Expected: five dead stores that follow the EXE's structure, and one call through a
+# generic function pointer in hack.mon.c (call_effect), which the analyzer follows into the room timers.
+analyze:
+	@set -e; for f in $(CSRCS); do $(CC) -std=c99 --analyze -Xanalyzer -analyzer-output=text -o /dev/null -Isrc $(DATADIR_DEF) $$f; done
 
 clean:
 	rm -rf obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM
