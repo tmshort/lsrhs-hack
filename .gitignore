@@ -10,3 +10,9 @@ hack_test
 obj_test/
 hack_tasan
 obj_tasan/
+
+# files the game creates while it runs (in $HACKDIR, by default the current directory)
+hack.lst
+hack.sav
+level.*
+play/
