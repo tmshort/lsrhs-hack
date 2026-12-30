@@ -55,9 +55,6 @@
 /* cell flag byte (levl[].fl) */
 #define CELL_TYPE(p)    (cell_fl(p) & 7)  /* <5: wall/rock, >=5: open */
 #define CELL_OPEN_MIN   5
-#define CELL_SEEN       0x08    /* scrsym is the remembered glyph */
-#define CELL_LIT        0x20    /* visible (monster / object can be seen) */
-#define CELL_REDRAW     0x80    /* GUESS: needs redrawing */
 
 /* ---- tables from the data segment ---------------------------------------------- */
 /* DS:0ac8: names of the six ray types (zap type 0..5) */
@@ -323,7 +320,7 @@ void buzz(int type, pos_t pos, int delta, int range)
             if (ntrail < 64) {
                 trail[ntrail].x = cx;
                 trail[ntrail].y = cy;
-                trail[ntrail].ch = (cell_fl(pos) & CELL_SEEN) ? levl[pos].scrsym : ' ';
+                trail[ntrail].ch = (cell_fl(pos) & CF_SEEN) ? levl[pos].scrsym : ' ';
                 ntrail++;
             }
             if (CELL_TYPE(pos) >= CELL_OPEN_MIN)
@@ -331,7 +328,7 @@ void buzz(int type, pos_t pos, int delta, int range)
             break;
         }
         /* hit a wall: bounce */
-        if (cell_fl(pos) & CELL_LIT)
+        if (cell_fl(pos) & CF_CANSEE)
             pline("The %s bounces!", ray_name[type]);
         adelta = delta < 0 ? -delta : delta;
         switch (adelta) {
@@ -708,7 +705,7 @@ void attack(struct monst *mp, struct obj *weapon)
     if (u_confuse_touch != 0 && (mp->mb4 & MB4_CONF_MASK) != MB4_CONFUSED) {
         if (--u_confuse_touch == 0)
             pline("Your hands stop glowing blue.");
-        if (cell_fl(mp->mpos) & CELL_LIT)
+        if (cell_fl(mp->mpos) & CF_CANSEE)
             pline("The %s seems confused.", MON_NAME(mp));
         mp->mb4 = (unsigned char)((mp->mb4 & ~MB4_CONF_MASK) | MB4_CONFUSED);
     }
@@ -783,7 +780,7 @@ void killed(struct monst *mp)
 /* EXE f3d28: "The <weapon> hits it." / "... hits the <monster>." */
 void hit_msg(const char *what, struct monst *mp)
 {
-    if (!(cell_fl(mp->mpos) & CELL_LIT))
+    if (!(cell_fl(mp->mpos) & CF_CANSEE))
         pline("The %s hits it.", what);
     else
         pline("The %s hits the %s.", what, MON_NAME(mp));
@@ -792,7 +789,7 @@ void hit_msg(const char *what, struct monst *mp)
 /* EXE f3d63: "The <weapon> misses it." / "... misses the <monster>." */
 void miss_msg(const char *what, struct monst *mp)
 {
-    if (!(cell_fl(mp->mpos) & CELL_LIT))
+    if (!(cell_fl(mp->mpos) & CF_CANSEE))
         pline("The %s misses it.", what);
     else
         pline("The %s misses the %s.", what, MON_NAME(mp));
@@ -892,8 +889,8 @@ int dothrow(struct obj *obj)
             return 0;
         }
         addobj(obj, &fobj, endpos);
-        if (!(cell_fl(endpos) & CELL_LIT) || endpos == u_pos)
-            levl[endpos].fl |= CELL_REDRAW;
+        if (!(cell_fl(endpos) & CF_CANSEE) || endpos == u_pos)
+            levl[endpos].fl |= CF_OBJ;
         else
             show_background(endpos);
         return 0;
@@ -950,7 +947,7 @@ int dothrow(struct obj *obj)
     if (attmon_to_hit(mp, obj, bonus) == 0) {
         addobj(obj, &fobj, endpos);     /* missed: drops at the monster's cell */
         if ((unsigned char)levl[endpos].scrsym != (unsigned char)MON_LETTER(mp))
-            levl[endpos].fl |= CELL_REDRAW;
+            levl[endpos].fl |= CF_OBJ;
         return 0;
     }
     if (rn2(obj->otyp < 4 ? 6 : 0x28) == 0)

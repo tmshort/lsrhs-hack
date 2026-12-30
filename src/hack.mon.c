@@ -57,14 +57,6 @@
 #define AT_EFFECT_IFHIT 0x1000   /* followed by an effect word; run it if hit_flag */
 
 /* levl[p].fl */
-#define CF_TYPE(p)      (levl[p].fl & 7)
-#define CT_SDOOR        3        /* GUESS: secret door (not offered as exit by door_goals) */
-#define CT_DOOR         4
-#define CT_ROOM         7        /* room floor */
-#define CF_MEMOBJ       0x80     /* "something remembered here" (stolen/dropped loot on unseen cell) */
-#define CF_8            0x08
-#define CF_SEEN         0x20     /* cell currently in view (monster visible there) */
-#define CF_40           0x40
 
 #define ATTK_BASE       0x1fa4   /* DS address of attk_tab[0] */
 #define MON_NTEMPL      (8 * 7)
@@ -170,11 +162,11 @@ void mon_display(struct monst *m)
     pos_t p = m->mpos;
 
     if (!(m->mb4 & MB4_SHOWN)) {
-        if ((levl[p].fl & CF_SEEN) && (!(m->mb4 & MB4_INVIS) || u_see_invisible))
+        if ((levl[p].fl & CF_CANSEE) && (!(m->mb4 & MB4_INVIS) || u_see_invisible))
             set_glyph(p, m->mdat.mlet);
     } else {
         unsigned char fl = levl[p].fl;
-        if ((!(fl & CF_8) && !(fl & CF_40)) || levl[p].scrsym == ' ')
+        if ((!(fl & CF_SEEN) && !(fl & CF_NEW)) || levl[p].scrsym == ' ')
             m->mb4 |= MB4_ONMEM;
         else
             m->mb4 &= 0x7f;
@@ -193,9 +185,9 @@ static int m_cellcheck(pos_t p)
 
     if (p < 0 || p >= NCELLS)
         return 1;
-    if (CF_TYPE(p) > 3) {
+    if (cell_typ(p) > 3) {
         if (mon_at(p) == NULL && p != u_pos) {
-            if (CF_TYPE(p) != CT_DOOR)
+            if (cell_typ(p) != CT_DOOR)
                 return 0;
             room = roomat(p);
             if (room == NULL)            /* GUESS: EXE would run off the table */
@@ -220,7 +212,7 @@ static int door_goals(const struct room *r, pos_t from, struct cand *out)
     int i, n = 0;
 
     for (i = 0; i < 6 && r->w[i] != 0; i++) {
-        if (CF_TYPE(r->w[i]) != CT_SDOOR) {
+        if (cell_typ(r->w[i]) != CT_SDOOR) {
             out[n].dist = dist_manhattan(r->w[i], from);
             out[n].pos = r->w[i];
             n++;
@@ -242,7 +234,7 @@ pos_t m_goal(void)
     if ((mb5 & MB5_MSTAT_MASK) == MSTAT_FLEE) {
         /* run away: head for an exit far from you */
         n = 0;
-        if (room != u_room || CF_TYPE(mpos) == CT_ROOM) {
+        if (room != u_room || cell_typ(mpos) == CT_ROOM) {
             if (room == NULL) {
                 do {
                     room = &rooms[rn2(nroom)];
@@ -278,7 +270,7 @@ pos_t m_goal(void)
             return u_pos;
         n = door_goals(u_room, mpos, list);      /* result is overwritten below unless in a room */
     }
-    if (CF_TYPE(mpos) == CT_ROOM) {
+    if (cell_typ(mpos) == CT_ROOM) {
         if (room != NULL)                        /* GUESS: a room-floor cell always has a room */
             n = door_goals(room, u_pos, list);
     } else {
@@ -368,7 +360,7 @@ static int m_move(void)
             show_background(omp);
         mon_display(mtmp);
     } else {
-        if (!(m->mb4 & MB4_ONMEM) || (levl[omp].fl & CF_SEEN)) {
+        if (!(m->mb4 & MB4_ONMEM) || (levl[omp].fl & CF_CANSEE)) {
             show_background(omp);
         } else {
             set_glyph(omp, ' ');
@@ -376,7 +368,7 @@ static int m_move(void)
         }
         {
             unsigned char fl = levl[nmp].fl;
-            if (!(fl & CF_8) && !(fl & CF_40))
+            if (!(fl & CF_SEEN) && !(fl & CF_NEW))
                 mtmp->mb4 |= MB4_ONMEM;
             if (levl[nmp].scrsym == ' ')
                 mtmp->mb4 |= MB4_ONMEM;
@@ -400,7 +392,7 @@ void mhit(void)
         monnam("%s%s hits twice!", mtmp);
     else if (hit_count == 1)
         monnam("%s%s hits!", mtmp);
-    else if (!(levl[mtmp->mpos].fl & CF_SEEN))
+    else if (!(levl[mtmp->mpos].fl & CF_CANSEE))
         pline("It hits %s times!", numword[hit_count - 3]);
     else
         pline("The %s hits %s times!", mtmp->mdat.mname, numword[hit_count - 3]);
@@ -441,7 +433,7 @@ void dochug(void)
         return;
 
     if ((mtmp->mb5 & MB5_MSTAT_MASK) == MSTAT_SLEEP) {
-        if (u_stealth != 0 || !(levl[mtmp->mpos].fl & CF_SEEN))
+        if (u_stealth != 0 || !(levl[mtmp->mpos].fl & CF_CANSEE))
             return;
         if (u_aggravate == 0 && rn2(7) != 0)
             return;
@@ -622,7 +614,7 @@ void steal(void)
     o->nobj = (mtmp)->minvent;
     (mtmp)->minvent = o;
 
-    if (!(levl[mtmp->mpos].fl & CF_SEEN))
+    if (!(levl[mtmp->mpos].fl & CF_CANSEE))
         strcpy(linebuf, "It stole ");
     else
         snprintf(linebuf, sizeof linebuf, "The %s stole ", mtmp->mdat.mname);
@@ -656,7 +648,7 @@ void rloc(struct monst *m)
             y = rn2(23);
             p = XY2POS(x, y);
         } while (m_cellcheck(p) != 0);
-    } while (m->mpos == 0 && (levl[p].fl & CF_SEEN));
+    } while (m->mpos == 0 && (levl[p].fl & CF_CANSEE));
     m->mpos = p;
     mon_display(m);
 }
@@ -818,8 +810,8 @@ void delmon(struct monst *m)
         } else {
             g->gflag += m->mw1c;
         }
-        if (!(levl[p].fl & CF_SEEN))
-            levl[p].fl |= CF_MEMOBJ;
+        if (!(levl[p].fl & CF_CANSEE))
+            levl[p].fl |= CF_OBJ;
         else
             set_glyph(p, '$');
     }
@@ -834,8 +826,8 @@ void delmon(struct monst *m)
         }
         fobj = objs;
         /* The EXE re-reads the first object's position here; addobj sets it to p. */
-        if (u_pos == p || !(levl[p].fl & CF_SEEN))
-            levl[p].fl |= CF_MEMOBJ;
+        if (u_pos == p || !(levl[p].fl & CF_CANSEE))
+            levl[p].fl |= CF_OBJ;
         else
             set_glyph(p, first_olet);
         (m)->minvent = NULL;

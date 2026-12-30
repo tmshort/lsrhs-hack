@@ -19,19 +19,9 @@
 #include "port.h"
 
 /* ---- cell types (levl[p].fl & 7) ---------------------------------------------------------- */
-#define CT_STONE   0   /* solid rock / unused */
-#define CT_CORNER  1   /* room wall corner */
-#define CT_WALL    2   /* straight wall segment (only these can become doors) */
-#define CT_SDOOR   3   /* secret door: looks like wall until found (e473 turns it into type 4)  GUESS name */
-#define CT_DOOR    4   /* ordinary door, glyph 0xce */
-#define CT_NODOOR  5   /* doorless doorway, glyph 0xb1  GUESS name */
-#define CT_CORR    6   /* corridor, glyph 0xb1 */
-#define CT_ROOM    7   /* room floor, glyph 0xb0 */
 
 /* ---- cell flag bits (levl[p].fl & ~7) ------------------------------------------------------ */
-#define CF_LIT     0x10   /* room cell is lit (set via set_cell_lit)  GUESS */
-#define CF_MARK    0x20   /* scratch mark while building (corridor search / maze "unvisited"); display code reuses it */
-#define CF_OBJ     0x80   /* gold or object lying here  GUESS */
+#define CF_MARK    CF_CANSEE   /* scratch mark while building (corridor search / maze "unvisited"); display code reuses it */
 
 /* ---- glyphs (code page 437) ---------------------------------------------------------------- */
 #define G_CORR     0xb1

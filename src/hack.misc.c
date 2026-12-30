@@ -23,8 +23,6 @@
 #define TIMER_HUNGER      (timers[0])   /* DS:4780 */
 #define TIMER_REGEN       (timers[1])   /* DS:478a */
 
-/* cell flag bits (CELL_FL_20 = remembered/displayed) come from hack.h */
-
 /* ------------------------------------------------------------------------------------------
  * Small output helpers standing in for the Lattice runtime (EXE f0127 printf, f6d3 puts)
  * ---------------------------------------------------------------------------------------- */
@@ -704,7 +702,7 @@ void shuffle(const char **tab, int n)
  * Unseen monsters print as "it". */
 void monnam(const char *fmt, const struct monst *m)
 {
-    if ((levl[m->mpos].fl & CELL_FL_20) == 0) {
+    if ((levl[m->mpos].fl & CF_CANSEE) == 0) {
         pline(fmt, "", (*fmt == '%') ? "It" : "it");
     } else {
         pline(fmt, (*fmt == '%') ? "The " : "the ", m->mdat.mname);

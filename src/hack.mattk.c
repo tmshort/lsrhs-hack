@@ -212,7 +212,7 @@ int evil_eye_hook(int when)
         monnam("%s%s transfixes itself.", mtmp);
         set_mode(mtmp, MODE_FROZEN);
     } else if (when == 0) {
-        if ((LEVL(mtmp->mpos).fl & CELL_FL_20) != 0 && multi >= 0 && u_magic_prot == 0) {
+        if ((LEVL(mtmp->mpos).fl & CF_CANSEE) != 0 && multi >= 0 && u_magic_prot == 0) {
             if (rn2(3) == 0) {
                 monnam("You are frozen by %s%ss gaze!", mtmp);
                 nomul(-rn1(10, 5));
@@ -249,7 +249,7 @@ int orc_archer_hook(int when)
 /* EXE f933d: yellow light explodes and blinds you */
 int yellow_light_effect(void)
 {
-    if ((LEVL(mtmp->mpos).fl & CELL_FL_20) == 0) {
+    if ((LEVL(mtmp->mpos).fl & CF_CANSEE) == 0) {
         pline("You hear a funny popping noise.");
     } else {
         show_background(mtmp->mpos);
@@ -426,7 +426,7 @@ int ghost_hook(int when)
     } else {
         if (rn2(2) != 0) {
             mtmp->mb4 &= (unsigned char)~MB4_INVIS;
-            if ((LEVL(mtmp->mpos).fl & CELL_FL_20) != 0)
+            if ((LEVL(mtmp->mpos).fl & CF_CANSEE) != 0)
                 set_glyph(mtmp->mpos, mtmp->mdat.mlet);
         }
     }
@@ -561,7 +561,7 @@ int mimic_hook(int when)
         mtmp->mb4 |= (MB4_HIDING | MB4_INVIS);
         place_hidden_mimic(0);
     } else if (when == 1) {
-        if ((LEVL(mtmp->mpos).fl & CELL_FL_20) != 0)
+        if ((LEVL(mtmp->mpos).fl & CF_CANSEE) != 0)
             pline("That's a %s!", mtmp->mdat.mname);
         mtmp->mb4 &= ~(MB4_HIDING | MB4_INVIS);
         mtmp->mdat.mflags &= (unsigned short)~MF_BUMP_HOOK;
@@ -594,11 +594,11 @@ int phase_shifter_hook(int when)
         if ((b4 & MB4_INVIS) == 0) {
             b4 = mtmp->mb4;
             mtmp->mb4 |= MB4_INVIS;
-            if ((b4 & MB4_X40) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CELL_FL_20) != 0)
+            if ((b4 & MB4_X40) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CF_CANSEE) != 0)
                 show_background(p);
         } else {
             mtmp->mb4 = (unsigned char)(b4 & ~MB4_INVIS);
-            if ((LEVL(p).fl & CELL_FL_20) != 0)
+            if ((LEVL(p).fl & CF_CANSEE) != 0)
                 set_glyph(p, mtmp->mdat.mlet);
         }
     }

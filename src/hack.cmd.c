@@ -95,10 +95,6 @@ static const unsigned char scroll_cost[18] = {
     7, 9, 1, 1, 6, 9, 6, 6, 6, 6, 1, 7, 7, 6, 9, 7, 5, 1
 };
 
-/* Cell types (levl[].fl & 7) as far as they are understood (GUESS): */
-enum { CT_STONE = 0, CT_WALL = 1, CT_WALL2 = 2, CT_SDOOR = 3, CT_DOOR = 4, CT_CORR = 5,
-       CT_ROOM6 = 6, CT_ROOM7 = 7 };
-
 /* ---------------------------------------------------------------------------------------
  * 0x043c  'save'
  * --------------------------------------------------------------------------------------- */
@@ -1295,7 +1291,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
             fl = levl[p].fl;
             switch (fl & 7) {
             case 0:
-                levl[p].fl = (unsigned char)((fl & 0xf8) | CT_ROOM6);
+                levl[p].fl = (unsigned char)((fl & 0xf8) | CT_CORR);
                 set_glyph(p, 0xb1);
                 break;
             case 1:
@@ -1304,7 +1300,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                 break;
             case 2:
                 if (dodoor(p) == p) {
-                    levl[p].fl = (unsigned char)((fl & 0xf8) | CT_CORR);
+                    levl[p].fl = (unsigned char)((fl & 0xf8) | CT_NODOOR);
                     set_glyph(p, 0xb1);
                 } else {
                     n = 1;
@@ -1315,7 +1311,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                 left = n;                          /* corridor: digging strength not used up */
                 /* fall through */
             case 3:
-                levl[p].fl = (unsigned char)((fl & 0xf8) | CT_CORR);
+                levl[p].fl = (unsigned char)((fl & 0xf8) | CT_NODOOR);
                 set_glyph(p, 0xb1);
                 break;
             default:                                /* 5, 6, 7: nothing to dig */

@@ -34,13 +34,6 @@
 #define OFL_UNPAID   0x80        /* obj.ofl bit: object is on the shop bill / marked */
 #define GFLAG_SEEN   0x100       /* trap.gflag bit: trap discovered */
 
-#define CF_TYPE      0x07
-#define CF_SEEN      0x08
-#define CF_LIT       0x10
-#define CF_CANSEE    0x20
-#define CF_NEW       0x40
-#define CF_GOLD      0x80
-
 /* shopkeeper "mood": 2-bit field at bits 2..3 of monst byte +5 (mb5).  0 = angry (charges +1/3,
  * must be calmed with gold), 2 = calm.  GUESS for the name; behaviour is exact. */
 #define SHK_MOOD(m)       (((m)->mb5 & 0x0c) >> 2)
@@ -690,7 +683,7 @@ void mkobj_at(pos_t p)
 {
     mkobj(mkobj_class);
     fobj->opos = p;
-    levl[p].fl |= CF_GOLD;
+    levl[p].fl |= CF_OBJ;
 }
 
 /* =====================================================================================

@@ -23,14 +23,25 @@ typedef int pos_t;
 #define XY2POS(x, y) ((x) * ROWNO + (y))
 #define NDIR 8
 
-/* EXE: bytes at cell+0 = glyph (scrsym), cell+1 = flag byte.  Observed tests on cell+1:
- *   &0x08 (f12f9/f09ba), &0x10 (f09ba lit/seen?), &0x20 (f7d0e), &0x03 (f09ba type bits).
- * Meanings are UNRESOLVED; the level module owner defines them. */
+/* A map cell is two bytes in the EXE: glyph (scrsym) and a flag byte (fl).
+ * The low three bits of fl are the cell type, the rest are flags. */
 struct rm { unsigned char scrsym; unsigned char fl; };
-#define CELL_FL_08 0x08
-#define CELL_FL_10 0x10
-#define CELL_FL_20 0x20
-#define CELL_TYPMASK 0x03
+enum {                       /* cell types: levl[p].fl & CF_TYPE */
+    CT_STONE = 0,            /* solid rock / unused */
+    CT_CORNER = 1,           /* room wall corner */
+    CT_WALL = 2,             /* straight wall segment (only these can become doors) */
+    CT_SDOOR = 3,            /* secret door: looks like wall until found */
+    CT_DOOR = 4,             /* ordinary door, glyph 0xce */
+    CT_NODOOR = 5,           /* doorless doorway, glyph 0xb1 */
+    CT_CORR = 6,             /* corridor, glyph 0xb1 */
+    CT_ROOM = 7              /* room floor, glyph 0xb0 */
+};
+#define CF_TYPE   0x07       /* mask for the cell type */
+#define CF_SEEN   0x08       /* scrsym is a remembered glyph (the cell has been seen) */
+#define CF_LIT    0x10       /* lit */
+#define CF_CANSEE 0x20       /* in view right now */
+#define CF_NEW    0x40       /* changed since it was drawn: needs a redraw */
+#define CF_OBJ    0x80       /* an object or gold lies here (remembered when out of sight) */
 
 #define MAXROOM 15
 struct room {            /* 0x18 bytes, array at DS:460a, nroom at DS:4dfc */
