@@ -379,4 +379,33 @@ void *alloc(unsigned n);
 /* monster standing on cell p */
 #define mon_at(p) ((struct monst *)find_by_pos((p), fmon))
 
+/* room special types (struct room.fl) */
+enum {
+    ROOM_ORDINARY = 0,
+    ROOM_SHOP = 1,         /* 'Welcome to %s's %s.' */
+    ROOM_WALLS = 2,        /* sliding walls close in when you leave by a door */
+    ROOM_LOCK_ENTRY = 3,   /* locks the door you came in by ('You hear a click.') */
+    ROOM_LOCK_EXIT = 4,    /* locks doors you walk onto from inside */
+    ROOM_COLORS = 5,       /* painted in strange colors / 'strangely happy to be out' */
+    ROOM_BOMB = 6,         /* smells funny; explosion timer */
+    ROOM_SMELLY = 7,
+    ROOM_BOULDER = 8,      /* evil; boulder timer */
+    ROOM_SUMMON = 9,       /* monster-summoning timer */
+    ROOM_VANISH = 10,      /* doors turn into wall when you leave */
+    ROOM_HAPPY = 11        /* 'You feel unusually happy.' / sad on leaving */
+};
+#define ROOM_NDOORS 6      /* room.w[0..5] = door cells, room.w[6] = bitmask of locked doors */
+
+/* trap types (struct gen.gflag & 0xfeff); bit 0x100 = already discovered */
+enum { TR_TRAPDOOR, TR_WATER, TR_SLEEPGAS, TR_BEARTRAP, TR_ARROW, TR_DART, TR_TELEP, TR_PIT,
+       TR_ROCK, TR_MONSTER };
+#define TRAP_SEEN 0x100
+#define TRAP_TYPE_MASK 0xfeff   /* gflag & TRAP_TYPE_MASK = the trap type (TR_*) */
+
+/* lookups on the {next, pos} lists (floor objects, traps/gold) */
+#define obj_at(p)       ((struct obj *)find_by_pos((p), fobj))        /* floor object on cell p */
+#define gen_at(head, p) ((struct gen *)find_by_pos((p), (head)))      /* gold pile / trap on cell p in list head */
+/* unlink a list node (EXE f560) and free it (EXE f514); `headp` is the address of the list-head variable */
+#define list_unlink_free(headp, node) do { unlink_node((node), (headp)); free(node); } while (0)
+
 #endif /* HACK_H */
