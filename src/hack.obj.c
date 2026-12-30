@@ -816,6 +816,7 @@ int dothrow(struct obj *obj)
     int lit_oil = 0;             /* thrown object is a lit flask of oil */
     int bonus = 0;               /* to-hit bonus handed to attmon_to_hit */
     int range;
+    int broke;                   /* thrown ammunition breaks (is freed) */
     pos_t endpos;
     struct monst *mp;
     int wt, oil_dmg;
@@ -920,10 +921,11 @@ int dothrow(struct obj *obj)
             levl[endpos].fl |= CF_OBJ;
         return 0;
     }
-    if (rn2(obj->otyp < 4 ? 6 : 0x28) == 0)
-        free(obj);                                   /* ammunition breaks */
-    else
+    broke = rn2(obj->otyp < 4 ? 6 : 0x28) == 0;      /* ammunition breaks */
+    if (!broke)
         mon_give_obj(mp, obj);
     attack(mp, obj);
+    if (broke)
+        free(obj);                                   /* the EXE freed it first and still read it in attack() */
     return 0;
 }
