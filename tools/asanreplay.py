@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """Replay recorded key files under the sanitizer build and report crashes.
 usage: asanreplay.py FILE.keys [--time T]    (needs ./hack_tasan; env hooks GODHP/DIVE as used when recording)"""
 import os, pty, select, sys, time

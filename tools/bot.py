@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """A simple stair-diving bot that plays HACK.EXE through the emulated screen.
 policy(rows, state) -> key code.  It prefers '>' when visible, otherwise explores toward unknown
 territory, attacks whatever blocks the way (moving into a monster fights it) and sprinkles in some

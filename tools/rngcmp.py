@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """Compare the RNG call sequences of HACK.EXE (emulated) and ./hack_test for the same keys.
 usage: rngcmp.py 'KEYS' [--time T]   -> prints the first call where (n, state) differ, with the
 EXE caller (mapped to a function) and a backtrace of the new build."""

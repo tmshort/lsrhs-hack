@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* hack.lev.h -- declarations from hack.lev.c: level generation (mklev), rooms, shop placement,
  * main()/main_loop, monster-move driver, floor-object list insertion.
  * Only what other files use is declared here; everything else in hack.lev.c is static. */

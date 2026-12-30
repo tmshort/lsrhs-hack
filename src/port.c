@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* port.c -- POSIX implementation of port.h.  ANSI escape sequences, no curses dependency. */
 #include "config.h"   /* first: feature-test macros */
 #include <stdio.h>

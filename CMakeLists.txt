@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 cmake_minimum_required(VERSION 3.10)
 project(hack_reconstruction C)
 set(CMAKE_C_STANDARD 99)

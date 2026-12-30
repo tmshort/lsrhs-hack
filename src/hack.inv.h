@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* hack.inv.h -- declarations from hack.inv.c: getdir, key binding, objnam, getobj,
  * inventory listing, mkobj, discoveries, map-cell glyph/redraw helpers.
  * */

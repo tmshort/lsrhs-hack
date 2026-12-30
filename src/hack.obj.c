@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* hack.obj.c -- object use + fighting (EXE 0x2aa8-0x41da).
  *
  * Ring removal effects, thrown/zapped missiles and rays, calling object types,

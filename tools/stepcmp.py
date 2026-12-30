@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """Run HACK.EXE (emulated) and ./hack_test with the same keys and report the first keystroke
 after which the screens differ.   usage: stepcmp.py 'KEYS' [--time H:M:S.C] [--show N]"""
 import argparse, json, os, shutil, subprocess, sys

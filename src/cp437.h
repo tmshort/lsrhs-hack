@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* generated: CP437 -> UTF-8 and ASCII fallback tables (tools in PLAN.md) */
 static const char *const cp437_utf8[256] = {
     "\x00",

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3 -I
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """RETIRED -- DO NOT RUN: this regenerates src/hack.h, hack.*.h, globals.c and stubs.c from the first analysis pass
 and would overwrite all later work.  See README.md in this directory."""
 import re, struct, sys, os, collections

@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* hack.mon.c -- monster turn / movement / creation  (EXE 0x7d0e-0x9049)
  *
  * Reconstructed from HACK.EXE (Jay Fenlason's Hack, DOS port, Lattice C 2.1).

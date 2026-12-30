@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 # usage: tools/compare.sh 'KEYS' [HH:MM:SS.CC]   -- runs HACK.EXE (emulated) and ./hack_test, diffs the screens
 cd "$(dirname "$0")/.." || exit 1
 KEYS="$1"; T="${2:-12:00:00.00}"

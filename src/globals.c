@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* globals.c -- the global variables and data tables declared in hack.h, with the initial values taken from
  * the data segment of HACK.EXE.  Tables are byte-for-byte decoded; scalar variables are zero unless initial data was found. */
 #include "hack.h"

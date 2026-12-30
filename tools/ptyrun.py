@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """Run the reconstruction in a pty with scripted keys; print the final 80x25 screen
 in the same format as dosrun.py.   usage: ptyrun.py --bin ./hack_test --dir DIR --keys '...'"""
 import argparse, os, pty, select, sys, time, struct, fcntl, termios

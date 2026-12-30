@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """Print a random key script for stepcmp.py.  usage: randkeys.py SEED N [SET]"""
 import random, sys
 seed, n = int(sys.argv[1]), int(sys.argv[2])

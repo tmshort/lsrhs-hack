@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """Rename placeholder globals (gv_XXXX) to real names across src/.
 usage: rename_globals.py MAPFILE      MAPFILE lines: gv_xxxx new_name   (# comments allowed)
 - every `#define alias gv_xxxx` (a module-private nickname) is deleted and uses of the alias in that file

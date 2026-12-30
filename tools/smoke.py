@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """Drive ./hack in a pty with random keys; report crashes.  usage: smoke.py [binary] [nkeys] [seed]"""
 import os, pty, sys, time, select, random, signal, re
 binp = sys.argv[1] if len(sys.argv) > 1 else "./hack"

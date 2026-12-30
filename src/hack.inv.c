@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* hack.inv.c -- inventory, getobj, map glyph drawing (EXE code 0xbbda..0xd8b5).
  *
  * Contents: getdir, key (re)binding, object naming (objnam), useup, getobj and

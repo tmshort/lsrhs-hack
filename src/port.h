@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* port.h -- platform layer replacing DOS/Lattice services used by HACK.EXE.
  * Implemented in port.c (POSIX: macOS/Linux/BSD).  Game code must use ONLY these
  * calls for screen, keyboard, files, shell and time; never <curses.h> or DOS calls.

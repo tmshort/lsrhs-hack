@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* hack.save.c -- save and restore of a game in progress (replaces the EXE's library routines
  * f5a4 / f5d1, which dumped the whole data segment to hack.sav with DOS calls).
  *

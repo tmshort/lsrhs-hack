@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+ * Mike Thome and Jon Payne.  See LICENSE and README.md. */
 /* hack.move.c -- movement, traps, room effects, command dispatch (code 0xa665-0xbbda).
  *
  *   domove        EXE fa665   move / run / fight one step; door+room entry effects; traps

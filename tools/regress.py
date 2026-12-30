@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
+# Mike Thome and Jon Payne.  See LICENSE and README.md.
 """Regression test: replay recorded key sessions on ./hack_test and compare every screen with what
 HACK.EXE showed for the same keys.  The EXE's screens ("golden" files) are produced once by running the
 original EXE in the emulator (tools/dosrun.py) and cached in run/golden/ (not committed).
