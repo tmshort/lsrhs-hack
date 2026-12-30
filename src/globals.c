@@ -329,7 +329,6 @@ int corner_lines;
 unsigned rng_seed;
 int rng_acc;
 
-const char *trapname_p[10];
 /* shuffled at startup (main_loop), initialised from the EXE's data segment */
 const char *potion_app_p[NOBJ] = {"ebony", "magenta", "clear", "emerald", "ruby", "swirly", "white", "yellow", "purple", "puce", "pink", "smokey", "glowing", "bubbly", "orange", "violet", "grey", "light green"};
 const char *scroll_app_p[NOBJ] = {"Velox Neb", "Temov", "Garven Deh", "Zelgo Mer", "Andova Begarin", "Elam Ebow", "Kernod Wel", "Tharr", "Venzar Borgavve", "Elbib Yloh", "Verr Yed Horre", "Juyed Awk Yacc", "Hackem Muche", "Lep Gex Ven Zea", "Daiyen Fooels", "Afkpu Zejotydin", "Amgems Slak", "Orkael"};

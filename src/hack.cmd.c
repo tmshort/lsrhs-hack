@@ -1043,8 +1043,8 @@ static void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
         found++;
     }
     for (tr = ftrap; tr != NULL; tr = tr->ngen) {
-        if (pred(tr->gpos) != 0 && (tr->gflag & 0x100) != 0) {
-            pline("You see a%s.  (^).", trapname_p[tr->gflag & TRAP_TYPE_MASK]);
+        if (pred(tr->gpos) != 0 && (tr->gflag & TRAP_SEEN) != 0) {
+            pline("You see a%s.  (^).", trapname[tr->gflag & TRAP_TYPE_MASK]);
             dodescribe_under(tr->gpos);
             found++;
         }

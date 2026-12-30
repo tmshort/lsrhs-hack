@@ -343,7 +343,6 @@ extern int multi;  /* DS:48da H <0 helpless countdown ('You can move again.'), >
 extern char levelname[30];  /* DS:48dc H buffer starting 'level.' (file name; 'level.N') */
 extern char linebuf[512];  /* DS:48fa M formatted message / object-name buffer (to 0x4972) */
 extern int dirs[9];  /* DS:4972 H 9-int direction deltas in cell index units: n,ne,e,se,s,sw,w,nw,0 */
-extern const char * trapname_p[10];  /* DS:4a0a H 10 pointers to trap names (' trapdoor', ' water trap', ...) */
 extern const char * potion_app_p[NOBJ];  /* DS:4b2c H 18 pointers: unidentified potion appearances (shuffled at start) */
 extern const char * scroll_app_p[NOBJ];  /* DS:4c4a H 18 pointers: scroll labels (shuffled) */
 extern const char * wand_app_p[NOBJ];  /* DS:4cec H wand materials (shuffled) */
