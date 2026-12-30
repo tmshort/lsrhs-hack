@@ -122,7 +122,6 @@ extern unsigned char keymap[128];
 
 /* ---- globals (see analysis/names.tsv: offsets, evidence, confidence) ----------------- */
 extern const char * plname;  /* DS:1058 M player name pointer; default DS:0e2f 'J. Random Hacker'; set by name= option (f5012, f4871) */
-extern int gv_129a;  /* DS:129a L */
 extern char * gv_1660;  /* DS:1660 L cursor into linebuf (DS:48fa) in dolook */
 extern struct room * croom;  /* DS:1666 M mklev: current room pointer iterating rooms[] stride 0x18 */
 extern struct room * troom;  /* DS:1668 L mklev: copy of croom */
@@ -132,19 +131,11 @@ extern struct monst * mtmp;  /* DS:1770 M current monster (90+ refs; saved/resto
 extern int gv_1772;  /* DS:1772 L counter incremented in monster code */
 extern unsigned gv_1774;  /* DS:1774 L */
 extern struct monst * gv_1c56;  /* DS:1c56 monster picked by the fight command (read by domove) */
-extern int gv_34c5;  /* DS:34c5 L */
-extern int gv_34c8;  /* DS:34c8 L screen/console state (13 refs) */
-extern int gv_34ca;  /* DS:34ca L screen row/limit compared with gv_48c6 in main loop */
+extern int gv_34ca;  /* DS:34ca L screen row/limit compared with DS:48c6 in main loop */
 extern int gv_34fa;  /* DS:34fa L status-line layout (bot) */
 extern int gv_34fc;  /* DS:34fc L last-key/ pending-input flag: tested '-1 < x' before d7cb in main loop */
 extern int gv_34fe;  /* DS:34fe L status-line layout (bot) */
 extern int gv_3500;  /* DS:3500 L status-line layout (bot) */
-extern int gv_3628;  /* DS:3628 L */
-extern int gv_3664;  /* DS:3664 L */
-extern int gv_3666;  /* DS:3666 L */
-extern int gv_3668;  /* DS:3668 L */
-extern int gv_366a;  /* DS:366a L */
-extern int gv_366c;  /* DS:366c L */
 extern struct rm levl[NCELLS];  /* DS:379e H 80x23 cells x 2 bytes (DS:379e..45fe); pos = cell pointer */
 
 /* Bounds-safe reads of a map cell's flag byte, glyph and type bits (0 outside the map; the EXE would read whatever
@@ -153,8 +144,6 @@ static inline unsigned cell_fl(pos_t p) { return (p >= 0 && p < NCELLS) ? levl[p
 static inline unsigned cell_ch(pos_t p) { return (p >= 0 && p < NCELLS) ? levl[p].scrsym : 0; }
 static inline int cell_typ(pos_t p) { return (int)(cell_fl(p) & 7); }
 
-extern int gv_45a2;  /* DS:45a2 L */
-extern int gv_45fd;  /* DS:45fd L */
 extern pos_t xupstair;  /* DS:45fe H up staircase cell; u.pos starts here (main_loop); 'up' cmd compares */
 extern pos_t xdnstair;  /* DS:4600 H down staircase cell; 'down' cmd compares */
 extern struct monst * fmon;  /* DS:4602 H monster list head */
@@ -170,8 +159,6 @@ extern const char * shk_name;  /* DS:477a M 'Welcome to %s's %s.' arg1 = shopkee
 extern const char * shk_type;  /* DS:477c M 'Welcome to %s's %s.' arg2 = shop type name */
 extern struct obj * gv_477e;  /* DS:477e L list head iterated in shop code */
 extern struct timer timers[NTIMER];  /* DS:4780 H 20 timer slots x 10 bytes, scanned each turn by main_loop */
-extern int gv_478a;  /* DS:478a L */
-extern int gv_4847;  /* DS:4847 L */
 extern unsigned char objknown[20];  /* DS:4de8 1 potion, 2 scroll, 4 wand, 8 ring identified */
 #define objdisc objknown
 extern char *called_potion[18], *called_scroll[18], *called_wand[18], *called_ring[18];  /* DS:4b50,4c6e,4d10,4dc4 names given with 'call' */
@@ -252,28 +239,20 @@ extern int multi;  /* DS:48da H <0 helpless countdown ('You can move again.'), >
 extern char levelname[30];  /* DS:48dc H buffer starting 'level.' (file name; 'level.N') */
 extern char linebuf[512];  /* DS:48fa M formatted message / object-name buffer (to 0x4972) */
 extern int dirs[9];  /* DS:4972 H 9-int direction deltas in cell index units: n,ne,e,se,s,sw,w,nw,0 */
-extern int gv_4983;  /* DS:4983 L */
 extern const char * trapname_p[10];  /* DS:4a0a H 10 pointers to trap names (' trapdoor', ' water trap', ...) */
 extern const char * potion_app_p[18];  /* DS:4b2c H 18 pointers: unidentified potion appearances (shuffled at start) */
 extern const char * scroll_app_p[18];  /* DS:4c4a H 18 pointers: scroll labels (shuffled) */
 extern const char * wand_app_p[18];  /* DS:4cec H wand materials (shuffled) */
 extern const char * ring_app_p[18];  /* DS:4da0 H ring gems (shuffled) */
-extern int gv_4df6;  /* DS:4df6 L */
 extern int nroom;  /* DS:4dfc M number of rooms (saved in level file) */
 extern const char * killer;  /* DS:4dfe M death cause string pointer: 'died'/'quit'/'escaped' */
-extern int gv_4e8e;  /* DS:4e8e L */
 extern int gv_4f52;  /* DS:4f52 L */
 extern int gv_4f54;  /* DS:4f54 L */
-extern int gv_4f56;  /* DS:4f56 L */
 extern int gv_4f99;  /* DS:4f99 L */
 extern int gv_4f9f;  /* DS:4f9f L */
 extern int gv_4fa3;  /* DS:4fa3 L */
-extern int gv_4fa6;  /* DS:4fa6 L */
 extern unsigned rng_seed;  /* DS:4fa8 H LFSR state for rn2 (DS init 0; randomize adds DOS time) */
 extern int rng_acc;  /* DS:4faa H accumulator inside d(n,x) */
-extern int gv_4fcc;  /* DS:4fcc L */
-extern int gv_4fd0;  /* DS:4fd0 L */
-extern int gv_4fd4;  /* DS:4fd4 L */
 
 /* constant tables (globals.c) */
 extern struct permonst mon[8][7];          /* writable: genocide clears mlet */

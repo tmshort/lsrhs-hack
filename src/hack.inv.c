@@ -1002,7 +1002,7 @@ void show_you(void)   /* EXE fd41c */
     }
     if (gv_4884 != 0 && gv_48a4 == 0 &&
         (levl[u_pos].fl & 7) != 6 && (levl[u_pos].fl & 0x10) == 0) {
-        /* gv_3628 holds the address of refresh_floor_cb (DS:3628 = 0xd4a8) */
+        /* DS:3628 holds the address of refresh_floor_cb (DS:3628 = 0xd4a8) */
         for_each_cell(u_pos - 24, u_pos + 24, refresh_floor_cb);
     }
 }
