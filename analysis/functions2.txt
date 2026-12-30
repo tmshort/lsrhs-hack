@@ -1,0 +1,821 @@
+== entry size=291 calls=[ff470, f76f6]
+   "Save lost!"
+   "an charge a wand!"
+   "em Muche"
+   "m Muche"
+== f0127 size=77 calls=[f0174, ff6c2]
+   "ave begins..."
+   "cdef"
+   "abcdef"
+   "89abcdef"
+   "6789abcdef"
+   "456789abcdef"
+   "23456789abcdef"
+   "0123456789abcdef"
+   "\n$0123456789abcdef"
+== f0174 size=288 calls=[]
+   "cdef"
+   "rge a wand!"
+   "e a wand!"
+== f043c size=52 calls=[fdb10, ff5a4, fef39, ff374]
+   "Save begins..."
+   "Save lost!"
+== f0470 size=142 calls=[f3396, fc5ab]
+   "overfull now."
+== f08ef size=203 calls=[fdb10, f7c1d]
+   "You feel much better"
+   "You begin to feel better"
+== f09ba size=234 calls=[fdb10, f3396, ff616, fc5ab]
+   "It is hard to read in the dark."
+   "    "
+   "456789abcdef"
+   "The scroll vanishes!"
+== f1049 size=35 calls=[fe41c]
+== f106c size=200 calls=[fdb10, fcafa, f7cb2]
+   "enced."
+   "Its cursed!  You can't."
+   "getful."
+   "You are wearing armor."
+== f1134 size=47 calls=[fdb10]
+   "Unknown command '^%c'"
+   "Unknown command '%c'"
+== f1163 size=13 calls=[fdb10]
+== f1170 size=22 calls=[fdb10]
+   "Hack version %d.%02d (Slak was here!)"
+== f1186 size=5 calls=[]
+== f118b size=22 calls=[fdb10]
+   "Your current score is %ld"
+== f11a1 size=42 calls=[fdb10]
+   "You are %s."
+== f1216 size=32 calls=[fcafa, fdb10]
+   "You aren't wielding anything."
+== f1236 size=29 calls=[]
+== f1253 size=107 calls=[fdb10, f7cb2, fe207, fdab9, f4209, f44bb, f7af7, fe353, fd32b]
+   "You can't go down now."
+== f12be size=59 calls=[fcafa, fdb10]
+   "You aren't wearing any rings."
+== f12f9 size=123 calls=[fdb10, f7cb2, f4871, fe207, fdab9, f4209, f44bb, f7af7, fe353, fd32b]
+   "You can't go up now."
+   "escaped"
+== f1374 size=42 calls=[]
+   "ion  "
+== f14cf size=296 calls=[fbbda, fdb10, f7af7]
+   "There's no door there."
+   "The key doesn't fit."
+   "The door is now %slocked."
+== f15f7 size=13 calls=[fcafa]
+== f1604 size=92 calls=[fdb10, f2a15, f2aa8]
+   "enced."
+   "Its cursed!  You can't."
+== f1660 size=279 calls=[fdb10, fde64, fcafa]
+   "You are wearing two rings."
+   "Right or Left? "
+   "RrLl"
+   "cdef"
+   "Save lost!"
+== f17f4 size=118 calls=[fdb10, f7cb2, f4bf9, f2a15]
+   "Not wearing any!"
+   "enced."
+   "Its cursed!  You can't."
+== f186a size=18 calls=[f193e]
+== f187c size=19 calls=[f193e]
+== f188f size=29 calls=[]
+== f18ac size=37 calls=[]
+== f18d1 size=109 calls=[ff546, fdb10, fa665]
+   "No monster there."
+== f193e size=580 calls=[f4c43, fdb10, f1b82, ff38b, fbe27, f0174, fef73, fef86]
+   "You see %s %s"
+   "You see the up staircase.  (<)."
+   "You see the down staircase.  (>)."
+   "getful."
+   "You see a%s.  (^)."
+   "You see %s %s. (%c)"
+   "You see "
+   "  (%%)."
+   "  (%c)."
+   "You see %u gold pieces.  ($)."
+   "You don't see anything."
+== f1b82 size=84 calls=[fdb10, fef86, ff58c, fef22, ff34e]
+   "(Under you)"
+   "--More--"
+== f1bd6 size=206 calls=[fdb10, fde64, fd1b1, ff063]
+   "Which? (!?/= or space)  "
+   "!?/= "
+   "potion"
+   "scroll"
+   "wand"
+   "ring"
+== f1ca4 size=475 calls=[fc5ab, ff616, fdb10, ff64c, f5273, f4fcf, ff639, f4bf9, f31dd, f29d3]
+   "Eych!  Dog food!"
+   "Blecch!  Rotten food!"
+   "You feel rather light headed."
+   "You feel less confused now."
+   "Everything suddenly goes dark."
+   "The world spins and goes dark."
+   " more experienced."
+   "That food really hit the spot!"
+   "That satiated your stomach!"
+   "  (%%)."
+   "You feel rather overfull now."
+   "You can barely stuff that food down."
+   "That %s was delicious!"
+== f1e7f size=89 calls=[fdb10, fcafa]
+   "enced."
+   "Its cursed!  You can't."
+   "You can't wield that."
+== f1ed8 size=371 calls=[fdb10, fbbda, ff616, ff640, f2b8b, f2c11]
+   "Nothing happens."
+   "can charge a wand!"
+   "Gzap!"
+== f233b size=36 calls=[]
+== f2668 size=162 calls=[ff3fe, fdb10, fef39, ff422, ff00d, ff6c2, ff6bb, ff34e, fd32b]
+   "moves"
+   "Can't open help file!"
+   "Type q to quit or anything else to continue: "
+   "Save begins..."
+   "--Type space to continue--"
+== f270a size=30 calls=[f3515, fdb10]
+   "There's nothing here."
+== f2728 size=22 calls=[fdb10]
+   "You are carrying %d (%d max)"
+== f273e size=52 calls=[fdb10, fcc93, ff063]
+   "You are empty handed."
+== f2772 size=50 calls=[fcc93, fdb10, ff063]
+   "You have nothing that is unpaid."
+== f27a4 size=474 calls=[fdb10, fdeb9, f4cae, ff3f6, f4849, f3465, ff560, ff38b, fbe27, feb01, fcba4, f7b4a, fd278]
+   "Save lost!"
+   "Drop how many? (%d max)?"
+   "You can't drop that many!"
+   "You dropped "
+== f297e size=26 calls=[fdb10, fdeb9, f5012]
+   "Set:  "
+== f2998 size=59 calls=[fcafa, fdb10]
+   "You aren't wearing anything."
+== f29d3 size=66 calls=[f5584]
+   "slow poison"
+== f2a15 size=147 calls=[f0174, f4ff7, fbe27, fdb10]
+   "123456789abcdef"
+   "ns..."
+   "You were wearing (%d%c) "
+   "You were wearing (%c) "
+== f2aa8 size=219 calls=[f5584]
+   "ring"
+== f2b8b size=134 calls=[ff546]
+== f2c11 size=673 calls=[f2ff5, ff546, ff616, f3d63, fdb10, ff58c, fd304]
+   "Everything seems to glow for a second."
+   "ything seems to glow for a second."
+   "lcohol"
+   "ohol"
+   "hing seems to glow for a second."
+   "erything seems to glow for a second."
+   "The %s hits you!"
+   "trap detection"
+   "The %s wizzes by you!"
+   "The %s bounces!"
+   "egeneration"
+   "eneration"
+== f2ff5 size=65 calls=[f3d28, f3b94]
+   "sling"
+== f3127 size=182 calls=[fdb10, f3396, ff616, fc5ab]
+   "You have a strange feeling, but it passes."
+   "456789abcdef"
+   "The scroll vanishes!"
+== f31dd size=336 calls=[fdb10, f29d3]
+   "You feel weak now."
+   "reat!"
+   "You only feel hungry now."
+   "You feel alert now."
+   "getful."
+   "You still feel hungry."
+   "You feel fine now."
+   "You feel ok now."
+   "ing bolt"
+   "You overate!  You vomit."
+   " more experienced."
+== f332d size=63 calls=[]
+   "can charge a wand!"
+== f336c size=42 calls=[]
+   "can charge a wand!"
+== f3396 size=119 calls=[fdb10, fdeb9, ff379, f4cae, ff38b, ff514]
+   "Call it:"
+== f3465 size=176 calls=[fdb10, f7bde]
+   "You are wearing that!"
+   "enced."
+   "Its cursed!  You can't."
+== f3515 size=707 calls=[ff546, fcba4, ff38b, fbe27, fdb10, f0174, f4ff7, ff39a, fde64, f4cae, ff3f6, f4849, ff560, fea61, f5766, ff514, fcafa, fd748]
+   "You can't lift "
+   "Take %d of "
+   "NnYy"
+   "Take "
+   "Save lost!"
+== f37d8 size=368 calls=[ff616, f4cd7, ff639, f3d63]
+   "%s%s gets angry."
+   "You miss %s%s"
+== f3948 size=588 calls=[ff616, ff640, ff639, ff64c, f3b94, f4cd7, f3d28, fdb10]
+   "can charge a wand!"
+   "You hit %s%s!"
+   "Your hands stop glowing blue."
+   "The %s seems confused."
+== f3b94 size=404 calls=[f4bf9, ff616, fe73a, fdb10, fd32b, f4cd7, f8ef6, ff639]
+   "Your hands stop glowing blue."
+   "Save lost!"
+   "You cut your way out!"
+   "You destroy %s%s!"
+   "Welcome to level %d."
+== f3d28 size=59 calls=[fdb10]
+   "The %s hits it."
+   "The %s hits the %s."
+== f3d63 size=59 calls=[fdb10]
+   "The %s misses it."
+   "The %s misses the %s."
+== f3d9e size=237 calls=[ff639, fdb10, fc5ab]
+   "Your shield shatters."
+== f3e8b size=761 calls=[fdb10, f3465, f2b8b, f5222, fcba4, ff560, ff616, ff514, f7b4a, fd748, f37d8, ff64c, ff639, f3b94, f4cd7, f3948]
+   "Some magic force prevents you!"
+   "Save lost!"
+   "The oil burns %s%s"
+== f41da size=47 calls=[f0174]
+   "level."
+== f4209 size=574 calls=[f41da, ff3fe, ff449, ff560, f4447, ff514, ff45f]
+   "level."
+   "el %d"
+   "monsters."
+== f4447 size=116 calls=[ff449, ff514]
+== f44bb size=529 calls=[f41da, ff3fe, f5f55, ff422, f46cc, f4cae, ff3f6, ff45f]
+   "level."
+   "el %d"
+   "monsters."
+== f46cc size=339 calls=[ff422, fd748, f46cc, f4cae, ff3f6]
+   "getful."
+   "enced."
+== f481f size=42 calls=[f41da, ff438]
+   "level."
+== f4849 size=40 calls=[]
+== f4871 size=847 calls=[fef39, f0127, f4c43, ff6c2, f481f, ff3fe, ff422, ff45f, ff819, ff6d3, ff3f6, ff38b, ff449, ff374, ff3a6]
+   "scream."
+   "J. Random Hacker"
+   "quit"
+   "You quit on level %d"
+   "died"
+   "You were killed by %s %s on level %d"
+   "reat!"
+   "You escaped"
+   "\hack.lst"
+   "t scream."
+   "r a distant scream."
+   "ant scream."
+   "armor glows purple."
+   "r glows purple."
+   "mor glows purple."
+   "%2u      "
+   "%7D    "
+   "escaped"
+== f4bc0 size=57 calls=[fdb10, fde64, f4871]
+   "Really quit?"
+   "NnYy"
+   "quit"
+   "ins..."
+== f4bf9 size=74 calls=[fd41c]
+== f4c43 size=40 calls=[ff3e0]
+   "aeiou"
+== f4c6b size=67 calls=[ff616]
+== f4cae size=41 calls=[ff49f, f4d38]
+   "%d too big\n"
+== f4cd7 size=97 calls=[fdb10]
+   "The "
+   "the "
+== f4d38 size=61 calls=[fef39, ff6c2, f0127, ff6d3, ff374]
+   "Panic:   "
+   "456789abcdef"
+== f4d75 size=81 calls=[]
+== f4dc6 size=501 calls=[fdb10, ff616, fd163, ff640, f29d3, f5273, f4fcf, ff64c]
+   "You've been poisoned!"
+   "The %s was poisoned!"
+   "The poison has no effect."
+   "s you!"
+   "You feel weaker."
+   "n invisible."
+   "Everything seems to glow for a second."
+   "456789abcdef"
+   "You are dying from slow poison."
+   "very full"
+   "r armor glows purple."
+   "You feel less confused now."
+== f4fcf size=40 calls=[fe207, f5273]
+   "You can see again."
+== f4ff7 size=27 calls=[]
+== f5012 size=528 calls=[ff3be, ff3a6, ff379, ff514, f4cae, ff38b, fbdb9, fdb10]
+   "passgo"
+   "clear"
+   "take"
+   "takeask"
+   "list"
+   "name="
+   "name "
+   "keys="
+   "keys "
+   "istring="
+   "istring "
+   "Set:  %spassgo  %sclear  %stake  %stakeask  %slist"
+   "name=%s"
+== f5222 size=81 calls=[f4cae, ff3f6, f4849]
+== f5273 size=145 calls=[]
+== f5304 size=272 calls=[ff64c, fc5ab, fe2f9, fdb10, f5273]
+   "exploding flask"
+   "Your burning flask explodes!"
+   "rgetful."
+   "lantern"
+   "torch"
+   "Your %s goes out."
+   "Your %s flickers."
+== f5414 size=85 calls=[ff616, fdb10]
+   "getful."
+   "You die of starvation."
+   "lack of food"
+== f5500 size=132 calls=[ff639]
+== f5584 size=181 calls=[]
+== f5639 size=187 calls=[ff616, fdb10, f336c]
+   "armor"
+   "shield"
+   "Your %s rusts!"
+== f56f4 size=94 calls=[ff639, fdb10]
+   "ything seems to glow for a second."
+   "Goodbye level %d."
+== f5752 size=20 calls=[fef39, ff670, fd32b]
+== f5766 size=197 calls=[ff3e0]
+   "Save lost!"
+   "%?!*"
+== f582b size=86 calls=[fdb10, fe207, f5881, fd32b]
+   "You have a strange feeling, but it passes."
+== f5881 size=200 calls=[ff616, f7af7, ff546, fe353]
+== f5949 size=591 calls=[ff64c, f0127, ff6d3, f5e13, f5e6d, f4cae, fcba4, f5766, f4849, ff514]
+   "%d gp.  Buy What?  "
+   "ou feel much better"
+   "123456789abcdef"
+   "ns..."
+== f5e13 size=90 calls=[f0127, ff6d3]
+   "123456789abcdef"
+   "%c - %d gp for %s"
+   "ns..."
+== f5e6d size=134 calls=[ff6bb, ff00d]
+== f5f55 size=1417 calls=[f6e3a, ff639, ff640, f734d, f6abc, ff616, f758c, f7af7, fe596, f72ef, f8cdb, ff546, f729f]
+== f64de size=537 calls=[f7af7, f66f7, ff616]
+   "id fire!"
+   "hing seems to glow for a second."
+== f66f7 size=57 calls=[]
+   "id fire!"
+== f6730 size=894 calls=[ff640, f64de, ff58c, ff616]
+   "id fire!"
+== f6abc size=440 calls=[ff616, f6c74, f6730, f7af7, f6d05]
+== f6c74 size=145 calls=[ff819, ff616]
+== f6d05 size=309 calls=[f7af7, f6d05]
+== f6e3a size=1125 calls=[ff616, ff640, fe596, f8cdb, ff546, f72ef, f729f, f4cae]
+   " feel stronger!"
+   "id fire!"
+   "can charge a wand!"
+   "ou feel stronger!"
+== f729f size=80 calls=[ff639, ff616, f4cae]
+== f72ef size=94 calls=[f4cae, ff639]
+   "Save lost!"
+== f734d size=468 calls=[ff616, fe41c, f7521]
+   "ept?"
+   " fire!"
+   "ss out."
+   "o glow for a second."
+   "uid fire!"
+   "to glow for a second."
+   "ass out."
+== f7521 size=107 calls=[]
+== f758c size=362 calls=[f7af7, f8cdb, ff616, ff639, fe41c]
+== f76f6 size=1025 calls=[ff609, ff6e3, ff3e0, f5012, ff5d1, fd32b, f481f, ff640, f5f55, f4c6b, ff616, f5584, f7af7, fe353, f5949, fef39, f7cb2, f8cdb, f8a26, f582b, f1049, f4bf9, fdb10, fef86, ff34e, f4871, ff639, f2aa8, fc5ab, fecb3, f7bde, f7b4a, fd7cb, fd8b5, fef73, fef22, fba8a]
+   "HACK"
+   "$0123456789abcdef"
+   "You die..."
+   "--More--"
+   "died"
+   "Save lost!"
+   "You can move again."
+== f7af7 size=83 calls=[ff58c]
+== f7b4a size=148 calls=[f5766, f4849, ff514]
+== f7bde size=63 calls=[fe2f9]
+== f7c1d size=56 calls=[]
+== f7c55 size=93 calls=[ff58c]
+== f7cb2 size=84 calls=[f7d0e]
+== f7d0e size=1061 calls=[ff616, ff640, f8bfc, ff64c, f89e5, f4d75, f81c6, f4bf9, f3d9e, f8133, f4cd7, fdb10, ff639]
+   "getful."
+   "enced."
+   "%s%s digests you!"
+   "Save lost!"
+   "an charge a wand!"
+   "%s%s misses"
+   "You are losing!"
+== f8133 size=147 calls=[f4cd7, fdb10]
+   "%s%s hits!"
+   "%s%s hits twice!"
+   "eight"
+   "It hits %s times!"
+   "The %s hits %s times!"
+== f81c6 size=615 calls=[ff616, f86c8, f842d, f7c55, fd278, fd748, f8e54]
+   "Save lost!"
+== f842d size=571 calls=[f7af7, ff616, f8668, f86c8, f7c55]
+== f8668 size=96 calls=[f7c55]
+== f86c8 size=175 calls=[ff546, f7af7]
+== f8777 size=359 calls=[ff616, fcba4, f2aa8, f7bde, ff560, f0174, ff38b, f4ff7, fbe27, fdb10]
+   "The %s stole "
+   "It stole "
+== f88de size=91 calls=[f4d75, f2b8b, f4bf9, f2c11]
+== f8939 size=92 calls=[f7af7, f842d]
+== f8995 size=80 calls=[fd748, fdfe1, f4cd7]
+== f89e5 size=65 calls=[f4cd7]
+== f8a26 size=164 calls=[fd32b, fd748, ff616, f86c8, f8e54]
+== f8aca size=306 calls=[f86c8, ff616, f8e54]
+== f8bfc size=223 calls=[fd748, f8bfc, ff3f6, ff64c, ff639, f8e54]
+== f8cdb size=377 calls=[fdb10, ff616, ff640, f4cae, ff3f6, ff639, ff64c]
+   "The %s vanishes!"
+== f8e54 size=162 calls=[fd278]
+   "Save lost!"
+== f8ef6 size=339 calls=[ff546, f4cae, fd278, f7b4a, ff560, ff514, fd748]
+   "Save lost!"
+== f9049 size=32 calls=[ff64c]
+== f9069 size=169 calls=[ff616, ff639, ff819, f8a26, fdb10]
+   "Everything seems to glow for a second."
+   "Your purse feels lighter."
+== f9112 size=238 calls=[f3b94, f4cd7, ff616, ff639, fdb10, f4bf9, f336c]
+   "You hit %s%s!"
+   "You are splashed by %s%s's acid!"
+   "You are losing!"
+   "Your %s corrodes!"
+== f9200 size=191 calls=[ff616, f4cd7, ff640, f4bf9]
+   "You are frozen by %s%ss gaze!"
+   "%s%s transfixes itself."
+== f92bf size=70 calls=[ff616, f4cd7, ff640, f4bf9]
+   "%s%s's purr paralyzes you!"
+== f9305 size=56 calls=[fa1d5, f8939]
+== f933d size=82 calls=[fd748, fdb10, ff64c, f4fcf, f8ef6]
+   "A yellow flash blinds you!"
+   "You hear a funny popping noise."
+== f938f size=75 calls=[ff616, fdb10, f29d3, f5273]
+   "You feel weaker!"
+   "r armor glows purple."
+== f93da size=71 calls=[ff616, f8777, f8a26]
+== f9421 size=219 calls=[ff639, ff64c, fdb10, f8e54, f8a26]
+   "falling stalactoid"
+   "You are impaled by a falling stalactoid!"
+   "You duck a falling stalactoid!"
+== f94fc size=65 calls=[ff616, ff64c, f4cd7]
+   "%s%s shocks you!"
+== f953d size=95 calls=[f3b94, f4cd7, f8cdb, f8aca]
+   "%s%s quivers!"
+== f959c size=22 calls=[f89e5]
+   "%s%s digests you!"
+== f95b2 size=14 calls=[f8995]
+   "%s%s swallows you!"
+== f95c0 size=13 calls=[fa1d5]
+== f95cd size=51 calls=[ff616, f4cd7, f3b94]
+   "%s%s turns itself to stone."
+== f9600 size=193 calls=[ff616, fdb10, ff64c, f5273, f4bf9]
+   "You get turned to stone!"
+   "You feel real drugged out now."
+   "You feel less confused now."
+   "You slow down."
+== f96c1 size=222 calls=[ff616, fd278, fd748, f8e54, f7c55, f4cd7, f4bf9]
+   "%s%s's moans have paralyzed you!"
+== f979f size=77 calls=[ff616, f4cd7, ff64c, f4bf9]
+   "%s%s's touch has paralyzed you!"
+== f97ec size=33 calls=[ff616, f4dc6]
+   "bee's sting"
+== f980d size=33 calls=[ff616, f4dc6]
+   "viper's bite"
+== f982e size=139 calls=[f4cd7, fdb10, ff639, ff64c, f8ef6]
+   "%s%s explodes!"
+   "You don't feel cold!"
+== f98b9 size=43 calls=[ff64c, fdb10]
+   "You are being crushed."
+== f98e4 size=65 calls=[ff64c, f4cd7]
+   "%s%s has grabbed you!"
+== f9925 size=34 calls=[ff616, f5639]
+== f9947 size=98 calls=[ff616, f8a26, f8aca, fd748]
+== f99a9 size=27 calls=[ff616, f56f4]
+== f99c4 size=130 calls=[fdb10, f8e54, fa4f9]
+   "That's a %s!"
+== f9a46 size=32 calls=[ff616, f88de]
+== f9a66 size=176 calls=[ff616, fd278, fd748]
+== f9b16 size=89 calls=[ff616, ff3f6, f8e54, fa478]
+== f9b6f size=32 calls=[ff616, f56f4]
+== f9b8f size=78 calls=[ff640, ff616, f8bfc]
+== f9bdd size=80 calls=[ff616, f88de, f8939]
+== f9c2d size=136 calls=[ff616, f88de, f4cd7, ff64c, f4bf9]
+   "%s%s electrifies you!"
+== f9cb5 size=58 calls=[ff616, f4cd7, ff640, f4bf9]
+   "%s%s's shocks have paralyzed you!"
+== f9cef size=90 calls=[fa448, f8a26, f89e5]
+   "%s%s crushes you!"
+== f9d49 size=8 calls=[fa448]
+== f9d51 size=241 calls=[f4d75, ff616, f4cd7, ff640, f4bf9, f8a26, fcdee]
+   "%s%s plays its flute and puts you to sleep."
+== f9e42 size=66 calls=[f8995, ff64c, f89e5]
+   "%s%s swallows you!"
+   "%s%s digests you!"
+== f9e84 size=14 calls=[f8995]
+   "%s%s swallows you!"
+== f9e92 size=49 calls=[ff616, fa4a7, fa478]
+== f9ec3 size=131 calls=[ff616, ff3f6, f8e54, ff64c, f4cd7]
+   "%s%s drains your blood!"
+== f9f46 size=71 calls=[ff616, ff64c, f4cd7]
+   "%s%s bites you!"
+== f9f8d size=462 calls=[ff616, f88de, fa4a7, f8aca, fd748, fa478, ff64c, f842d]
+   "u still feel hungry."
+   "uid fire!"
+== fa15b size=85 calls=[ff616, f88de, fa1d5, fa478]
+== fa1b0 size=37 calls=[f4cd7]
+   "%s%s has entangled you!"
+== fa1d5 size=627 calls=[f4d75, f2b8b, f5222, ff560, f4bf9, ff639, f3d9e, f4cd7, ff514, f7b4a, fd278, f4cae, ff3f6, ff616, ff640]
+   "%s%s shot you!"
+   "%s%s's arrow missed you."
+   "can charge a wand!"
+== fa448 size=48 calls=[f8995]
+   "%s%s engulfs you!"
+== fa478 size=47 calls=[fcdee]
+== fa4a7 size=82 calls=[ff616, f4d75, f8cdb, f8aca]
+== fa4f9 size=364 calls=[ff616, ff546, fa4f9]
+== fa665 size=3537 calls=[fdb10, f3948, ff616, f4cd7, ff546, f4d75, fd41c, f37d8, f7af7, f4bf9, ff640, f5273, fe73a, fd748, fd5eb, ff58c, fe051, fe207, fe353, fd4cf, fd28b, ff560, ff514, f3515, fdab9, f4209, f44bb, ff639, f5881, fd32b, f5639, ff64c, f3d9e, f4dc6, f582b, f8cdb, f8aca]
+   "You are still in a pit."
+   "You are caught in a beartrap."
+   "You cannot escape from %s%s!"
+   "It moved!"
+   "getful."
+   "The door is locked."
+   "The door WAS locked."
+   "Welcome to %s's %s."
+   "You hear a click."
+   "This room is painted in strange colors."
+   "This room smells funny."
+   "There's something evil here..."
+   "You feel unusually happy."
+   "You escaped without paying!"
+   "You feel strangely happy to be out of this room."
+   "You feel rather sad now."
+   "Save lost!"
+   "%u gold pieces."
+   "You escape a%s."
+   "You fall through a trap door!"
+   "You fell through a trap door!"
+   "You are drenched by several gallons of water."
+   "A cloud of gas puts you to sleep!"
+   "A bear trap closes on your foot!"
+   "arrow"
+   "An arrow shot you!"
+   "You duck an arrow!"
+   "dart"
+   "You get hit by a dart!"
+   "A dart wizzes by you and vanishes!"
+   "You fall into a pit!"
+   "A boulder hits you on the head."
+   "rock"
+   "A boulder bounces off your armor!"
+   "Blat."
+== fb492 size=935 calls=[fdb10, f4bf9, f5273, fd278, ff546, ff560, ff514, f8a26, f8e54, fe051, ff58c, fd41c]
+   "You hear a loud grinding noise."
+   "You hear a distant noise"
+   " fire!"
+   "Save lost!"
+   "sliding wall"
+== fb839 size=259 calls=[fdb10, f7af7, ff64c, f8ef6]
+   "You are engulfed in a huge explosion."
+   "explosion"
+== fb93c size=112 calls=[ff616, f2c11, ff640, f5273]
+== fba2e size=92 calls=[fdb10, f8cdb, f8aca, ff640, f5273]
+   "You hear a plink."
+== fba8a size=336 calls=[fef22, ff6bb, fa665, fc6fc, fbbda]
+   "Save lost!"
+== fbbda size=136 calls=[fdb10, fde64, ff6bb]
+   "What direction?"
+   "Cancelled."
+== fbc62 size=160 calls=[fdb10, fdeb9, ff3a6, fde64]
+   "Command:  "
+   "%s isn't a command."
+   "Key:  "
+   "Can't bind to that key!"
+== fbd02 size=139 calls=[fdb10, fdeb9, ff3fe, ff449, ff45f]
+   "Save keys to:  "
+   "n(What direction?"
+   "Can't open %s."
+== fbd8d size=44 calls=[fdb10, fdeb9, fbdb9]
+   "Load keys from:  "
+== fbdb9 size=110 calls=[ff3fe, ff422, ff45f, fdb10]
+   "n(What direction?"
+   "Can't open %s."
+== fbe27 size=194 calls=[ff39a]
+   "getful."
+   "  (Weapon in hand.)"
+   "Save lost!"
+   "  (Unpaid.)"
+== fc5ab size=337 calls=[fcba4, ff560, ff514, f4cae, ff3f6]
+   "Save lost!"
+== fc6fc size=629 calls=[fc971, fdb10, fde64, ff063, ff3e0, fcc93]
+   "You don't have anything to %s."
+   "%s what (space for list)?"
+   "/?!%*)=[","
+   "You don't have any."
+   "123456789abcdef"
+   "ns..."
+   "You don't have that."
+   "You can't %s that."
+== fc971 size=85 calls=[ff3e0]
+== fcafa size=170 calls=[f0174, fbe27, fdb10]
+   "123456789abcdef"
+   "s..."
+   "%d%c - "
+   "%c -  "
+== fcba4 size=58 calls=[]
+   "on potion"
+== fcc93 size=347 calls=[fc971, f0174, fbe27, ff063, f4ff7]
+   "123456789abcdef"
+   "%d%c - "
+   "%c -  "
+   "ns..."
+   "Save lost!"
+   "Unpaid items already used up:"
+   "%u gp for -- "
+   "Total: %u gp."
+== fcdee size=865 calls=[f4cae, ff616, ff640, ff639, fd163]
+   "456789abcdef"
+   "enced."
+   "can charge a wand!"
+   "rgetful."
+   " water."
+== fd163 size=78 calls=[ff616]
+   "456789abcdef"
+== fd1b1 size=148 calls=[ff063]
+   "A %s of %s."
+   "A %s called %s."
+   "Nothing about any %ss."
+== fd278 size=19 calls=[fd28b]
+== fd28b size=121 calls=[ff58c]
+== fd304 size=39 calls=[fef22, fefa7]
+== fd32b size=241 calls=[fdfe1, fef39, fd304, fd5eb, fd8b5]
+== fd41c size=140 calls=[fd278, fd28b, fe41c]
+== fd4a8 size=39 calls=[fd28b]
+   "uid fire!"
+== fd4cf size=284 calls=[fd748, ff546, fd278, fd28b]
+   "Save lost!"
+   "uid fire!"
+== fd5eb size=335 calls=[ff546]
+   "getful."
+   "\n$0123456789abcdef"
+   "o glow for a second."
+   "to glow for a second."
+   "ass out."
+   "ss out."
+   " fire!"
+   "hing seems to glow for a second."
+   "uid fire!"
+   "id fire!"
+== fd748 size=73 calls=[fd5eb, fd278]
+   "uid fire!"
+== fd791 size=58 calls=[fe63f]
+== fd7cb size=234 calls=[fd304, fd5eb]
+== fd8b5 size=516 calls=[fef22, f0127, ff6c2, ff00d]
+   "456789abcdef"
+   "    "
+   "Level %-2d  Gold %-5u  Hp %3d(%d)%sAc %-2d  Str %-2d  Exp %2d/%-5u"
+   "%-5u"
+   "%-2d"
+   "Save lost!"
+   "getful."
+== fdab9 size=87 calls=[fe41c]
+== fdb10 size=634 calls=[ff3e0, f0174, ff379, fd41c, fd7cb, fd8b5, fef22, ff6c2, ff39a, fef86, ff34e, ff38b, fdd8a, ff00d, fef73]
+   "Save lost!"
+   " lost!"
+   " great!"
+   "el great!"
+   "feel great!"
+   "u feel great!"
+   "You feel great!"
+   "ost!"
+   "--More--"
+== fdd8a size=218 calls=[fef22, ff6c2, ff379, ff00d, fdd8a]
+== fde64 size=85 calls=[fef22, fef86, ff6bb, ff3e0, ff00d]
+== fdeb9 size=149 calls=[fef22, fef86, ff6bb, ff00d]
+== fdfe1 size=112 calls=[fef39, fef22, ff6c2, fd8b5]
+== fe051 size=73 calls=[]
+== fe191 size=118 calls=[fdb10, fe41c]
+   "The corridor glows briefly."
+   "The room is lit."
+== fe207 size=242 calls=[fd748, f7af7, fe41c]
+== fe2f9 size=90 calls=[fe41c]
+== fe353 size=201 calls=[fd41c, fe41c]
+== fe41c size=87 calls=[]
+== fe473 size=266 calls=[ff616, fd278, f4bf9, fdb10]
+   "hing seems to glow for a second."
+   "getful."
+   "You find a%s"
+   "\n$0123456789abcdef"
+== fe57d size=25 calls=[]
+== fe596 size=43 calls=[fcdee]
+   "Save lost!"
+== fe5c1 size=95 calls=[fd5eb]
+== fe620 size=31 calls=[fd4cf]
+== fe63f size=164 calls=[ff546, fd748, fd278]
+   "uid fire!"
+== fe6e3 size=54 calls=[fd791]
+== fe719 size=33 calls=[fd41c, fd4cf]
+== fe73a size=136 calls=[ff514]
+   "Save lost!"
+== fe7c2 size=671 calls=[fdb10, f4bf9, f7af7, ff616, ff38b, fbe27, f0174, f4ff7, ff39a, fde64, fecb3]
+   "You are not in a shop."
+   "%s isn't here."
+   "You don't owe %s anything."
+   "You have no money."
+   "1000"
+   "all your"
+   "To calm %s down, you give him %s gp."
+   "%s calms down."
+   "He is still angry."
+   "You can't afford "
+   "Save lost!"
+   "You owe %u for "
+   "  Pay it?"
+   "NnYy"
+   "ins..."
+== fea61 size=160 calls=[f4cae, fed22]
+   "Save lost!"
+== feb01 size=434 calls=[f7af7, fecb3, fdb10, fed22, fde64, ff616]
+   "Save lost!"
+   "%s is broke!"
+   "them"
+   "He'll pay %u for %s.  Do you accept?"
+   "NnYy"
+   "%s calms down."
+   "ins..."
+== fecb3 size=111 calls=[ff560, ff514]
+   "Save lost!"
+== fed22 size=89 calls=[]
+== fef22 size=23 calls=[]
+== fef39 size=58 calls=[]
+   "was here!)"
+   "earing two rings."
+== fef73 size=19 calls=[]
+== fef86 size=33 calls=[]
+   "paid."
+== fefa7 size=102 calls=[]
+   "hing seems to glow for a second."
+   " fire!"
+== ff00d size=8 calls=[ff015]
+== ff015 size=78 calls=[]
+   "wer."
+== ff063 size=747 calls=[ff063, ff34e, fd32b, fef22, fef86, ff00d, fd304, ff6c2, f0174, ff379, fefa7]
+   "You feel great!"
+   "feel great!"
+   "el great!"
+   "--Type space to continue--"
+   "Save lost!"
+   " lost!"
+   "ost!"
+   "ve lost!"
+   "--More--"
+   "reat!"
+   " great!"
+== ff34e size=38 calls=[ff6bb]
+== ff374 size=5 calls=[]
+   "em Muche"
+== ff379 size=18 calls=[]
+== ff38b size=15 calls=[]
+== ff39a size=12 calls=[]
+== ff3a6 size=24 calls=[]
+== ff3be size=34 calls=[]
+== ff3e0 size=22 calls=[]
+== ff3f6 size=8 calls=[]
+== ff3fe size=36 calls=[]
+   "ave begins..."
+   "egins..."
+   "123456789abcdef"
+== ff422 size=22 calls=[]
+== ff438 size=17 calls=[]
+== ff449 size=22 calls=[]
+== ff45f size=17 calls=[]
+== ff470 size=47 calls=[]
+== ff49f size=117 calls=[]
+== ff514 size=50 calls=[]
+== ff546 size=26 calls=[]
+== ff560 size=44 calls=[]
+== ff58c size=24 calls=[]
+== ff5a4 size=45 calls=[]
+   "hack.sav"
+== ff5d1 size=56 calls=[ff6c2]
+   "hack.sav"
+== ff609 size=13 calls=[]
+== ff616 size=35 calls=[]
+   "fire!"
+== ff639 size=7 calls=[ff616]
+== ff640 size=12 calls=[ff616]
+== ff64c size=30 calls=[ff616]
+== ff670 size=75 calls=[]
+   "\COMMAND.COM"
+   "Everything seems to glow for a second."
+== ff6bb size=7 calls=[]
+== ff6c2 size=17 calls=[ff015]
+== ff6d3 size=16 calls=[ff6c2, ff015]
+== ff6e3 size=131 calls=[ff379]
+== ff766 size=178 calls=[]
+== ff819 size=29 calls=[]

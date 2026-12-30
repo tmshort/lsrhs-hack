@@ -1,0 +1,367 @@
+				Hack Manual
+				    By
+				Todd Short
+
+Monsters:
+
+a - acid blob -> corrodes weapons, splashes acid, does not attack
+b - bat -> fast
+c - centaur -> has bow and arrows (5)
+d - demon -> can "gate" in others
+e - evil eye -> paralyzation
+f - fog cloud
+g - goblin
+h - hurkle -> paralyzation
+i - ice ball -> explodes
+j - jackal
+k - kobold
+l - lizard
+m - minotaur 
+n - neevil
+o - orc -> has bow and arrows (5)
+p - pickpocket -> steals gold and teleports away
+q - queevolt -> shocks
+r - giant rat
+s - stalactiod -> falls down on you
+t - teleporter -> teleports
+u - unox
+v - viper -> poison bite
+w - wraith -> lose experience
+x - xyloman 
+z - zombie -> can attack twice
+A - giant ant -> reduce str
+B - giant bear -> "hugs" and crushes
+C - cockatrice -> "drugs" you out, turn to stone
+D - dragon -> breathe fire
+E - energar -> electrification, paralyzation
+F - faker -> fakes as another
+G - grabber -> swallows and digests
+H - hydra
+I - NOT A MONSTER
+J - jaguar -> can attack several times
+K - killer bee -> poison sting
+L - rock lobster
+M - megaworm -> swallows and digests
+N - nepto
+O - oxidizer -> rusts armor
+P - phase shifter
+Q - quivering blob -> divides
+R - robber -> steals items and teleports away
+S - snowman
+T - troll
+U - ugod
+V - vampire -> turns into bat (b), lose experience
+W - wumpus
+X - xerp -> fires magic missile
+Y - NOT A MONSTER
+Z - zelomp
+& - landshark
+' - ghost -> paralyzes (scares) by touch and moans
+: - chameleon -> disguises as others
+} - argus -> puts you to sleep
+; - floor fiend -> engulfs and crushes you
+0 - octopus
+ (@) - human 
+
+Items:
+
+" - Miscellaneous
+	tinderbox - 2 wt
+	lantern - 60 wt
+	torches - 25 wt/torch
+	flask oil - 15 wt
+	mirror - 5 wt
+	cross - 5 wt
+	sphere of power - 2? wt
+* - Gem (all 3 wt)
+	violet, glowing, smokey, grey, magma, white, clear, emerald, purple,
+	bubbly,	puce, ebony, yellow, ruby, light green, pink, swirly, orange
+, - Key (all 1 wt)
+	iron, skeleton, brass, silver, glass, copper, magic, kryptonite 
+) - Weapon
+	sling - 15 wt ((w)ield to (t)hrow bullets better)
+	sling bullets - 2 wt/bullet
+	bow - 60 wt ((w)ield to (t)hrow arrows better)
+	arrows - 2 wt/arrow
+	crossbow - 50 wt ((w)eild to (t)hrow bolts better)
+	bolts - 2 wt/bolt
+	dart - 5 wt/dart
+	dagger - 10 wt
+	hand axe - 50 wt
+	mace - 100 wt
+	flail - 150 wt
+	long sword - 30 wt
+	spear - 50 wt
+	2-handed sword - 250 wt
+[ - Armor
+	elfin chain - ?(lighter than chain) wt - AC +8
+	plate - 450 wt - AC +7
+	splint - 400 wt - AC +6
+	chain - 300 wt - AC +5
+	scale - 400 wt - AC +4
+	ring - 250 wt - AC +3
+	leather - 150 wt - AC +2
+	shield (new, used, battered, beat) - 50 wt - AC +2
+% - Food (Hunger states -> not hungry, hungry, weak, fainting, dead.)
+	food ration - 40 wt
+	egg - 2 wt
+	steak - 10 wt -> raise str (sometimes)
+	pear/orange/apple/banana/beef jerky - 3 wt
+	spinach - 5 wt -> raise str (sometimes)
+	dead lizard - 2 wt
+	tripe ration - 20 wt
+! - Potion (all 25 wt)
+	paralysis -> freezes you
+	monster detection -> detects a number of monsters
+	blindness -> blinds you
+	fruit juice -> acts as food
+	extra HP's -> raise HP's for a while
+	second sight -> cures blindness
+	gain level -> increases your level
+	gain strength -> increases your strength
+	invisibility -> makes you invisible
+	speed -> increases your speed
+	confusion -> makes you confused
+	poison -> you're poisoned (confuse, reduce str, slow, instant, blind)
+	forgetfulness -> makes you "forget" the level
+	healing -> heals you or increases HP permanently
+	restore strength -> cures you of poison
+	extra healing -> heals you or increases HP permanently
+	alcohol -> confuses you
+	object detection -> detects of objects
+? - Scrolls (all 25 wt)
+	magic mapping -> maps out the level
+	resurrection -> limited protection from death
+	gold detection -> detects gold on a level
+	enchant armor -> +1 on armor/shield
+	confuse monster -> confuses a monster
+	genocide -> permanently kills a monster
+	scare monsters -> scares monsters
+	rust armor -> -1 on armor/shield
+	destroy monsters -> destroys a number of monsters on a level
+	identify -> lets you identify a weapon, armor, scroll, potion, ring, 
+		or wand
+	charge wand -> puts charges into a wand
+	damage weapon -> -1 on wielded weapon
+	remove curse -> lets you remove cursed armor, rings, and weapons
+	enchant weapon -> +1 on wielded weapon
+	fire -> reduces HP permanently
+	create monster -> creates a monster
+	teleport -> teleports you
+	light -> lights up a dark room
+/ - Wand/Staff (all 30 wt)
+	wonder -> can be any wand
+	polymorph -> changes a monster into another
+	death -> shoots a beam of death
+	magic missile -> shoots a magic missile
+	frighten monster -> scares a monster
+	monster invisibility -> makes a monster invisible
+	digging -> makes a corridor
+	slow monster -> slows a monster
+	cancellation -> cancels a monster
+	cold -> shoots a beam of cold
+	teleport monster -> teleports a monster to another location
+	trap detection -> detects traps on a level
+	create monster -> creates a monster
+	fire -> shoots a beam of fire
+	speed monster -> speeds a monster
+	sleep -> shoots a beam of sleep
+	light -> lights up a dark room
+	striking -> attacks a monster
+= - Ring (all 2 wt)
+	adornment -> makes you look good
+	protection -> changes AC, may be cursed
+	stealth -> makes sleeping monsters keep on sleeping
+	fire & cold resistance -> protects you from fire & cold
+	increase HP's -> changes HP, may be cursed
+	teleportation -> teleports you randomly, cursed
+	searching -> automatically finds secret doors and traps
+	see invisible -> lets you see invisible monsters
+	regeneration -> heals HP's fast
+	hunger -> makes you hungry fast, cursed
+	gain strength -> changes str, may be cursed
+	another chance -> gives you another life
+	poison resistance -> makes you immune to poison
+	protection from magic -> protects you from magic
+	aggravate monster -> aggravates monsters, cursed
+	berzerking -> won't let you stop fighting, cursed
+	increase damage -> increases damage, may be cursed
+	create monster -> creates monsters, cursed
+^ - Traps (invisible until found or set off)
+	monster -> creates a monster when set off
+	boulder/falling rock -> drops a rock on you
+	arrow -> reduces HP (permanently sometimes)
+	dart -> as arrow trap
+	water -> dumps water on you, may rust armor/shield
+	pit -> reduces HP, stuck in pit
+	bear trap -> reduces HP, stuck in bear trap
+	trap door -> drops you to another (lower) level
+	sleeping gas -> puts you to sleep
+	teleportation -> teleports you randomly
+$ - Gold (no wt)
+> - Down Staircase
+< - Up Staircase
+Walls are single thick lines.
+Doors are double thick +'s.
+Corridors are semi-dark blocks.
+Room areas are light blocks.
+
+Special Rooms:
+	locking rooms -> doors lock upon leaving room
+	closing wall rooms -> door locks when wall closes in
+	smelly rooms -> torches/lanterns may explode
+	evil rooms -> random beams are shot around
+	happy rooms -> makes you happy to be in it
+	dark rooms -> can't see much except with torch/lantern
+	colored rooms -> makes you glad to be out of them
+	disappearing door rooms -> doors disappear when room is entered
+	plinking rooms -> monsters randomly appear in room
+	"Fred" shops -> places to buy/sell items
+		Fred's Food Mart -> buy food
+		Aaron's Armory -> buy armor
+		Warren's Weapons Shop -> buy weapons
+		Mark's Magic Shop -> buy wands
+		Richard's Ring Store -> buy rings
+		Ralph's Random Shop -> buy anything (almost)
+		Greg's Gem Store -> buy gems
+		Steve's Scroll Shop -> buy scrolls
+		Paul's Potionary -> buy potions
+
+Commands:
+A - NUL
+B - run SW
+C - NUL
+D - (D)escribe magic items known </,?,=,!,{SPACE}>
+E - us(E) an <ITEM> <ITEM>
+F - (F)ight <DIR>
+G - NUL
+H - run W
+I - l(I)st an <ITEM>
+J - run S
+K - run N
+L - run E
+M - NUL
+N - run SE
+O - NUL
+P - (P)ut on <RING>
+Q - (Q)uit
+R - (R)emove <RING>
+S - (S)ave
+T - (T)ake off <ARMOR>
+U - run NE
+V - (V)eiw under you
+W - (W)ear <ARMOR>
+X - NUL
+Y - run NW
+Z - NUL
+a - NUL
+b - walk SW
+c - (c)all <ITEM> <WHAT>
+d - (d)rop <ITEM>
+e - (e)at <FOOD>
+f - (f)ight <DIR>
+g - (g)et
+h - walk W
+i - (i)nventory
+j - walk S
+k - walk N
+l - walk E
+m - NULL
+n - walk SE
+o - (o)ption
+p - (p)ay fred
+q - (q)uaff <POTION>
+r - (r)ead <SCROLL>
+s - (s)earch
+t - (t)hrow <ITEM> <DIR>
+u - walk NE
+v - (v)iew room
+w - (w)ield <WEAPON>
+x - weight carried
+y - walk NW
+z - (z)ap <WAND>
+: - change command keys
+<ESC> - (esc)ape from command
+? - help
+> - down stairs
+< - up stairs
+} - save changed command keys
+{ - load saved command keys
+[ - tell armor worn
+= - tell rings worn
+) - tell weapon wielded
+% - tell how hungry you are
+$ - tell score
+! - redraw screen
+<RETURN> - clear upper line
+<SPACE> - clear upper line
+<BACKSPACE> run W
+^A - NUL
+^B - run SW
+^C - quit
+^D - quit
+^E - NUL
+^F - NUL
+^G - NUL
+^H - run W
+^I - tell unpaid (i)tems
+^J - run S
+^K - run N
+^L - run E
+^M - NUL
+^N - run SE
+^O - NUL
+^P - (p)rint last line on upper line
+^Q - NUL
+^R - (r)edraw screen
+^S - NUL
+^T - NUL
+^U - run NE
+^V - (v)ersion of hack (1.21 is the most current)
+^W - NUL
+^X - NUL
+^Y - run NW
+^Z - NUL
+
+OPTIONS (inverse)
+	passgo -> lets you go around corners (nopassgo*)
+	take* -> lets you take items w/o (g)et (notake)
+	clear* -> clears map while listing items (noclear)
+	nolist -> does not list price list/top score (list*)
+	notakeask* -> automaticly takes item (takeask)
+	name <NAME> -> lets you name yourself
+* Are set automatically unless you set HACKOPTS
+
+HACKOPTS
+
+set HACK=<OPTIONS>
+Options:
+	name <NAME>
+	takeask/notakeask*
+	passgo/nopassgo*
+	noclear/clear*
+	nolist/list*
+	istring <ITEMS TO BUY>
+* Are set automatically if the option before the slash is not picked
+
+Ex: set HACK=name ME,istring efruv3x3A,passgo,takeask
+NO SPACES except after 'name' and 'istring'
+
+LEVELS/EXPERIENCE 
+
+Level - Minimum Experience
+1	0
+2	10
+3	20
+4	40
+5	80
+6	160
+7	320
+8	640
+9	1280
+10	2560
+11	5120
+12	10240
+13	20480
+14	40960
+15	81920 etc. 

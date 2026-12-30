@@ -1,0 +1,292 @@
+addr	name	module	source_file	size	callers	confidence	purpose
+0x0002	_start	lib	(port)	291	0	H	Lattice C startup (c.obj): DOS version check, env/arg setup, calls main
+0x0127	lib_printf	lib	(port)	77	5	M	printf-style formatted output (fmt, args...) via f0174 number formatter
+0x0174	lib_fmtnum	lib	(port)	288	11	H	integer-to-text (digits 0123456789abcdef) used by printf
+0x043c	dosave	m1	hack.cmd.c	52	0	H	'save' command: writes level files + hack.sav
+0x0470	dodrink	m1	hack.cmd.c	142	0	H	'drink' command (potion effects)
+0x08ef	fn_08ef	m1	hack.cmd.c	203	0	-	uses: You feel much better | You begin to feel better
+0x09ba	doread	m1	hack.cmd.c	234	0	H	'read' command (scroll effects)
+0x1049	dosearch	m1	hack.cmd.c	35	1	H	'search' command
+0x106c	dowear	m1	hack.cmd.c	200	0	H	'wear' command (armor)
+0x1134	donocmd	m1	hack.cmd.c	47	0	H	'unbound': Unknown command message
+0x1163	doreprint	m1	hack.cmd.c	13	0	H	'reprint' command
+0x1170	doversion	m1	hack.cmd.c	22	0	H	'version' command: Hack version %d.%02d (Slak was here!)
+0x1186	donull	m1	hack.cmd.c	5	0	H	'nothing'/'rest' command
+0x118b	doscore	m1	hack.cmd.c	22	0	H	'score' command
+0x11a1	dohunger	m1	hack.cmd.c	42	0	H	'hunger' command: You are %s.
+0x1216	dowieldq	m1	hack.cmd.c	32	0	H	'weapon' command: show wielded weapon
+0x1236	donumber	m1	hack.cmd.c	29	0	H	'number' command (repeat count)
+0x1253	dodown	m1	hack.cmd.c	107	0	H	'down' command
+0x12be	dorings	m1	hack.cmd.c	59	0	H	'rings' command: show worn rings
+0x12f9	doup	m1	hack.cmd.c	123	0	H	'up' command
+0x1374	douse	m1	hack.cmd.c	42	0	H	'use' command (apply: lantern/torch/tinderbox...)
+0x14cf	dolock	m1	hack.cmd.c	296	0	M	door lock/unlock with key (There's no door there / The key doesn't fit)
+0x15f7	dolist	m1	hack.cmd.c	13	0	H	'list' command (list commands/bindings)
+0x1604	dotakeoff	m1	hack.cmd.c	92	0	H	'take off' command
+0x1660	doputon	m1	hack.cmd.c	279	0	H	'put on' command (rings)
+0x17f4	doremove	m1	hack.cmd.c	118	0	H	'remove' command (ring)
+0x186a	dosmallview	m1	hack.cmd.c	18	0	H	'small view' command
+0x187c	doview	m1	hack.cmd.c	19	0	H	'view' command
+0x188f	fn_188f	m1	hack.cmd.c	29	0	-	unidentified
+0x18ac	fn_18ac	m1	hack.cmd.c	37	0	-	unidentified
+0x18d1	dofight	m1	hack.cmd.c	109	0	H	'fight'/'kill' command (No monster there.)
+0x193e	dolook	m1	hack.cmd.c	580	2	M	look at cell: 'You see ...' (stairs, traps, objects, gold)
+0x1b82	dodescribe_under	m1	hack.cmd.c	84	1	L	(Under you) / --More-- piece of describe
+0x1bd6	dodescribe	m1	hack.cmd.c	206	0	H	'describe' command: Which? (!?/= or space)
+0x1ca4	doeat	m1	hack.cmd.c	475	0	H	'eat' command
+0x1e7f	dowield	m1	hack.cmd.c	89	0	H	'wield' command
+0x1ed8	dozap	m1	hack.cmd.c	371	0	H	'zap' command (wands)
+0x233b	fn_233b	m1	hack.cmd.c	36	0	-	unidentified
+0x2668	dohelp	m1	hack.cmd.c	162	0	H	'help' command (opens help file, 'Type q to quit')
+0x270a	doget	m1	hack.cmd.c	30	0	M	'get' command listing (There's nothing here.)
+0x2728	doweight	m1	hack.cmd.c	22	0	H	'weight' command: You are carrying %d (%d max)
+0x273e	doinv	m1	hack.cmd.c	52	0	H	'inventory' command
+0x2772	dounpaid	m1	hack.cmd.c	50	0	H	'unpaid' command
+0x27a4	dodrop	m1	hack.cmd.c	474	0	H	'drop' command (Drop how many?)
+0x297e	dooptions	m1	hack.cmd.c	26	0	H	'options' command (Set: ...)
+0x2998	doarmor	m1	hack.cmd.c	59	0	H	'armor' command
+0x29d3	fn_29d3	m1	hack.cmd.c	66	4	-	uses: slow poison
+0x2a15	fn_2a15	m1	hack.cmd.c	147	2	-	uses: 123456789abcdef | You were wearing (%d%c) 
+0x2aa8	fn_2aa8	m2	hack.obj.c	219	3	-	unidentified
+0x2b8b	fn_2b8b	m2	hack.obj.c	134	4	-	unidentified
+0x2c11	fn_2c11	m2	hack.obj.c	673	3	-	uses: Everything seems to glow for a second. | ything seems to glow for a second.
+0x2ff5	fn_2ff5	m2	hack.obj.c	65	1	-	unidentified
+0x3127	fn_3127	m2	hack.obj.c	182	0	-	uses: You have a strange feeling, but it passe | 456789abcdef
+0x31dd	fn_31dd	m2	hack.obj.c	336	1	-	uses: You feel weak now. | You only feel hungry now.
+0x332d	fn_332d	m2	hack.obj.c	63	0	-	uses: can charge a wand!
+0x336c	fn_336c	m2	hack.obj.c	42	2	-	uses: can charge a wand!
+0x3396	docall	m2	hack.obj.c	119	3	H	'call' command (name an object type)
+0x3465	fn_3465	m2	hack.obj.c	176	2	-	uses: You are wearing that! | Its cursed!  You can't.
+0x3515	fn_3515	m2	hack.obj.c	707	2	-	uses: You can't lift  | Take %d of 
+0x37d8	attmon_to_hit	m2	hack.obj.c	368	2	L	to-hit / attack resolution %s%s gets angry/You miss
+0x3948	attack	m2	hack.obj.c	588	2	M	you attack monster (You hit %s%s!)
+0x3b94	killed	m2	hack.obj.c	404	6	M	monster killed by you: experience
+0x3d28	hit_msg	m2	hack.obj.c	59	2	M	hit message: The %s hits it / hits the %s
+0x3d63	miss_msg	m2	hack.obj.c	59	2	M	miss message: The %s misses it / misses the %s
+0x3d9e	fn_3d9e	m2	hack.obj.c	237	3	-	uses: Your shield shatters.
+0x3e8b	dothrow	m2	hack.obj.c	761	0	H	'throw' command
+0x41da	levelname_a	m3	hack.misc.c	47	3	M	build level file name 'level.N' (variant a)
+0x4209	savelev	m3	hack.misc.c	574	3	M	write level file level.N (rooms, monsters, objects)
+0x4447	fn_4447	m3	hack.misc.c	116	1	-	unidentified
+0x44bb	getlev	m3	hack.misc.c	529	3	M	read level file level.N
+0x46cc	fn_46cc	m3	hack.misc.c	339	2	-	uses: getful.
+0x481f	levelname_b	m3	hack.misc.c	42	2	M	build level file name 'level.N' (variant b)
+0x4849	fn_4849	m3	hack.misc.c	40	5	-	unidentified
+0x4871	done	m3	hack.misc.c	847	3	H	game over: record in hack.lst, score list (died/quit/escaped)
+0x4bc0	doquit	m3	hack.misc.c	57	0	H	'quit' command: Really quit?
+0x4bf9	fn_4bf9	m3	hack.misc.c	74	20	-	unidentified
+0x4c43	an	m3	hack.misc.c	40	2	M	vowel test (aeiou) for a/an
+0x4c6b	shuffle	m3	hack.misc.c	67	1	M	shuffle an n-entry pointer table (appearance randomisation)
+0x4cae	alloc	m3	hack.misc.c	41	17	H	alloc(n) or '%d too big' + exit
+0x4cd7	monnam	m3	hack.misc.c	97	26	M	'The '/'the ' + monster name with prefix selection
+0x4d38	panic	m3	hack.misc.c	61	1	H	Panic: message then exit
+0x4d75	fn_4d75	m3	hack.misc.c	81	6	-	unidentified
+0x4dc6	poisoned	m3	hack.misc.c	501	3	H	You've been poisoned! / poison resistance, STR loss
+0x4fcf	unblind	m3	hack.misc.c	40	3	M	timer callback: You can see again.
+0x4ff7	fn_4ff7	m3	hack.misc.c	27	5	-	unidentified
+0x5012	doset1	m3	hack.misc.c	528	2	H	parse one HACK= option (passgo,clear,take,takeask,list,name=,keys=,istring=)
+0x5222	getdirkey	m3	hack.misc.c	81	2	L	direction key helper
+0x5273	start_timer	m3	hack.misc.c	145	10	H	start_timer(duration, fn, arg, msg, &flag): fill timers[] slot (5 words)
+0x5304	lamp_tick	m3	hack.misc.c	272	0	M	lantern/torch burn: Your %s goes out/flickers; exploding flask
+0x5414	gethungry	m3	hack.misc.c	85	0	M	hunger update: beginning to feel hungry/weak/faint/starve
+0x5500	fn_5500	m3	hack.misc.c	132	0	-	unidentified
+0x5584	setup_you	m3	hack.misc.c	181	3	L	init player stats at game start (hp, str, etc.)
+0x5639	rust	m3	hack.misc.c	187	2	H	Your %s rusts! (armor/shield)
+0x56f4	goto_level_msg	m3	hack.misc.c	94	2	M	Goodbye level %d / level change messaging
+0x5752	doshell	m3	hack.misc.c	20	0	H	'shell' command (COMMAND.COM)
+0x5766	merged	m3	hack.misc.c	197	3	L	test/merge object stacks (%?!* classes)
+0x582b	docrt	m3	hack.misc.c	86	2	M	full screen redraw
+0x5881	fn_5881	m3	hack.misc.c	200	2	-	unidentified
+0x5949	startshop	m3	hack.misc.c	591	1	H	start-of-game purchase menu: '%d gp. Buy What?'
+0x5e13	buyitem	m3	hack.misc.c	90	1	M	show/charge '%c - %d gp for %s'
+0x5e6d	fn_5e6d	m3	hack.misc.c	134	1	-	unidentified
+0x5f55	mklev	m4	hack.lev.c	1417	2	H	make a level: rooms, corridors, stairs, objects, monsters, traps (1417 bytes)
+0x64de	fn_64de	m4	hack.lev.c	537	1	-	uses: id fire! | hing seems to glow for a second.
+0x66f7	fn_66f7	m4	hack.lev.c	57	1	-	uses: id fire!
+0x6730	fn_6730	m4	hack.lev.c	894	1	-	uses: id fire!
+0x6abc	fn_6abc	m4	hack.lev.c	440	1	-	unidentified
+0x6c74	fn_6c74	m4	hack.lev.c	145	1	-	unidentified
+0x6d05	fn_6d05	m4	hack.lev.c	309	2	-	unidentified
+0x6e3a	fn_6e3a	m4	hack.lev.c	1125	1	-	uses:  feel stronger! | id fire!
+0x729f	fn_729f	m4	hack.lev.c	80	2	-	unidentified
+0x72ef	fn_72ef	m4	hack.lev.c	94	2	-	uses: Save lost!
+0x734d	fn_734d	m4	hack.lev.c	468	1	-	uses: ss out. | o glow for a second.
+0x7521	fn_7521	m4	hack.lev.c	107	1	-	unidentified
+0x758c	fn_758c	m4	hack.lev.c	362	1	-	unidentified
+0x76f6	main_loop	m4	hack.lev.c	1025	1	H	main: parse HACK=, init level/player, game loop (timers, monsters, regen)
+0x7af7	roomat	m4	hack.lev.c	83	18	H	find room containing cell pos (via pos2xy)
+0x7b4a	addgold	m4	hack.lev.c	148	5	M	insert gold/gen node into list at pos, merging piles
+0x7bde	fn_7bde	m4	hack.lev.c	63	3	-	unidentified
+0x7c1d	fn_7c1d	m4	hack.lev.c	56	1	-	unidentified
+0x7c55	fn_7c55	m4	hack.lev.c	93	4	-	unidentified
+0x7cb2	fn_7cb2	m4	hack.lev.c	84	5	-	unidentified
+0x7d0e	dochug	m5	hack.mon.c	1061	1	M	monster turn (movement/attack decision)
+0x8133	mhit	m5	hack.mon.c	147	1	M	monster hits you: %s%s hits! / hits twice
+0x81c6	fn_81c6	m5	hack.mon.c	615	1	-	uses: Save lost!
+0x842d	fn_842d	m5	hack.mon.c	571	3	-	unidentified
+0x8668	fn_8668	m5	hack.mon.c	96	1	-	unidentified
+0x86c8	fn_86c8	m5	hack.mon.c	175	4	-	unidentified
+0x8777	steal	m5	hack.mon.c	359	1	M	monster steals (The %s stole ...)
+0x88de	fn_88de	m5	hack.mon.c	91	5	-	unidentified
+0x8939	fn_8939	m5	hack.mon.c	92	2	-	unidentified
+0x8995	fn_8995	m5	hack.mon.c	80	4	-	unidentified
+0x89e5	fn_89e5	m5	hack.mon.c	65	4	-	unidentified
+0x8a26	fn_8a26	m5	hack.mon.c	164	8	-	unidentified
+0x8aca	fn_8aca	m5	hack.mon.c	306	6	-	unidentified
+0x8bfc	fn_8bfc	m5	hack.mon.c	223	3	-	unidentified
+0x8cdb	makemon	m5	hack.mon.c	377	8	H	create monster (template or random by level), allocate 0x20 bytes
+0x8e54	fn_8e54	m5	hack.mon.c	162	10	-	uses: Save lost!
+0x8ef6	fn_8ef6	m5	hack.mon.c	339	4	-	uses: Save lost!
+0x9049	fn_9049	m6	hack.mattk.c	32	0	-	unidentified
+0x9069	fn_9069	m6	hack.mattk.c	169	0	-	uses: Everything seems to glow for a second. | Your purse feels lighter.
+0x9112	fn_9112	m6	hack.mattk.c	238	0	-	uses: You hit %s%s! | You are splashed by %s%s's acid!
+0x9200	fn_9200	m6	hack.mattk.c	191	0	-	uses: You are frozen by %s%ss gaze! | %s%s transfixes itself.
+0x92bf	fn_92bf	m6	hack.mattk.c	70	0	-	uses: %s%s's purr paralyzes you!
+0x9305	fn_9305	m6	hack.mattk.c	56	0	-	unidentified
+0x933d	fn_933d	m6	hack.mattk.c	82	0	-	uses: A yellow flash blinds you! | You hear a funny popping noise.
+0x938f	fn_938f	m6	hack.mattk.c	75	0	-	uses: You feel weaker! | r armor glows purple.
+0x93da	fn_93da	m6	hack.mattk.c	71	0	-	unidentified
+0x9421	fn_9421	m6	hack.mattk.c	219	0	-	uses: falling stalactoid | You are impaled by a falling stalactoid!
+0x94fc	fn_94fc	m6	hack.mattk.c	65	0	-	uses: %s%s shocks you!
+0x953d	fn_953d	m6	hack.mattk.c	95	0	-	uses: %s%s quivers!
+0x959c	fn_959c	m6	hack.mattk.c	22	0	-	uses: %s%s digests you!
+0x95b2	fn_95b2	m6	hack.mattk.c	14	0	-	uses: %s%s swallows you!
+0x95c0	fn_95c0	m6	hack.mattk.c	13	0	-	unidentified
+0x95cd	fn_95cd	m6	hack.mattk.c	51	0	-	uses: %s%s turns itself to stone.
+0x9600	fn_9600	m6	hack.mattk.c	193	0	-	uses: You get turned to stone! | You feel real drugged out now.
+0x96c1	fn_96c1	m6	hack.mattk.c	222	0	-	uses: %s%s's moans have paralyzed you!
+0x979f	fn_979f	m6	hack.mattk.c	77	0	-	uses: %s%s's touch has paralyzed you!
+0x97ec	fn_97ec	m6	hack.mattk.c	33	0	-	uses: bee's sting
+0x980d	fn_980d	m6	hack.mattk.c	33	0	-	uses: viper's bite
+0x982e	fn_982e	m6	hack.mattk.c	139	0	-	uses: %s%s explodes! | You don't feel cold!
+0x98b9	fn_98b9	m6	hack.mattk.c	43	0	-	uses: You are being crushed.
+0x98e4	fn_98e4	m6	hack.mattk.c	65	0	-	uses: %s%s has grabbed you!
+0x9925	fn_9925	m6	hack.mattk.c	34	0	-	unidentified
+0x9947	fn_9947	m6	hack.mattk.c	98	0	-	unidentified
+0x99a9	fn_99a9	m6	hack.mattk.c	27	0	-	unidentified
+0x99c4	fn_99c4	m6	hack.mattk.c	130	0	-	uses: That's a %s!
+0x9a46	fn_9a46	m6	hack.mattk.c	32	0	-	unidentified
+0x9a66	fn_9a66	m6	hack.mattk.c	176	0	-	unidentified
+0x9b16	fn_9b16	m6	hack.mattk.c	89	0	-	unidentified
+0x9b6f	fn_9b6f	m6	hack.mattk.c	32	0	-	unidentified
+0x9b8f	fn_9b8f	m6	hack.mattk.c	78	0	-	unidentified
+0x9bdd	fn_9bdd	m6	hack.mattk.c	80	0	-	unidentified
+0x9c2d	fn_9c2d	m6	hack.mattk.c	136	0	-	uses: %s%s electrifies you!
+0x9cb5	fn_9cb5	m6	hack.mattk.c	58	0	-	uses: %s%s's shocks have paralyzed you!
+0x9cef	fn_9cef	m6	hack.mattk.c	90	0	-	uses: %s%s crushes you!
+0x9d49	fn_9d49	m6	hack.mattk.c	8	0	-	unidentified
+0x9d51	fn_9d51	m6	hack.mattk.c	241	0	-	uses: %s%s plays its flute and puts you to sle
+0x9e42	fn_9e42	m6	hack.mattk.c	66	0	-	uses: %s%s swallows you! | %s%s digests you!
+0x9e84	fn_9e84	m6	hack.mattk.c	14	0	-	uses: %s%s swallows you!
+0x9e92	fn_9e92	m6	hack.mattk.c	49	0	-	unidentified
+0x9ec3	fn_9ec3	m6	hack.mattk.c	131	0	-	uses: %s%s drains your blood!
+0x9f46	fn_9f46	m6	hack.mattk.c	71	0	-	uses: %s%s bites you!
+0x9f8d	fn_9f8d	m6	hack.mattk.c	462	0	-	uses: u still feel hungry. | uid fire!
+0xa15b	fn_a15b	m6	hack.mattk.c	85	0	-	unidentified
+0xa1b0	fn_a1b0	m6	hack.mattk.c	37	0	-	uses: %s%s has entangled you!
+0xa1d5	fn_a1d5	m6	hack.mattk.c	627	3	-	uses: %s%s shot you! | %s%s's arrow missed you.
+0xa448	fn_a448	m6	hack.mattk.c	48	2	-	uses: %s%s engulfs you!
+0xa478	fn_a478	m6	hack.mattk.c	47	4	-	unidentified
+0xa4a7	fn_a4a7	m6	hack.mattk.c	82	2	-	unidentified
+0xa4f9	fn_a4f9	m6	hack.mattk.c	364	2	-	unidentified
+0xa665	domove	m7	hack.move.c	3537	2	H	movement/run/walk/fight/move command (key table arg 0x10,0x20,0x30,0x40,0x50); 3.5KB incl. traps, doors, shops
+0xb492	fn_b492	m7	hack.move.c	935	0	-	uses: You hear a loud grinding noise. | You hear a distant noise
+0xb839	fn_b839	m7	hack.move.c	259	0	-	uses: You are engulfed in a huge explosion. | explosion
+0xb93c	fn_b93c	m7	hack.move.c	112	0	-	unidentified
+0xba2e	fn_ba2e	m7	hack.move.c	92	0	-	uses: You hear a plink.
+0xba8a	fn_ba8a	m7	hack.move.c	336	1	-	uses: Save lost!
+0xbbda	getdir	m8	hack.inv.c	136	3	H	ask 'What direction?' read key -> dir index; 'Cancelled.'
+0xbc62	dokey	m8	hack.inv.c	160	0	H	'key' command: bind a key to a command
+0xbd02	dosavekeys	m8	hack.inv.c	139	0	H	'savekeys' command
+0xbd8d	doloadkeys	m8	hack.inv.c	44	0	H	'loadkeys' command
+0xbdb9	fn_bdb9	m8	hack.inv.c	110	2	-	uses: n(What direction? | Can't open %s.
+0xbe27	objnam	m8	hack.inv.c	194	8	M	format object description into buffer (name, enchant, 'Being used')
+0xc5ab	useup	m8	hack.inv.c	337	7	M	consume one of an object / remove from inventory
+0xc6fc	getobj	m8	hack.inv.c	629	1	H	ask which object: '%s what (space for list)?'
+0xc971	fn_c971	m8	hack.inv.c	85	2	-	unidentified
+0xcafa	setworn_off	m8	hack.inv.c	170	8	L	remove worn/wielded object bookkeeping
+0xcba4	fn_cba4	m8	hack.inv.c	58	6	-	uses: on potion
+0xcc93	doinv_list	m8	hack.inv.c	347	3	M	list inventory letters %d%c - 
+0xcdee	fn_cdee	m8	hack.inv.c	865	3	-	uses: 456789abcdef | can charge a wand!
+0xd163	fn_d163	m8	hack.inv.c	78	2	-	uses: 456789abcdef
+0xd1b1	setup_objclass	m8	hack.inv.c	148	1	M	initialise one object class table (count, prob, names, appearances)
+0xd278	fn_d278	m8	hack.inv.c	19	13	-	unidentified
+0xd28b	fn_d28b	m8	hack.inv.c	121	5	-	unidentified
+0xd304	fn_d304	m8	hack.inv.c	39	4	-	unidentified
+0xd32b	doredraw	m8	hack.inv.c	241	10	H	'redraw' command
+0xd41c	fn_d41c	m8	hack.inv.c	140	6	-	unidentified
+0xd4a8	fn_d4a8	m8	hack.inv.c	39	0	-	uses: uid fire!
+0xd4cf	fn_d4cf	m8	hack.inv.c	284	3	-	uses: Save lost! | uid fire!
+0xd5eb	fn_d5eb	m8	hack.inv.c	335	5	-	uses: getful. | \n$0123456789abcdef
+0xd748	fn_d748	m8	hack.inv.c	73	17	-	uses: uid fire!
+0xd791	fn_d791	m8	hack.inv.c	58	1	-	unidentified
+0xd7cb	fn_d7cb	m8	hack.inv.c	234	2	-	unidentified
+0xd8b5	bot	m9	hack.pri.c	516	4	H	redraw status line: Level %-2d Gold %-5u Hp %3d(%d) Ac Str Exp
+0xdab9	fn_dab9	m9	hack.pri.c	87	3	-	unidentified
+0xdb10	pline	m9	hack.pri.c	634	83	H	formatted message on top line with --More-- handling; 83 callers
+0xdd8a	fn_dd8a	m9	hack.pri.c	218	2	-	unidentified
+0xde64	fn_de64	m9	hack.pri.c	85	9	-	unidentified
+0xdeb9	fn_deb9	m9	hack.pri.c	149	6	-	unidentified
+0xdfe1	fn_dfe1	m9	hack.pri.c	112	2	-	unidentified
+0xe051	fn_e051	m9	hack.pri.c	73	2	-	unidentified
+0xe191	litroom	m9	hack.pri.c	118	0	H	light the room / corridor glows
+0xe207	fn_e207	m9	hack.pri.c	242	5	-	unidentified
+0xe2f9	fn_e2f9	m9	hack.pri.c	90	2	-	unidentified
+0xe353	fn_e353	m9	hack.pri.c	201	5	-	unidentified
+0xe41c	fn_e41c	m9	hack.pri.c	87	9	-	unidentified
+0xe473	seeoff_mon	m9	hack.pri.c	266	0	L	scroll/spell reveals things (see monsters)
+0xe57d	fn_e57d	m9	hack.pri.c	25	0	-	unidentified
+0xe596	fn_e596	m9	hack.pri.c	43	2	-	uses: Save lost!
+0xe5c1	fn_e5c1	m9	hack.pri.c	95	0	-	unidentified
+0xe620	fn_e620	m9	hack.pri.c	31	0	-	unidentified
+0xe63f	fn_e63f	m9	hack.pri.c	164	1	-	uses: uid fire!
+0xe6e3	fn_e6e3	m9	hack.pri.c	54	0	-	unidentified
+0xe719	fn_e719	m9	hack.pri.c	33	0	-	unidentified
+0xe73a	fn_e73a	m9	hack.pri.c	136	2	-	uses: Save lost!
+0xe7c2	dopay	m9	hack.pri.c	671	0	H	'pay' command (shopkeeper)
+0xea61	fn_ea61	m9	hack.pri.c	160	1	-	uses: Save lost!
+0xeb01	fn_eb01	m9	hack.pri.c	434	1	-	uses: Save lost! | %s is broke!
+0xecb3	fn_ecb3	m9	hack.pri.c	111	3	-	uses: Save lost!
+0xed22	fn_ed22	m9	hack.pri.c	89	2	-	unidentified
+0xef22	scr_gotoxy	scr	(port)	23	11	H	set cursor (x,y): int10h AH=2; keeps cx/cy state at DS:48c2/48c4
+0xef39	scr_init	scr	(port)	58	8	M	init video (int10h mode query/setup)
+0xef73	scr_home	scr	(port)	19	3	M	cursor to (0,0) via int10h
+0xef86	scr_getxy	scr	(port)	33	7	M	read cursor position (int10h AH=3), remember last row
+0xefa7	scr_scroll	scr	(port)	102	2	L	scroll/clear region via int10h
+0xf00d	scr_putch	scr	(port)	8	8	M	putch(c)
+0xf015	scr_putch_raw	scr	(port)	78	3	M	write one character at cursor (int10h AH=0Eh/09h)
+0xf063	scr_write	scr	(port)	747	7	L	console write w/ control chars (BS, CR, LF, tab) + wrap
+0xf34e	lib_flush_input	lib	(port)	38	5	M	wait/skip until space/CR/LF typed (used with --More--)
+0xf374	lib_exec_shell_prep	lib	(port)	5	3	L	DOS int21h helper before COMMAND.COM spawn
+0xf379	lib_strlen	lib	(port)	18	6	H	strlen
+0xf38b	lib_strcpy	lib	(port)	15	9	H	strcpy(dst,src)
+0xf39a	lib_strcat	lib	(port)	12	4	H	strcat(dst,src)
+0xf3a6	lib_strcmp	lib	(port)	24	3	H	strcmp
+0xf3be	lib_strncmp	lib	(port)	34	1	H	strncmp
+0xf3e0	lib_strchr	lib	(port)	22	7	H	strchr(s,c) (BSD index)
+0xf3f6	lib_memcpy	lib	(port)	8	12	H	memcpy/bcopy(dst,src,n)
+0xf3fe	lib_fopen	lib	(port)	36	6	H	fopen(name,'r'/'w'/'a') using DOS int21h open/create
+0xf422	lib_fwrite	lib	(port)	22	5	H	write(fd,buf,n) (DOS int21h AH=40h)
+0xf438	lib_fclose	lib	(port)	17	1	M	close handle (int21h AH=3Eh), CF error check
+0xf449	lib_fread	lib	(port)	22	4	H	read(fd,buf,n) (DOS int21h AH=3Fh)
+0xf45f	lib_unlink	lib	(port)	17	5	L	DOS int21h call with CF check (delete/rename file)
+0xf470	lib_exit_prep	lib	(port)	47	1	L	DOS exit helper
+0xf49f	lib_lmul_ldiv	lib	(port)	117	1	L	long arithmetic helper
+0xf514	lib_free	lib	(port)	50	15	H	free(ptr): Lattice free-list insert
+0xf546	lib_find_by_pos	lib	(port)	26	15	M	walk singly linked list until node->pos(+2) == key
+0xf560	lib_unlink_node	lib	(port)	44	11	H	remove node from singly linked list (node, &head); returns 0 if head
+0xf58c	pos2xy	lib	(port)	24	8	H	cell pointer -> (x,y): idx=(pos-0x379e)/2; x=idx/23 -> cx; y=idx%23 -> cy
+0xf5a4	lib_open_savefile	lib	(port)	45	1	M	open hack.sav
+0xf5d1	lib_check_savefile	lib	(port)	56	1	M	test for existing hack.sav; prints 'Restoring old save file.'
+0xf609	randomize	lib	(port)	13	1	H	seed LFSR rng from DOS time (int21h AH=2Ch): seed += DX + CX
+0xf616	rn2	lib	(port)	35	74	H	x=seed; 9 times x=2x+parity_even(hi(x)&0xb4); seed=x; return x%n
+0xf639	rnd	lib	(port)	7	23	H	rn2(n)+1
+0xf640	rn1	lib	(port)	12	19	H	rn2(x)+y
+0xf64c	d	lib	(port)	30	25	H	n + sum of n rn2(x) == sum of n rnd(x)
+0xf670	lib_system	lib	(port)	75	1	M	spawn \COMMAND.COM (shell escape)
+0xf6bb	lib_getch	lib	(port)	7	7	H	DOS int21h console input (AH=07/08)
+0xf6c2	lib_puts_nonl	lib	(port)	17	11	H	write string via putch
+0xf6d3	lib_puts	lib	(port)	16	4	H	write string + CRLF
+0xf6e3	lib_getenv	lib	(port)	131	1	H	getenv(name): scan DOS environment block
+0xf766	lib_unknown_f766	lib	(port)	178	0	L	library routine (unused, 0 callers)
+0xf819	lib_unknown_f819	lib	(port)	29	3	L	library routine

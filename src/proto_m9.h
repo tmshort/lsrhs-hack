@@ -1,0 +1,39 @@
+/* proto_m9.h -- prototypes for module m9 (hack.pri.c): status line, pline(), dirty-rect screen
+ * bookkeeping, lamp/room-light vision helpers, search, shop bill + pay.  Owner: the m9 agent.
+ * Renamed from fn_XXXX; see analysis/NOTES_m9.md for the old-name -> new-name table. */
+#ifndef PROTO_M9_H
+#define PROTO_M9_H
+#include "hack.h"   /* (re-entrant: HACK_H guard) */
+
+/* shop bill entry (gv_477e list): 3 words in the EXE (alloc(6)) */
+struct bill {
+    struct bill *next;       /* +0 */
+    struct obj *obj;         /* +2 */
+    unsigned short price;    /* +4 */
+};
+
+void bot(void);                          /* 0xd8b5 status line (redraw_flags bits) */
+void clear_dirty_rect(void);             /* 0xdab9 was fn_dab9 */
+void pline(const char *fmt, ...);        /* 0xdb10 top-line message; pline(NULL) repeats previous */
+int  ask_key(const char *accept);        /* 0xde64 was fn_de64: read key, only chars of accept (or ESC) */
+int  getlin(void);                       /* 0xdeb9 was fn_deb9: read line into linebuf, returns end key */
+void swallowed_screen(void);             /* 0xdfe1 was fn_dfe1 */
+void prl1(pos_t p, int delta, int (*fn)(pos_t));  /* 0xe051 was fn_e051: fn(p) + fringe cells for move delta */
+void litroom(void);                      /* 0xe191 */
+void vision_off(pos_t p, int redisplay); /* 0xe207 was fn_e207 */
+void lamp_out(void);                     /* 0xe2f9 was fn_e2f9 */
+void vision_on(void);                    /* 0xe353 was fn_e353 */
+void search_cell(pos_t p);               /* 0xe473 was seeoff_mon */
+void set_cell_lit(pos_t p);              /* 0xe57d was fn_e57d */
+void put_gold_at(pos_t p);               /* 0xe596 was fn_e596 */
+void shop_walk_out(void);                /* 0xe73a was fn_e73a */
+void dopay(void);                        /* 0xe7c2 */
+void addtobill(struct obj *o);           /* 0xea61 was fn_ea61 */
+void sellobj(struct obj *o);             /* 0xeb01 was fn_eb01 */
+void subfrombill(struct obj *o);         /* 0xecb3 was fn_ecb3 */
+int  getprice(const struct obj *o);      /* 0xed22 was fn_ed22 */
+/* file-local (static) in hack.pri.c: for_each_cell (0xe41c), c_fix_new (0xe5c1), light_cell (0xe620),
+ * unsee_cell (0xe63f), unsee_if_visible (0xe6e3), see_cell_or_self (0xe719), topl_overlay (0xdd8a) */
+
+/* compatibility with the old placeholder names (other modules written against funcs.tsv) */
+#endif

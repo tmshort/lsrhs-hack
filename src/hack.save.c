@@ -1,0 +1,317 @@
+/* hack.save.c -- save and restore of a game in progress (replaces the EXE's library routines
+ * f5a4 / f5d1, which dumped the whole data segment to hack.sav with DOS calls).
+ *
+ * Layout of hack.sav (all integers are 32-bit little endian, so the file does not depend on the
+ * host's int size or byte order):
+ *   magic, number of scalars, the scalar globals (save_scalars.h), objknown[], player name,
+ *   the four "called" name tables, the four shuffled appearance tables (as indices), the
+ *   inventory (with which items are wielded/worn), the timers, the shop bill.
+ * The current level is written to level.N by savelev() before the file is made, exactly as the
+ * stair commands do; restoring reads it back with getlev().
+ */
+#include "hack.h"
+#include "port.h"
+#include <stdint.h>
+
+#include "save_scalars.h"
+
+#define SAVE_MAGIC 0x4b434148u          /* "HACK" */
+#define SAVE_VERSION 1
+
+static int sfd;
+static int save_failed;
+
+static void w32(int32_t v)
+{
+    unsigned char b[4];
+    b[0] = (unsigned char)v; b[1] = (unsigned char)(v >> 8);
+    b[2] = (unsigned char)(v >> 16); b[3] = (unsigned char)(v >> 24);
+    if (port_write(sfd, b, 4) != 4)
+        save_failed = 1;
+}
+
+static int32_t r32(void)
+{
+    unsigned char b[4] = {0, 0, 0, 0};
+    if (port_read(sfd, b, 4) != 4)
+        save_failed = 1;
+    return (int32_t)((uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24);
+}
+
+static void wstr(const char *s)
+{
+    int n = s ? (int)strlen(s) : -1;
+    w32(n);
+    if (n > 0 && port_write(sfd, s, (unsigned)n) != n)
+        save_failed = 1;
+}
+
+/* returns a heap string (never freed: names live for the rest of the game) or NULL */
+static char *rstr(void)
+{
+    int n = r32();
+    char *s;
+    if (n < 0 || n > 4096)
+        return NULL;
+    s = alloc((unsigned)n + 1);
+    if (n > 0 && port_read(sfd, s, (unsigned)n) != n)
+        save_failed = 1;
+    return s;
+}
+
+/* ---- tables of things that cannot be stored as raw pointers ---- */
+static const anyfn_t timer_fns[] = {
+    NULL, (anyfn_t)vision_on, (anyfn_t)lamp_tick, (anyfn_t)losestr, (anyfn_t)show_you,
+    (anyfn_t)room_explode, (anyfn_t)room_boulder, (anyfn_t)room_summon, (anyfn_t)room_slide_walls,
+};
+#define N_TIMER_FNS (sizeof timer_fns / sizeof timer_fns[0])
+
+static int obj_index(const struct obj *list, const struct obj *o)   /* 1-based, 0 = not found */
+{
+    int i = 1;
+    for (; list != NULL; list = list->nobj, i++)
+        if (list == o)
+            return i;
+    return 0;
+}
+
+static struct obj *obj_at_index(struct obj *list, int idx)
+{
+    for (; list != NULL && idx > 1; list = list->nobj)
+        idx--;
+    return idx >= 1 ? list : NULL;
+}
+
+static int scalar_index(const int *p)
+{
+    size_t i;
+    for (i = 0; i < N_SAVE_SCALARS; i++)
+        if (save_scalars[i] == p)
+            return (int)i;
+    return -1;
+}
+
+static int appearance_index(const char *s, const char *const *init, int n)
+{
+    int i;
+    for (i = 0; i < n; i++)
+        if (init[i] == s)
+            return i;
+    return -1;
+}
+
+static void put_appearance(const char *const *cur, const char *const *init)
+{
+    int i;
+    for (i = 0; i < 18; i++)
+        w32(appearance_index(cur[i], init, 18));
+}
+
+static void get_appearance(const char **cur, const char *const *init)
+{
+    int i, k;
+    for (i = 0; i < 18; i++) {
+        k = r32();
+        cur[i] = (k >= 0 && k < 18) ? init[k] : init[i];
+    }
+}
+
+/* ---- save ---- */
+
+/* Write the game to hack.sav.  Returns 0 on success, nonzero if it could not be written.
+ * The caller exits on success. */
+int port_savegame(void)
+{
+    struct obj *o;
+    size_t i;
+    int n;
+    struct bill *b;
+
+    clear_dirty_rect();
+    savelev();                                   /* level.N; frees the level's lists */
+
+    sfd = port_open(HACK_SAVEFILE, 'w');
+    if (sfd < 0)
+        return 1;
+    save_failed = 0;
+    w32((int32_t)SAVE_MAGIC);
+    w32(SAVE_VERSION);
+    w32((int32_t)N_SAVE_SCALARS);
+    for (i = 0; i < N_SAVE_SCALARS; i++)
+        w32(*save_scalars[i]);
+    for (i = 0; i < sizeof objknown; i++)
+        w32(objknown[i]);
+    wstr(plname);
+    wstr(killer);
+    for (i = 0; i < 18; i++) wstr(called_potion[i]);
+    for (i = 0; i < 18; i++) wstr(called_scroll[i]);
+    for (i = 0; i < 18; i++) wstr(called_wand[i]);
+    for (i = 0; i < 18; i++) wstr(called_ring[i]);
+    put_appearance((const char *const *)potion_app_p, potion_app_init);
+    put_appearance((const char *const *)scroll_app_p, scroll_app_init);
+    put_appearance((const char *const *)wand_app_p, wand_app_init);
+    put_appearance((const char *const *)ring_app_p, ring_app_init);
+
+    n = 0;
+    for (o = invent; o != NULL; o = o->nobj)
+        n++;
+    w32(n);
+    for (o = invent; o != NULL; o = o->nobj) {
+        w32(o->opos); w32((unsigned char)o->olet); w32(o->otyp); w32(o->ofl);
+    }
+    w32(obj_index(invent, uwep));
+    w32(obj_index(invent, uarm));
+    w32(obj_index(invent, uleft));
+    w32(obj_index(invent, uright));
+    w32(obj_index(invent, uarms));
+
+    for (i = 0; i < NTIMER; i++) {
+        const struct timer *t = &timers[i];
+        size_t k;
+        int fnid = -1, argkind = 0;
+        intptr_t arg = t->arg;
+        if (t->when == 0) {                      /* unused slot */
+            w32(0);
+            continue;
+        }
+        for (k = 0; k < N_TIMER_FNS; k++)
+            if ((anyfn_t)t->fn == timer_fns[k]) { fnid = (int)k; break; }
+        if (fnid == 2) {                         /* lamp_tick: arg is a lit lamp in the inventory */
+            arg = obj_index(invent, (const struct obj *)t->arg);
+            argkind = 1;
+        }
+        if (fnid < 0 || (argkind == 1 && arg == 0)) {   /* cannot be restored: drop it */
+            w32(0);
+            continue;
+        }
+        w32((int32_t)t->when);
+        w32(fnid);
+        w32(argkind);
+        w32((int32_t)arg);
+        wstr(t->msg);
+        w32(t->flagp ? scalar_index(t->flagp) : -1);
+    }
+    for (n = 0, b = (struct bill *)gv_477e; b != NULL; b = b->next)
+        n++;
+    w32(n);
+    for (b = (struct bill *)gv_477e; b != NULL; b = b->next) {
+        w32(obj_index(invent, b->obj));
+        w32(b->price);
+    }
+    w32((int32_t)SAVE_MAGIC);                    /* trailer: detects truncation */
+    port_close(sfd);
+    if (save_failed) {
+        port_unlink(HACK_SAVEFILE);
+        return 1;
+    }
+    return 0;
+}
+
+/* ---- restore ---- */
+
+/* If hack.sav exists, load it, read the level back and return 0 (the caller then just redraws).
+ * Returns 1 for "start a new game" (no save file, or it was unusable). */
+int lib_check_savefile(void)
+{
+    size_t i, nscalars;
+    int n, k;
+    struct obj *tail = NULL, *o;
+    int ix[5];
+
+    sfd = port_open(HACK_SAVEFILE, 'r');
+    if (sfd < 0)
+        return 1;
+    save_failed = 0;
+    if ((uint32_t)r32() != SAVE_MAGIC || r32() != SAVE_VERSION || (size_t)r32() != N_SAVE_SCALARS) {
+        port_close(sfd);
+        port_puts("Unusable save file; starting a new game.\r\n");
+        return 1;
+    }
+    port_puts("Restoring save file...\r\n");
+    nscalars = N_SAVE_SCALARS;
+    for (i = 0; i < nscalars; i++)
+        *save_scalars[i] = r32();
+    for (i = 0; i < sizeof objknown; i++)
+        objknown[i] = (unsigned char)r32();
+    plname = rstr();
+    if (plname == NULL)
+        plname = "J. Random Hacker";
+    killer = rstr();
+    for (i = 0; i < 18; i++) called_potion[i] = rstr();
+    for (i = 0; i < 18; i++) called_scroll[i] = rstr();
+    for (i = 0; i < 18; i++) called_wand[i] = rstr();
+    for (i = 0; i < 18; i++) called_ring[i] = rstr();
+    get_appearance((const char **)potion_app_p, potion_app_init);
+    get_appearance((const char **)scroll_app_p, scroll_app_init);
+    get_appearance((const char **)wand_app_p, wand_app_init);
+    get_appearance((const char **)ring_app_p, ring_app_init);
+
+    invent = NULL;
+    n = r32();
+    for (k = 0; k < n && !save_failed; k++) {
+        o = alloc(sizeof *o);
+        o->opos = r32();
+        o->olet = (char)r32();
+        o->otyp = (unsigned char)r32();
+        o->ofl = (unsigned short)r32();
+        if (tail == NULL) invent = o; else tail->nobj = o;
+        tail = o;
+    }
+    for (k = 0; k < 5; k++)
+        ix[k] = r32();
+    uwep = obj_at_index(invent, ix[0]);
+    uarm = obj_at_index(invent, ix[1]);
+    uleft = obj_at_index(invent, ix[2]);
+    uright = obj_at_index(invent, ix[3]);
+    uarms = obj_at_index(invent, ix[4]);
+
+    memset(timers, 0, sizeof timers);
+    for (i = 0; i < NTIMER; i++) {
+        unsigned when = (unsigned)r32();
+        int fnid, argkind, flag;
+        intptr_t arg;
+        if (when == 0)
+            continue;
+        fnid = r32(); argkind = r32(); arg = r32();
+        timers[i].when = when;
+        timers[i].fn = (fnid >= 0 && (size_t)fnid < N_TIMER_FNS) ? (timer_fn_t)timer_fns[fnid] : NULL;
+        timers[i].arg = argkind == 1 ? (intptr_t)obj_at_index(invent, (int)arg) : arg;
+        timers[i].msg = rstr();
+        if (timers[i].msg != NULL && timers[i].msg[0] == '\0')
+            timers[i].msg = NULL;
+        flag = r32();
+        timers[i].flagp = (flag >= 0 && (size_t)flag < N_SAVE_SCALARS) ? save_scalars[flag] : NULL;
+    }
+    gv_477e = NULL;
+    n = r32();
+    {
+        struct bill *last = NULL;
+        for (k = 0; k < n && !save_failed; k++) {
+            struct bill *b = alloc(sizeof *b);
+            b->obj = obj_at_index(invent, r32());
+            b->price = (unsigned short)r32();
+            if (b->obj == NULL) { free(b); continue; }
+            if (last == NULL) gv_477e = (struct obj *)b; else last->next = b;
+            last = b;
+        }
+    }
+    if ((uint32_t)r32() != SAVE_MAGIC || save_failed) {
+        port_close(sfd);
+        port_puts("The save file is damaged; starting a new game.\r\n");
+        return 1;
+    }
+    port_close(sfd);
+    port_unlink(HACK_SAVEFILE);                  /* a save can be restored only once (GUESS: as the EXE) */
+
+    /* things that do not survive a save: pointers into the old level */
+    u_stuck = NULL;
+    gv_1c56 = NULL;
+    gv_489c = 0;
+    getlev();
+    u_room = roomat(u_pos);
+    pos2xy(u_pos);
+    u_oldx = cx;
+    u_oldy = cy;
+    vision_on();
+    return 0;
+}

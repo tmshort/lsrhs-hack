@@ -1,0 +1,247 @@
+/* port.c -- POSIX implementation of port.h.  ANSI escape sequences, no curses dependency. */
+#define _POSIX_C_SOURCE 200809L   /* localtime_r, strcasecmp, select ... under strict -std=c99 (glibc) */
+#define _DARWIN_C_SOURCE 1         /* keep macOS's usual extras */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <termios.h>
+#include <signal.h>
+#include <time.h>
+#include <sys/time.h>
+#include <dirent.h>
+#include <strings.h>
+#include "hack.h"
+#include "port.h"
+#include "cp437.h"
+
+/* ------------------------------------------------------------------ rng
+ * Bit-exact port of EXE f616 (rn2): 9 rounds of x = 2x + (parity_even(hi(x) & 0xb4)),
+ * state kept in 16 bits (DS:4fa8); result = state % n (unsigned). */
+int rn2(int n)
+{
+    unsigned x = rng_seed & 0xffff;
+    for (int i = 0; i < 9; i++) {
+        unsigned hi = (x >> 8) & 0xb4;
+        int par = __builtin_parity(hi);          /* 1 when odd */
+        x = ((x << 1) & 0xffff) | (par ? 0 : 1); /* jpo skips stc => carry set iff parity EVEN */
+    }
+    rng_seed = x;
+    return n > 0 ? (int)(x % (unsigned)n) : 0;   /* EXE: div by zero would trap; callers never pass 0 */
+}
+int rnd(int n)       { return rn2(n) + 1; }
+int rn1(int x, int y){ return rn2(x) + y; }
+int d(int n, int x)
+{
+    rng_acc = n;
+    while (--n >= 0) rng_acc += rn2(x);
+    return rng_acc;
+}
+void port_seed_time(unsigned *seed)
+{
+    struct timeval tv; struct tm tm;
+    gettimeofday(&tv, 0); localtime_r(&tv.tv_sec, &tm);
+    unsigned dx = (unsigned)(tm.tm_sec << 8) | (unsigned)(tv.tv_usec / 10000);  /* DH=sec DL=1/100s */
+    unsigned cx = (unsigned)(tm.tm_hour << 8) | (unsigned)tm.tm_min;           /* CH=hour CL=min  */
+    *seed = (*seed + dx + cx) & 0xffff;
+}
+void randomize(void) { port_seed_time(&rng_seed); }
+
+/* EXE f58c: idx = (pos - 0x379e) >> 1; cx = idx / 23; cy = idx % 23.  Here pos is already idx. */
+void pos2xy(pos_t p) { cx = p / ROWNO; cy = p % ROWNO; }
+
+void *alloc(unsigned n)
+{
+    void *p = malloc(n);
+    if (!p) { fprintf(stderr, "%u too big\n", n); port_exit(1); }   /* EXE f4cae: "%d too big\n" */
+    memset(p, 0, n);   /* not in EXE; harmless, EXE heap from DOS usually zero */
+    return p;
+}
+
+/* ------------------------------------------------------------------ paths */
+const char *port_path(const char *dosname)
+{
+    static char buf[512];
+    const char *dir = getenv("HACKDIR");
+    size_t n = 0;
+    if (dir && *dir) { n = strlen(dir); if (n > 400) n = 400; memcpy(buf, dir, n); if (buf[n-1] != '/') buf[n++] = '/'; }
+    const char *s = dosname;
+    while (*s == '\\' || *s == '/') s++;
+    for (; *s && n < sizeof buf - 1; s++) buf[n++] = (*s == '\\') ? '/' : *s;
+    buf[n] = 0;
+    return buf;
+}
+
+/* ------------------------------------------------------------------ tty */
+static struct termios saved_tio;
+static int tty_raw, cur_x, cur_y;
+/* how CP437 glyph bytes (walls 0xda.., floor 0xb0, the hero 0x01, ...) are shown:
+ * 0 = raw bytes (a DOS-style terminal), 1 = UTF-8 box/shade characters, 2 = plain ASCII.
+ * Chosen from $HACK_CHARSET (cp437|utf8|ascii) or, by default, from the locale. */
+static int charset = 2;
+static void pick_charset(void)
+{
+    const char *e = getenv("HACK_CHARSET");
+    if (e && *e) {
+        charset = !strcmp(e, "cp437") ? 0 : !strcmp(e, "utf8") ? 1 : 2;
+        return;
+    }
+    e = getenv("LC_ALL");
+    if (!e || !*e) e = getenv("LC_CTYPE");
+    if (!e || !*e) e = getenv("LANG");
+    charset = (e && (strstr(e, "UTF-8") || strstr(e, "utf8") || strstr(e, "UTF8") || strstr(e, "utf-8"))) ? 1 : 2;
+}
+static void put_glyph_byte(int c)
+{
+    c &= 0xff;
+    if (c >= 0x20 && c < 0x7f) putchar(c);
+    else if (charset == 0) putchar(c);
+    else if (charset == 1) fputs(cp437_utf8[c], stdout);
+    else putchar(cp437_ascii[c]);
+}
+static void restore_tty(void)
+{
+    if (tty_raw) { tcsetattr(0, TCSAFLUSH, &saved_tio); tty_raw = 0; }
+}
+static void on_sig(int s) { restore_tty(); fputs("\033[0m\r\n", stdout); fflush(stdout); signal(s, SIG_DFL); raise(s); }
+
+void port_init(void)
+{
+    pick_charset();
+    if (isatty(0) && tcgetattr(0, &saved_tio) == 0) {
+        struct termios t = saved_tio;
+        t.c_lflag &= ~(ICANON | ECHO | ISIG);
+        t.c_iflag &= ~(ICRNL | IXON);
+        t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0;
+        tcsetattr(0, TCSAFLUSH, &t);
+        tty_raw = 1;
+    }
+    signal(SIGTERM, on_sig); signal(SIGHUP, on_sig);
+    port_cls();
+}
+void port_exit(int status)
+{
+    port_gotoxy(0, SCR_ROWS - 1);
+    fputs("\033[0m\r\n", stdout); fflush(stdout);
+    restore_tty();
+    exit(status);
+}
+
+/* ------------------------------------------------------------------ screen */
+void port_gotoxy(int x, int y)
+{
+    if (x < 0) x = 0; if (x >= SCR_COLS) x = SCR_COLS - 1;
+    if (y < 0) y = 0; if (y >= SCR_ROWS) y = SCR_ROWS - 1;
+    cur_x = x; cur_y = y;
+    printf("\033[%d;%dH", y + 1, x + 1);
+}
+void port_getxy(int *x, int *y) { *x = cur_x; *y = cur_y; }
+void port_putch(int c)
+{
+    switch (c) {
+    case '\a': port_beep(); return;
+    case '\b': if (cur_x > 0) { cur_x--; fputs("\b", stdout); } return;
+    case '\r': cur_x = 0; putchar('\r'); return;
+    case '\n': if (cur_y < SCR_ROWS - 1) cur_y++; putchar('\n'); putchar('\r'); cur_x = 0; return;
+    case '\t': do port_putch(' '); while (cur_x & 7); return;
+    default: break;
+    }
+    put_glyph_byte(c);
+    if (++cur_x >= SCR_COLS) { cur_x = 0; if (cur_y < SCR_ROWS - 1) cur_y++; fputs("\r\n", stdout); }
+}
+void port_puts(const char *s) { while (*s) port_putch((unsigned char)*s++); }
+void port_cls(void) { fputs("\033[2J\033[H", stdout); cur_x = cur_y = 0; }
+void port_clreol(void) { fputs("\033[K", stdout); }
+void port_flush(void) { fflush(stdout); }
+void port_beep(void) { putchar('\a'); }
+
+/* ------------------------------------------------------------------ keyboard */
+static int rawc(void)
+{
+    unsigned char c;
+    port_flush();
+    return read(0, &c, 1) == 1 ? c : -1;
+}
+int port_keypending(void)
+{
+    fd_set fds; struct timeval tv = {0, 0};
+    FD_ZERO(&fds); FD_SET(0, &fds);
+    return select(1, &fds, 0, 0, &tv) > 0;
+}
+int port_getkey(void)
+{
+    int c = rawc();
+    if (c < 0) port_exit(0);
+    if (c != 033) return c & 0x7f;
+    if (!port_keypending()) return 033;
+    int c2 = rawc();
+    if (c2 != '[' && c2 != 'O') return 033;
+    int c3 = rawc();
+    switch (c3) {
+    case 'A': return 0x148; case 'B': return 0x150; case 'C': return 0x14d; case 'D': return 0x14b;
+    case 'H': return 0x147; case 'F': return 0x14f;
+    case '1': case '2': case '3': case '4': case '5': case '6': {
+        int c4 = rawc();                      /* ESC [ n ~ */
+        if (c4 != '~') return 033;
+        static const int m[] = {0, 0x147, 0x152, 0x153, 0x14f, 0x149, 0x151};
+        return m[c3 - '0'];
+    }
+    default: return 033;
+    }
+}
+
+/* ------------------------------------------------------------------ files */
+/* DOS file names are case-insensitive: if `path` does not exist, look for a file in the same
+ * directory whose name matches ignoring case (MOVES vs moves).  Result valid until next call. */
+static const char *find_ci(const char *path)
+{
+    static char buf[1024];
+    char dir[1024];
+    const char *slash = strrchr(path, '/'), *base = slash ? slash + 1 : path;
+    size_t dl = slash ? (size_t)(slash - path) : 0;
+    DIR *dp;
+    struct dirent *de;
+
+    if (access(path, F_OK) == 0)
+        return path;
+    if (dl >= sizeof dir - 1) return path;
+    memcpy(dir, path, dl); dir[dl] = 0;
+    dp = opendir(dl ? dir : ".");
+    if (!dp) return path;
+    while ((de = readdir(dp)) != NULL) {
+        if (strcasecmp(de->d_name, base) == 0) {
+            snprintf(buf, sizeof buf, "%s%s%s", dl ? dir : "", dl ? "/" : "", de->d_name);
+            closedir(dp);
+            return buf;
+        }
+    }
+    closedir(dp);
+    return path;
+}
+
+int port_open(const char *name, int mode)
+{
+    const char *p = port_path(name);
+    switch (mode) {
+    case 'r': return open(find_ci(p), O_RDONLY);
+    case 'w': return open(p, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    case 'a': return open(p, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    }
+    return -1;
+}
+int port_close(int fd) { return close(fd); }
+int port_read(int fd, void *buf, unsigned n) { return (int)read(fd, buf, n); }
+int port_write(int fd, const void *buf, unsigned n) { return (int)write(fd, buf, n); }
+int port_unlink(const char *name) { return unlink(find_ci(port_path(name))); }
+
+const char *port_getenv(const char *name) { return getenv(name); }
+int port_shell(void)
+{
+    const char *sh = getenv("SHELL");
+    restore_tty();
+    fputs("\033[0m\r\n", stdout); fflush(stdout);
+    int r = system(sh && *sh ? sh : "/bin/sh");
+    if (isatty(0)) { struct termios t = saved_tio; t.c_lflag &= ~(ICANON | ECHO | ISIG); t.c_iflag &= ~(ICRNL | IXON); t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0; tcsetattr(0, TCSAFLUSH, &t); tty_raw = 1; }
+    return r;
+}

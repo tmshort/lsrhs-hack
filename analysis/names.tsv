@@ -1,0 +1,154 @@
+ds_offset	size	name	ctype	confidence	use_count	note	evidence
+0x1058	2	plname	const char *	M	9	player name pointer; default DS:0e2f 'J. Random Hacker'; set by name= option (f5012, f4871)	4871: if (*(int *)0x1058 == 0) { || 4871: *(undefined2 *)0x1058 = 0xe2f;
+0x129a	2	gv_129a	int	L	8		5012: *(int *)0x129a = param_1 + 8; || 5949: if (*(int *)0x129a == 0) {
+0x1660	2	gv_1660	char *	L	7	cursor into linebuf (DS:48fa) in dolook	5e6d: pbVar1 = (byte *)*(undefined2 *)0x1660; || 5e6d: *(int *)0x1660 = *(int *)0x1660 + 1;
+0x1666	2	croom	struct room *	M	48	mklev: current room pointer iterating rooms[] stride 0x18	5f55: *(undefined2 *)0x1666 = 0x460a; || 5f55: while (*(uint *)0x1666 < 0x4772) {
+0x1668	2	troom	struct room *	L	2	mklev: copy of croom	5f55: *(undefined2 *)0x1668 = *(undefined2 *)0x1666; || 5f55: } while (*(int *)0x1666 == *(int *)0x1668);
+0x166a	2	gv_166a	int	L	10	mklev: free-area counter	5f55: *(int *)0x166a = ((piVar5[1] - *piVar5) + -2) * ((piVar5[3] - piVar5[2]) + -2); || 5f55: *(int *)0x166a = *(int *)0x166a + -1;
+0x1748	2	gv_1748	int	L	3		758c: *(undefined2 *)0x1748 = uVar4; || 758c: *(undefined2 *)0x1748 = 0;
+0x1770	2	mtmp	struct monst *	M	186	current monster (90+ refs; saved/restored around makemon init call)	233b: *(undefined2 *)0x1770 = puStack_8; || 4d75: if (*(int *)0x485e == *(int *)(*(int *)0x1770 + 2) + (int)((long)param_1 * (long
+0x1772	2	gv_1772	int	L	8	counter incremented in monster code	3d9e: *(int *)0x1772 = *(int *)0x1772 + 1; || 7d0e: *(undefined2 *)0x1772 = 0;
+0x1774	2	gv_1774	unsigned	L	7		7d0e: *(undefined2 *)0x1774 = 0; || 7d0e: *(uint *)0x1774 = *(uint *)0x1774 | 1;
+0x1c56	2	gv_1c56	int	L	8		18d1: *(int *)0x1c56 = iVar1; || 7d0e: if ((iVar3 == 0) && ((*(int *)0x4850 < 4 || (*(int *)0x1770 != *(int *)0x1c56)))
+0x34c5	2	gv_34c5	int	L	2		cdee: ((int)((long)CONCAT22(uVar7,local_4 + -0x1a08) / (long)*(int *)0x34c5) + 0x3424) || cdee: switch((int)((long)CONCAT22(uVar7,local_4 + -0x1a08) / (long)*(int *)0x34c5)) {
+0x34c8	2	gv_34c8	int	L	13	screen/console state (13 refs)	db10: FUN_1000_f39a(*(undefined2 *)0x34c8,0x4e8e); || db10: *(int *)0x34c8 = *(int *)0x48c8 * 0x5a + 0x3560;
+0x34ca	2	gv_34ca	int	L	11	screen row/limit compared with gv_48c6 in main loop	76f6: if (*(int *)0x34ca < *(int *)0x48c6) { || 76f6: FUN_1000_ef22(*(undefined2 *)0x34ca,0);
+0x34fa	2	gv_34fa	int	L	8	status-line layout (bot)	d28b: *(undefined2 *)0x34fa = uVar1; || d28b: if (*(int *)0x48d2 < *(int *)0x34fa) {
+0x34fc	2	gv_34fc	int	L	12	last-key/ pending-input flag: tested '-1 < x' before d7cb in main loop	76f6: if ((*(int *)0x48a0 != 0) && (-1 < *(int *)0x34fc)) { || 76f6: if (-1 < *(int *)0x34fc) {
+0x34fe	2	gv_34fe	int	L	8	status-line layout (bot)	d28b: *(undefined2 *)0x34fe = uVar2; || d28b: if (*(int *)0x48d4 < *(int *)0x34fe) {
+0x3500	2	gv_3500	int	L	8	status-line layout (bot)	d28b: *(undefined2 *)0x3500 = uVar2; || d28b: else if (*(int *)0x3500 < *(int *)0x48d4) {
+0x3628	2	gv_3628	int	L	1		d41c: FUN_1000_e41c(iVar2 + -0x30,iVar2 + 0x30,*(undefined2 *)0x3628);
+0x3664	2	gv_3664	int	L	1		e191: *(undefined2 *)0x3664);
+0x3666	2	gv_3666	int	L	3		e207: FUN_1000_e41c(param_1 + -0x30,param_1 + 0x30,*(undefined2 *)0x3666); || e207: *(undefined2 *)0x3666);
+0x3668	2	gv_3668	int	L	1		e2f9: FUN_1000_e41c(*(int *)0x485e + -0x30,*(int *)0x485e + 0x30,*(undefined2 *)0x3668
+0x366a	2	gv_366a	int	L	2		e353: *(undefined2 *)0x366a); || e353: FUN_1000_e41c(iVar1 + -0x30,iVar1 + 0x30,*(undefined2 *)0x366a);
+0x366c	2	gv_366c	int	L	1		e41c: uVar1 = CONCAT22(uVar2,param_2 - param_1) / (long)*(int *)0x366c;
+0x379e	3680	levl	struct rm	H	46	80x23 cells x 2 bytes (DS:379e..45fe); pos = cell pointer	0470: for (uStack_4 = 0x379e; uStack_4 < 0x45fd; uStack_4 = uStack_4 + 2) { || 09ba: for (uStack_e = 0x379e; uStack_e < 0x45fd; uStack_e = uStack_e + 2) {
+0x45a2	2	gv_45a2	int	L	1		6e3a: for (local_1a0 = (int ****)0x37cc; local_1a0 < (undefined1 *)0x45a2;
+0x45fd	2	gv_45fd	int	L	3		0470: for (uStack_4 = 0x379e; uStack_4 < 0x45fd; uStack_4 = uStack_4 + 2) { || 09ba: for (uStack_e = 0x379e; uStack_e < 0x45fd; uStack_e = uStack_e + 2) {
+0x45fe	2	xupstair	pos_t	H	22	up staircase cell; u.pos starts here (main_loop); 'up' cmd compares	09ba: if ((*(byte *)(*(int *)0x45fe + 1) & 8) == 0) { || 09ba: FUN_1000_d278(*(int *)0x45fe,0x3c);
+0x4600	2	xdnstair	pos_t	H	20	down staircase cell; 'down' cmd compares	09ba: if ((*(int *)0x4600 != 0) && ((*(byte *)(*(int *)0x4600 + 1) & 8) == 0)) { || 09ba: FUN_1000_d278(*(int *)0x4600,0x3e);
+0x4602	2	fmon	struct monst *	H	54	monster list head	0470: if (*(int *)0x4602 == 0) { || 0470: for (puStack_c = (undefined2 *)*(undefined2 *)0x4602; puStack_c != (undefined2 *
+0x4604	2	fobj	struct obj *	M	22	floor object list head	09ba: if (*(int *)0x4604 == 0) { || 09ba: for (puStack_c = (undefined2 *)*(undefined2 *)0x4604; puStack_c != (undefined2 *
+0x4606	2	ftrap	struct gen *	M	18	trap list head (look: names via trapname[])	193e: for (local_a = (undefined2 *)*(undefined2 *)0x4606; local_a != (undefined2 *)0x0 || 1ed8: if (*(int *)0x4606 == 0) {
+0x4608	2	fgold	struct gen *	H	28	gold pile list head (addgold merges here)	0470: if (*(int *)0x4608 == 0) { || 0470: for (puStack_8 = (undefined2 *)*(undefined2 *)0x4608; puStack_8 != (undefined2 *
+0x460a	360	rooms	struct room	H	14	15 rooms x 0x18 bytes (written to level file with 0x168 bytes)	4209: FUN_1000_f449(0x460a,1,0x168,uVar2); || 44bb: FUN_1000_f422(0x460a,1,0x168,iVar1);
+0x4772	2	gv_4772	int	L	23	first word of level-file trailer (saved with rooms)	4209: FUN_1000_f449(0x4772,1,0xc,uVar2); || 4209: if ((0x4609 < uVar1) && (uVar1 < 0x4772)) {
+0x4774	2	gv_4774	struct monst *	L	7	monster ptr cleared in killed()	3b94: *(undefined2 *)(*(int *)0x4774 + 0x16) = 0; || 3b94: *(undefined2 *)0x4774 = 0;
+0x4776	2	gv_4776	struct monst *	L	31	monster excluded from loops (your steed/ustuck?)	09ba: if (puStack_8 != (undefined2 *)*(int *)0x4776) { || 09ba: if ((puStack_8 != (undefined2 *)*(int *)0x4776) && ((*(byte *)((int)puStack_8 + 
+0x4778	2	shkp	struct monst *	L	20	shopkeeper monster of current shop	5f55: *(undefined2 *)0x4778 = 0; || 758c: *(int *)0x4778 = iVar8;
+0x477a	2	shk_name	const char *	M	8	'Welcome to %s's %s.' arg1 = shopkeeper name	758c: *(undefined2 *)0x477a = *local_4; || a665: FUN_1000_db10(0x1ccb,*(undefined2 *)0x477a,*(undefined2 *)0x477c);
+0x477c	2	shk_type	const char *	M	2	'Welcome to %s's %s.' arg2 = shop type name	758c: *(undefined2 *)0x477c = uVar3; || a665: FUN_1000_db10(0x1ccb,*(undefined2 *)0x477a,*(undefined2 *)0x477c);
+0x477e	2	gv_477e	struct obj *	L	16	list head iterated in shop code	9f8d: if (*(int *)0x477e != 0) { || a665: else if ((iVar12 == 1) && (*(undefined2 *)0x4892 = 0, *(int *)0x477e != 0)) {
+0x4780	200	timers	struct timer	H	23	20 timer slots x 10 bytes, scanned each turn by main_loop	0470: *(int *)(*(int *)0x48a4 * 10 + 0x4780) = *(int *)0x48d8 + 1; || 08ef: *(int *)(*(int *)0x48a0 * 10 + 0x4780) = *(int *)0x48d8 + 1;
+0x478a	2	gv_478a	int	L	2		5500: *(int *)0x478a = *(int *)0x48d8 + iVar2; || 5500: *(int *)0x478a = *(int *)0x48d8 + 1;
+0x4847	2	gv_4847	int	L	1		7bde: if ((int *)0x4847 < local_4) {
+0x4848	2	redraw_flags	unsigned	M	134	bit flags OR'd by almost every command: 4,8,0x20,0x24,0xcc etc.; d8b5 (bot) runs when nonzero	0470: *(uint *)0x4848 = *(uint *)0x4848 | 4; || 0470: *(uint *)0x4848 = *(uint *)0x4848 | 0xcc;
+0x484a	2	gv_484a	int	L	21	message line state: 0 idle,1 text shown,2 --More-- pending,3	12be: if (*(int *)0x484a != 3) { || 193e: *(undefined2 *)0x484a = 0;
+0x484c	2	gv_484c	int	L	5	special-level flag (mklev compares with dlevel)	5f55: if (*(int *)0x484c == *(int *)0x48d0) { || 5f55: *(undefined2 *)0x484c = 0;
+0x484e	2	gv_484e	int	L	19	'moving' flag: main loop runs monsters/turn processing only when nonzero	18d1: *(undefined2 *)0x484e = 0; || 76f6: if (*(int *)0x484e != 0) {
+0x4850	2	gv_4850	int	L	24		18d1: *(undefined2 *)0x4850 = 5; || 37d8: if (*(int *)0x4850 < 4) {
+0x4852	2	gv_4852	int	L	9		4bf9: if (*(int *)0x4852 != 0) { || a665: if ((*(int *)0x48ae == 0) || (*(int *)0x4852 != 0)) {
+0x4854	2	opt_take	int	M	4	option 'take'	5012: *(uint *)0x4854 = local_4; || 5012: if (*(int *)0x4854 == 0) {
+0x4856	2	opt_passgo	int	H	8	option 'passgo' (set by f5012, default 1)	5012: *(uint *)0x4856 = local_4; || 5012: if (*(int *)0x4856 == 0) {
+0x4858	2	opt_clear	int	H	4	option 'clear' (default 1)	5012: *(uint *)0x4858 = local_4; || 5012: if (*(int *)0x4858 == 0) {
+0x485a	2	opt_takeask	int	M	4	option 'takeask'	3515: if (*(int *)0x485a == 0) goto LAB_1000_36e1; || 3515: if (*(int *)0x485a != 0) {
+0x485c	2	opt_list	int	M	5	option 'list'	4871: if (*(int *)0x485c == 0) { || 5012: *(uint *)0x485c = local_4;
+0x485e	2	u_pos	pos_t	H	81	player cell	0470: FUN_1000_d748(*(undefined2 *)0x485e); || 09ba: ((*(int *)0x4884 == 0 && ((*(byte *)(*(int *)0x485e + 1) & 0x10) == 0)))) {
+0x4860	2	u_room	struct room *	M	34	room containing player (roomat(u_pos))	1253: *(undefined2 *)0x4860 = uVar3; || 14cf: if (*(int *)0x4860 == 0) {
+0x4862	2	invent	struct obj *	H	29	player's inventory list head	273e: if (*(int *)0x4862 == 0) { || 27a4: FUN_1000_f560(param_1,0x4862);
+0x4864	2	uwep	struct obj *	H	32	wielded weapon (olet ')' tested)	09ba: if (*(int *)0x4864 != 0) { || 09ba: puVar1 = (uint *)(*(int *)0x4864 + 6);
+0x4866	2	uarm	struct obj *	M	20	worn body armor	09ba: if (*(int *)0x4866 == 0) { || 09ba: if (*(int *)(*(int *)0x4866 + 6) >> 10 < 4) {
+0x4868	2	uleft	struct obj *	M	18	left ring	09ba: if (*(int *)0x4868 != 0) { || 09ba: puVar1 = (uint *)(*(int *)0x4868 + 6);
+0x486a	2	uright	struct obj *	M	17	right ring	09ba: if (*(int *)0x486a != 0) { || 09ba: puVar1 = (uint *)(*(int *)0x486a + 6);
+0x486c	2	uarms	struct obj *	L	20	worn shield / other armor slot	09ba: iVar5 = *(int *)0x486c; || 09ba: if (*(int *)0x486c != 0) {
+0x486e	2	u_stuck	struct monst *	L	25	nonzero blocks stairs (swallowed or held)	1253: if ((*(int *)0x486e == 0) && (*(int *)0x485e == *(int *)0x4600)) { || 12f9: if ((*(int *)0x486e != 0) || (*(int *)0x485e != *(int *)0x45fe)) {
+0x4870	2	u_oldx	int	L	10	copy of cx at last move	1253: *(undefined2 *)0x4870 = uVar1; || 76f6: *(undefined2 *)0x4870 = uVar8;
+0x4872	2	u_oldy	int	L	10	copy of cy at last move	1253: *(undefined2 *)0x4872 = uVar2; || 76f6: *(undefined2 *)0x4872 = uVar1;
+0x4874	2	u_hp	int	H	107	hit points (starts 12)	0470: if (*(int *)0x4874 < *(int *)0x4876) { || 0470: *(int *)0x4874 = *(int *)0x4874 + 1;
+0x4876	2	u_hpmax	int	H	37	max hit points (starts 12)	0470: if (*(int *)0x4874 < *(int *)0x4876) { || 0470: *(int *)0x4874 = *(int *)0x4874 + *(int *)0x4876 / 2;
+0x4878	2	u_ac	int	M	36	armor class contribution (wear adds otyp-based value)	09ba: *(int *)0x4878 = *(int *)0x4878 + 1; || 106c: *(int *)0x4878 = (uint)*(byte *)(param_1 + 5) + *(int *)0x4878;
+0x487a	2	u_gold	unsigned	H	29	gold (starting purchase budget x10; hack.lst score)	4871: FUN_1000_0127(0xeab,*(undefined2 *)0x487a,*(undefined2 *)0x48d8); || 5949: *(int *)0x487a = iVar2 * 10;
+0x487c	2	u_lev	int	L	23	player level or Str (compare >13 in drink)	0470: if (0xd < *(uint *)0x487c) { || 0470: uVar4 = *(undefined2 *)0x487c;
+0x487e	2	gv_487e	int	L	9		0470: uVar8 = *(uint *)0x487e; || 0470: *(uint *)0x487e = uVar6;
+0x4880	2	u_wtcur	int	M	19	current carried weight	2728: FUN_1000_db10(0x9d0,*(undefined2 *)0x4880,*(undefined2 *)0x4882); || 27a4: *(int *)0x4880 = *(int *)0x4880 - iVar3;
+0x4882	2	u_wtmax	int	M	5	weight capacity ('%d max')	2728: FUN_1000_db10(0x9d0,*(undefined2 *)0x4880,*(undefined2 *)0x4882); || 3515: if (*(uint *)0x4882 < (uint)(*(int *)0x4880 + local_a)) break;
+0x4884	2	gv_4884	int	L	18		09ba: ((*(int *)0x4884 == 0 && ((*(byte *)(*(int *)0x485e + 1) & 0x10) == 0)))) { || 233b: iVar6 = *(int *)0x4884;
+0x4886	2	u_score_lo	unsigned	M	15	points/exp, low word (long with 4888)	0470: puVar1 = (uint *)0x4886; || 118b: FUN_1000_db10(0x50b,*(undefined2 *)0x4886,*(undefined2 *)0x4888);
+0x4888	2	u_score_hi	int	M	27	points/exp, high word	0470: *(int *)0x4888 = *(int *)0x4888 + (uint)(0xfff5 < uVar6); || 09ba: *(int *)0x4888 = *(int *)0x4888 + (uint)(0xfff5 < uVar2);
+0x488a	2	gv_488a	int	L	26		0470: if (*(int *)0x488a < *(int *)0x488c) { || 0470: *(int *)0x488a = *(int *)0x488c;
+0x488c	2	gv_488c	int	L	22		0470: if (*(int *)0x488a < *(int *)0x488c) { || 0470: *(int *)0x488a = *(int *)0x488c;
+0x488e	2	gv_488e	int	L	10		1660: *(int *)0x488e = *(int *)0x488e + (*(int *)(param_1 + 6) >> 10); || 2aa8: *(int *)0x488e = *(int *)0x488e - iVar3;
+0x4890	2	gv_4890	int	L	9		0470: *(int *)0x4890 = *(int *)0x4890 + 1; || 37d8: param_3 = param_3 + ((*(int *)0x4890 + 10) - (*(int *)(param_1 + 0xd) + *(int *)
+0x4892	2	gv_4892	int	L	10		1ed8: if ((*(int *)0x4892 != 0) || (iVar3 = *(int *)(param_1 + 6) >> 10, iVar3 == 0))  || 27a4: if (*(int *)0x4892 != 0) {
+0x4894	2	gv_4894	int	L	8		09ba: *(int *)0x4894 = *(int *)0x4894 + iVar5; || 3948: if ((*(int *)0x4894 != 0) && ((*(byte *)(param_1 + 4) & 3) != 1)) {
+0x4896	2	gv_4896	int	L	18		11a1: switch(*(undefined2 *)0x4896) { || 1ca4: if (*(int *)0x4896 == 0) {
+0x4898	2	gv_4898	int	L	7		582b: *(undefined2 *)0x4898 = 0; || a665: if (*(int *)0x4898 != 0) {
+0x489a	2	gv_489a	int	L	3		a665: if (*(int *)0x489a == 0) { || a665: *(undefined2 *)0x489a = 0;
+0x489c	2	gv_489c	int	L	25		193e: if (*(int *)0x489c != 0) { || 27a4: if (*(int *)0x489c == 0) {
+0x489e	2	gv_489e	int	L	3		0470: FUN_1000_5273(uVar4,0,0,0x4f05,0x489e); || 76f6: iVar2 = *(int *)0x489e;
+0x48a0	2	gv_48a0	int	L	14		0470: FUN_1000_5273(uVar4,0,0,0x4ed6,0x48a0); || 08ef: if (*(int *)0x48a0 != 0) {
+0x48a2	2	gv_48a2	int	L	10		0470: FUN_1000_5273(uVar4,0xd41c,0,0x4f14,0x48a2); || 27a4: if (*(int *)0x48a2 != 0) {
+0x48a4	2	gv_48a4	int	L	21		0470: if (*(int *)0x48a4 != 0) { || 0470: *(int *)(*(int *)0x48a4 * 10 + 0x4780) = *(int *)0x48d8 + 1;
+0x48a6	2	gv_48a6	int	L	4		1660: iVar3 = *(int *)((uint)*(byte *)(param_1 + 5) * 2 + 0x48a6); || 1660: *(undefined2 *)((uint)*(byte *)(param_1 + 5) * 2 + 0x48a6) = 0xffff;
+0x48a8	2	gv_48a8	int	L	1		7d0e: if ((*(int *)0x48a8 == 0) && (iVar3 = FUN_1000_f616(7), iVar3 != 0)) {
+0x48aa	2	gv_48aa	int	L	4		31dd: if ((*(int *)0x48aa == 0) && (*(int *)0x48b0 == 0)) { || 4dc6: FUN_1000_5273(300,0,0,0,0x48aa);
+0x48ac	2	gv_48ac	int	L	1		76f6: if (*(int *)0x48ac == 0) {
+0x48ae	2	gv_48ae	int	L	4		0470: FUN_1000_5273(uVar4,0,0,0,0x48ae); || 18d1: if (*(int *)0x48ae != 0) {
+0x48b0	2	gv_48b0	int	L	4		31dd: if ((*(int *)0x48aa == 0) && (*(int *)0x48b0 == 0)) { || 5500: if (*(int *)0x48b0 == 0) {
+0x48b2	2	gv_48b2	int	L	2		76f6: if (*(int *)0x48b2 != 0) { || e473: if ((*(int *)0x48b2 != 0) && ((puStack_4[2] & 0x100) != 0)) {
+0x48b4	2	gv_48b4	int	L	5		0470: FUN_1000_5273(uVar4,0,0,0,0x48b4); || 193e: if ((iVar3 != 0) && ((*(int *)0x48b4 != 0 || ((*(byte *)(local_8 + 2) & 8) == 0)
+0x48b6	2	gv_48b6	int	L	1		7d0e: if ((*(int *)0x48b6 != 0) || ((*(byte *)(*(int *)(*(int *)0x1770 + 2) + 1) & 0x2
+0x48b8	2	gv_48b8	int	L	3		09ba: FUN_1000_5273(0x28,0,0,0,0x48b8); || 09ba: *(undefined2 *)0x48b8 = 0;
+0x48ba	2	gv_48ba	int	L	2		4dc6: if ((*(int *)0x48ba != 0) && (iVar1 = FUN_1000_f616(3), iVar1 != 0)) { || 938f: if (*(int *)0x48ba == 0) {
+0x48bc	2	gv_48bc	int	L	5		09ba: if (*(int *)0x48bc == 0) {
+0x48be	2	gv_48be	int	L	8		2c11: if (*(int *)0x48be == 0) { || 2c11: if ((*(int *)0x48be == 0) || (iVar3 = FUN_1000_f616(2), iVar3 != 0)) {
+0x48c2	2	scr_x	int	H	59	BIOS cursor column (scr_gotoxy)	d304: *(int *)0x48c2 = *(int *)0x48c2 + 1; || d8b5: *(undefined2 *)0x48c2 = 0x3e;
+0x48c4	2	scr_y	int	H	5	BIOS cursor row	db10: if (*(int *)0x48c4 == 0) { || ef22: *(undefined2 *)0x48c4 = param_2;
+0x48c6	2	scr_lasty	int	M	5	last cursor row	76f6: if (*(int *)0x34ca < *(int *)0x48c6) { || db10: iVar3 = *(int *)0x48c6;
+0x48c8	2	gv_48c8	int	L	9		76f6: *(uint *)0x48c8 = (uint)(*(int *)0x48c8 == 0); || db10: local_7e = (uint)(*(int *)0x48c8 == 0);
+0x48ca	2	gv_48ca	int	L	6		193e: *(undefined2 *)0x48ca = 0; || db10: piVar1 = (int *)(*(int *)0x48c8 * 2 + 0x48ca);
+0x48cc	2	gv_48cc	int	L	3		193e: *(undefined2 *)0x48cc = 0;
+0x48ce	2	gv_48ce	int	L	6		1134: if (*(int *)0x48ce < 0x20) { || 1134: FUN_1000_db10(0x4ba,*(int *)0x48ce + 0x40);
+0x48d0	2	dlevel	int	H	34	dungeon level number (init 1)	1253: *(int *)0x48d0 = *(int *)0x48d0 + 1; || 12f9: if (*(int *)0x48d0 == 1) {
+0x48d2	2	cx	int	H	23	scratch x from pos2xy	1253: uVar1 = *(undefined2 *)0x48d2; || 1b82: FUN_1000_ef22(*(undefined2 *)0x48d2,*(int *)0x48d4 + 1);
+0x48d4	2	cy	int	H	23	scratch y from pos2xy	1253: uVar2 = *(undefined2 *)0x48d4; || 1b82: FUN_1000_ef22(*(undefined2 *)0x48d2,*(int *)0x48d4 + 1);
+0x48d6	2	gv_48d6	int	L	43		14cf: if (*(int *)0x48d6 == 0) { || 14cf: iVar1 = *(int *)0x485e + *(int *)0x48d6 * 2;
+0x48d8	2	moves	unsigned	H	24	game turn counter (score line, timers)	0470: *(int *)(*(int *)0x48a4 * 10 + 0x4780) = *(int *)0x48d8 + 1; || 08ef: *(int *)(*(int *)0x48a0 * 10 + 0x4780) = *(int *)0x48d8 + 1;
+0x48da	2	multi	int	H	46	<0 helpless countdown ('You can move again.'), >0 repeat count	0470: *(int *)0x48da = -iVar3; || 106c: *(undefined2 *)0x48da = 0xfffd;
+0x48dc	30	levelname	char	H	4	buffer starting 'level.' (file name; 'level.N')	41da: local_4 = (char *)0x48dc; || 4209: uVar2 = FUN_1000_f3fe(0x48dc,0x4ea7);
+0x48fa	120	linebuf	char	M	53	formatted message / object-name buffer (to 0x4972)	193e: FUN_1000_f38b(0x48fa,0x6cd); || 193e: for (local_c = (char *)0x48fa; *local_c != '\0'; local_c = local_c + 1) {
+0x4972	18	dirs	int	H	8	9-int direction deltas in cell index units: n,ne,e,se,s,sw,w,nw,0	4d75: for (local_4 = (int *)0x4972; *local_4 != 0; local_4 = local_4 + 1) { || 81c6: piVar4 = (int *)(iVar3 * 2 + 0x4972);
+0x4983	2	gv_4983	int	L	1		81c6: for (local_32 = (int *)0x4972; local_32 < (int *)0x4983; local_32 = local_32 + 1
+0x4a0a	20	trapname_p	const char *	H	3	10 pointers to trap names (' trapdoor', ' water trap', ...)	193e: FUN_1000_db10(0x6a6,*(undefined2 *)((local_a[2] & 0xfeff) * 2 + 0x4a0a)); || a665: FUN_1000_db10(0x1d8e,*(undefined2 *)(local_12 * 2 + 0x4a0a));
+0x4a7a	66	foodtab	int	L	1	per-food records 6 bytes: name ptr + weight/nutrition	1ca4: FUN_1000_db10(0x881,*(undefined2 *)(iVar2 + 0x4a7a));
+0x4b2c	36	potion_app_p	const char *	H	1	18 pointers: unidentified potion appearances (shuffled at start)	76f6: FUN_1000_4c6b(0x4b2c,0x12);
+0x4c4a	36	scroll_app_p	const char *	H	1	18 pointers: scroll labels (shuffled)	76f6: FUN_1000_4c6b(0x4c4a,0x12);
+0x4cec	36	wand_app_p	const char *	H	1	wand materials (shuffled)	76f6: FUN_1000_4c6b(0x4cec,0x12);
+0x4da0	36	ring_app_p	const char *	H	1	ring gems (shuffled)	76f6: FUN_1000_4c6b(0x4da0,0x12);
+0x4df6	2	gv_4df6	int	L	2		09ba: *(byte *)0x4df6 = *(byte *)0x4df6 | 2;
+0x4dfc	2	nroom	int	M	15	number of rooms (saved in level file)	4209: FUN_1000_f449(0x4dfc,1,2,uVar2); || 44bb: FUN_1000_f422(0x4dfc,1,2,iVar1);
+0x4dfe	2	killer	const char *	M	27	death cause string pointer: 'died'/'quit'/'escaped'	0470: *(undefined2 *)0x4dfe = 0x18c; || 09ba: *(undefined2 *)0x4dfe = 0x34c;
+0x4e8e	2	gv_4e8e	int	L	6		1b82: FUN_1000_db10(0x4e8e); || db10: if ((*(int *)0x34ca + iVar5 < 0x46) || (param_1 == (undefined1 *)0x4e8e)) {
+0x4f52	2	gv_4f52	int	L	1		1170: FUN_1000_db10(0x4e5,*(undefined2 *)0x4f52,*(undefined2 *)0x4f54);
+0x4f54	2	gv_4f54	int	L	1		1170: FUN_1000_db10(0x4e5,*(undefined2 *)0x4f52,*(undefined2 *)0x4f54);
+0x4f56	2	gv_4f56	int	L	3		ef39: *(undefined2 *)0x4f56 = uVar2; || efa7: if (*(int *)0x4f56 != 0) {
+0x4f99	2	gv_4f99	int	L	1		f063: if ((*(int *)0x489c != 0) || ((*(int *)0x4f99 != 0 && (*(int *)0x4856 != 0)))) {
+0x4f9f	2	gv_4f9f	int	L	2		f063: if (*(int *)0x4f9f < 8) { || f063: *(undefined2 *)0x4f9f = 8;
+0x4fa3	2	gv_4fa3	int	L	12		2772: if (*(int *)0x4fa3 == 0) { || f063: if ((*(int *)0x4fa3 == 0x16) && (param_1 != 0x4f58)) {
+0x4fa6	2	gv_4fa6	int	L	7		f470: *(undefined2 *)0x4fa6 = puVar3; || f49f: piVar3 = (int *)*(undefined2 *)0x4fa6;
+0x4fa8	2	rng_seed	unsigned	H	6	LFSR state for rn2 (DS init 0; randomize adds DOS time)	f609: *(int *)0x4fa8 = *(int *)0x4fa8 + extraout_DX; || f609: *(int *)0x4fa8 = *(int *)0x4fa8 + in_CX;
+0x4faa	2	rng_acc	int	H	4	accumulator inside d(n,x)	f64c: *(int *)0x4faa = param_1; || f64c: *(int *)0x4faa = *(int *)0x4faa + iVar1;
+0x4fcc	2	gv_4fcc	int	L	1		f670: *(undefined2 *)0x4fcc = unaff_DS;
+0x4fd0	2	gv_4fd0	int	L	1		f670: *(undefined2 *)0x4fd0 = unaff_DS;
+0x4fd4	2	gv_4fd4	int	L	1		f670: *(undefined2 *)0x4fd4 = unaff_DS;
+0x1fa4	304	attk_tab	unsigned short[]	H	0	table	monster attack records: function ptr (code offset) followed by args; permonst.attk points at word after the function
+0x22a6	896	mon	struct permonst[8][7]	H	0	table	monster table: per dungeon level; mlet==0 means genocided
+0x2632	48	mon_extra	struct permonst[3]	H	0	table	vampire bat, shopkeeper, guard (0x2662 used by makemon)
+0x286e	444	cmdtab	struct cmd[74]	H	0	table	name, arg, key(scan code or flags), handler
+0x2a30	256	keymap	unsigned char[128]	H	0	table	ASCII -> cmdtab index (stored in DS as pointers)
+0x2bf4	0	objtab_raw	see NOTES.md	L	0	table	object class tables (armor/potion/scroll/wand/ring/weapon names with prefix bytes); not decoded yet
+0x4abc	112	potion_app	char[]	H	0	table	potion appearance strings (18) referenced by potion_app_p
+0x4b74	214	scroll_label	char[]	H	0	table	scroll labels strings
+0x4c92	90	wand_material	char[]	H	0	table	wand material strings
+0x4d34	108	ring_gem	char[]	H	0	table	ring gem strings
