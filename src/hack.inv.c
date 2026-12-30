@@ -984,9 +984,8 @@ int doredraw(struct obj *unused_obj UNUSED)   /* EXE fd32b */
 
 /* Mark the hero's own cell: seen, glyph 0x01 (the hero) unless u_invisible says otherwise,
  * and refresh the surrounding floor when carrying light.  EXE fd41c */
-void timer_show_you(intptr_t arg)   /* timer callback: show_you() */
+void timer_show_you(intptr_t unused_arg UNUSED)   /* timer callback: show_you() */
 {
-    (void)arg;
     show_you();
 }
 

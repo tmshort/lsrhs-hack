@@ -123,9 +123,8 @@ static void place_hidden_mimic(int force_door);
 /* ======================================================================== */
 
 /* EXE f9049: pickpocket creation hook -- amount of gold carried */
-static int pickpocket_init(int when)
+static int pickpocket_init(int when UNUSED)
 {
-    (void)when;
     mtmp->mw1c = d(dlevel, 35) + 1;
     return 0;
 }
@@ -157,10 +156,9 @@ static int steal_gold_effect(int unused_when UNUSED)
 }
 
 /* EXE f9112: acid blob -- passive acid when you hit it (hook 1) */
-static int acid_blob_hook(int when)
+static int acid_blob_hook(int when UNUSED)
 {
     int dmg;
-    (void)when;
 
     mtmp->mhp -= 2;
     if (mtmp->mhp < 1) {
@@ -313,11 +311,10 @@ static int shock_effect(int unused_when UNUSED)
 }
 
 /* EXE f953d: quivering blob -- splits in two when hit (hook 1) */
-static int blob_split_hook(int when)
+static int blob_split_hook(int when UNUSED)
 {
     struct monst *clone;
     int hd;
-    (void)when;
 
     if (mtmp->mdat.mhd == 0) {
         killed(mtmp);
@@ -356,9 +353,8 @@ static int centaur_hook(int when)
 }
 
 /* EXE f95cd: cockatrice -- turns itself to stone (hook 4) */
-static int cockatrice_self_stone(int when)
+static int cockatrice_self_stone(int when UNUSED)
 {
-    (void)when;
     if (rn2(2) == 0) {
         monnam("%s%s turns itself to stone.", mtmp);
         killed(mtmp);
@@ -397,10 +393,9 @@ static int cockatrice_touch_effect(int unused_when UNUSED)
 }
 
 /* EXE f96c1: ghost -- fades in/out (hook 0), moans paralyse you when close */
-static int ghost_hook(int when)
+static int ghost_hook(int when UNUSED)
 {
     pos_t p;
-    (void)when;
 
     if ((mtmp->mb4 & MB4_INVIS) == 0) {
         if (rn2(10) == 0) {
@@ -515,10 +510,9 @@ static int rust_effect(int unused_when UNUSED)
 }
 
 /* EXE f9947: teleporter -- teleports itself or hops next to you (hook 0) */
-static int teleporter_hook(int when)
+static int teleporter_hook(int when UNUSED)
 {
     pos_t oldpos;
-    (void)when;
 
     if (rn2(10) != 0)
         return 0;
@@ -559,9 +553,8 @@ static int mimic_hook(int when)
 }
 
 /* EXE f9a46: xerp -- 2 in 3 chance each turn of using its ranged attack type 0 */
-static int xerp_hook(int when)
+static int xerp_hook(int when UNUSED)
 {
-    (void)when;
     if (rn2(3) != 0)
         m_throw(0);                       /* EXE f88de: monster breath/zap, ray type 0 */
     return 0;
@@ -617,10 +610,9 @@ static int drain_level_effect(int unused_when UNUSED)
 }
 
 /* EXE f9b8f: chameleon -- becomes a random monster (hook 2) */
-static int chameleon_hook(int when)
+static int chameleon_hook(int when UNUSED)
 {
     int lev, idx;
-    (void)when;
 
     mtmp->mb4 |= MB4_CHAM;
     lev = rn1(6, 2);
@@ -1082,9 +1074,8 @@ mattk_fn_t mattk_hook_of(const struct monst *m)
 }
 
 /* EXE fa478 as a table entry (robber, troll: gets a random object at creation) */
-static int give_object_hook(int when)
+static int give_object_hook(int when UNUSED)
 {
-    (void)when;
     give_random_object();
     return 0;
 }

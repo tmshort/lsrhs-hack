@@ -562,7 +562,7 @@ static void rec_copy_str(unsigned char *dst, const char *s, size_t cap)
 void done(const char *how)
 {
     unsigned char rec[REC_COUNT][REC_SIZE];
-    int fd, i, made_list;
+    int fd, i;
     struct obj *o;
 
     port_cls();                                  /* EXE f4ef39: video re-init (clears screen) */
@@ -607,12 +607,10 @@ void done(const char *how)
         }
     }
 
-    made_list = 0;
     if (score_get() > rec_points(rec[REC_COUNT - 1])) {
         unsigned char *e;
         int k;
         dputs("You made the top ten list!\r\n");
-        made_list = 1;
         k = REC_COUNT - 2;
         while (k >= 0 && rec_points(rec[k]) < score_get()) {
             memcpy(rec[k + 1], rec[k], REC_SIZE);    /* shift the entry down one place */
@@ -633,7 +631,6 @@ void done(const char *how)
     } else if (opt_list == 0) {
         port_exit(0);
     }
-    (void)made_list;
 
     dputs("Number   Points     Name\r");
     for (i = 0; i < REC_COUNT; i++) {

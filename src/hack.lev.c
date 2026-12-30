@@ -1172,10 +1172,8 @@ static int main_loop(void)
 }
 
 /* the C entry point; the EXE's _start (f0002) called f76f6 directly */
-int main(int argc, char **argv)
+int main(void)
 {
-    (void)argc;
-    (void)argv;
     port_init();
     return main_loop();
 }
