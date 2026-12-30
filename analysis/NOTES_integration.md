@@ -8,7 +8,7 @@ fuzz and level-generation tests listed at the end.
 - DS:4604 is the **gold** list (6-byte nodes), DS:4608 the **floor-object** list (`struct obj`).
   hack.h now has `fgold` / `fobj` the right way round; every module's cast/alias workaround is gone.
 - `monst +0x1e` is `struct obj *minvent` (the monster's carried objects); m5's side table is gone.
-- `shop_room` (DS:4774, `struct room *`), `shopkeeper` (4776), `shk_pos` (4778, a cell, not a pointer).
+- `shop_room` (DS:4774, `struct room *`), `shopkeeper` (4776), `shop_door` (4778, a cell, not a pointer).
 - Option flags: DS:4854 `opt_passgo`, 4856 `opt_clear`, 4858 `opt_take` (defaults: list, clear, take on).
 - `struct timer.arg` is `intptr_t` (lamp timers carry an object pointer); callbacks are `timer_fn_t`.
 - `m_throw(int raytype)` (EXE f88de): 0 missile, 1 fire, 2 sleep, 3 cold, 4 death, 5 lightning.
@@ -37,20 +37,34 @@ fuzz and level-generation tests listed at the end.
    overran silently in DOS), `linebuf` enlarged to 512 so object descriptions cannot overflow it, `snprintf`
    throughout; `pickup`/`steal`/`getprice`/`docall`/`roomat` guard divisions and table reads that the EXE did
    on garbage (all marked GUESS in the modules); `roomat` stops at 15 rooms.
-5. **Use after free** the EXE relied on (reading `m->nmon` after `delmon`) is fixed by saving `next` first
-   (destroy-monsters scroll, sphere of power, genocide).
+5. **Use after free** the EXE relied on.  Destroy-monsters scroll, sphere of power and genocide read `m->nmon`
+   after `delmon`: fixed by saving `next` first.  A monster that kills itself with its own ray keeps acting for
+   the rest of its turn in the EXE ("The xerp misses"): `delmon` now keeps the record alive in a short graveyard
+   and frees it at the start of the next monster pass, which reproduces the EXE without touching freed memory.
 6. **Sizes**: structs are natural C structs (not the EXE's packed 16-bit layouts); allocations use `sizeof`.
    Positions are indices into `levl[]` (`pos_t`), not DS addresses.
 7. **Function-pointer tables** (commands, timers, monster hooks) hold `anyfn_t` and are cast back to the real type
    to call; handlers that take no argument are called with one (harmless on cdecl/AAPCS/SysV, as in the EXE).
 8. The 16-bit LFSR `rn2` is bit-exact with the EXE; the seed comes from the host clock instead of the DOS clock.
 9. `done()` compares its cause string with `strcmp` (the EXE compared string addresses).
+10. **`rn2(0)` does not crash** (the EXE dies with a DOS divide error, e.g. in the falling-boulder trap with armor
+    class 0..3); `rn2(n)` with negative n divides by 65536+n like the EXE.  Kept on purpose, see below.
+11. Out-of-range reads of the map array are bounds-checked (`cell_fl`, `cell_typ`), except the one place where the
+    EXE's behaviour is visible in play (`cell_typ_exe`, used by `create_room`).
 
-## Known gaps / not verified
-- Nothing has been compared with the real HACK.EXE running in DOSBox-X yet (no behavioural diff test).
-- Several flag-bit and global names are still guesses (see the `/* GUESS */` comments and NOTES_m*.md).
+## Known gaps and open questions
+- **Verified against HACK.EXE** (see "Verification" below): screens and random-number streams match for every
+  recorded session, to dungeon level 14.  Not covered: shops beyond the starting shop, wand/ring/scroll use
+  beyond what random keys reach, long games, and anything that needs a real clock or keyboard timing.
+- Several flag-bit and global names are still guesses (`GUESS` in the comments, details in NOTES_m*.md).
 - Library routines replaced by libc/port (not reconstructed): Lattice startup, stdio, long arithmetic.
 - `shell` ('!') runs `$SHELL`; DOS ran COMMAND.COM.
+- `tools/savetest.py` fails intermittently (a "MISMATCH" or "save did not exit" in roughly one run in six, also on
+  commits made before the renaming work).  The test sends random keys and seeds the game from the clock, so a
+  failure is not reproducible from the seed; the cause is not known.  Worth investigating before trusting save files.
+- The analysis tables (`analysis/names.tsv`, `funcs.tsv`, `globals.tsv`, `decomp.c`, `functions2.txt`) use the
+  original placeholder names (`fn_XXXX`, `gv_XXXX`) and the EXE's addresses; they are a record of the analysis,
+  not of the current source names.  Use the `EXE fXXXX` comments in `src/` to map between the two.
 
 ## Tests (all with AddressSanitizer + UBSan unless noted)
 - `tools/par.sh` / `tools/smoke.py`: random movement (`move`) or every-key (`chaos`) input in a pty, 4000+ seeds-keys.
