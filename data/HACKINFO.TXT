@@ -61,7 +61,7 @@ Z - zelomp
 } - argus -> puts you to sleep
 ; - floor fiend -> engulfs and crushes you
 0 - octopus
- (@) - human 
+☺ (@) - human 
 
 Items:
 
