@@ -112,7 +112,7 @@ void mon_display(struct monst *m)
         if ((!(fl & CF_SEEN) && !(fl & CF_NEW)) || levl[p].scrsym == ' ')
             m->mb4 |= MB4_ONMEM;
         else
-            m->mb4 &= 0x7f;
+            m->mb4 &= BITS_NOT(MB4_ONMEM);
         set_glyph(p, m->mdat.mlet);
     }
 }
@@ -304,7 +304,7 @@ static int m_move(void)
             show_background(omp);
         } else {
             set_glyph(omp, ' ');
-            mtmp->mb4 &= 0x7f;
+            mtmp->mb4 &= BITS_NOT(MB4_ONMEM);
         }
         {
             unsigned char fl = levl[nmp].fl;
@@ -636,7 +636,7 @@ void newcham(struct monst *m, const struct permonst *t)
     p = m->mpos;
     if (p != 0 && levl[p].scrsym == m->mdat.mlet)
         show_background(p);
-    m->mb4 &= 0xf3;                        /* clears sinv and invis */
+    m->mb4 &= BITS_NOT(MB4_SINV | MB4_INVIS);                        /* clears sinv and invis */
     while (t->mlet == 0 && (uintptr_t)t > base)
         t--;
     if ((uintptr_t)t == base) {            /* nothing left: retry from the last template */

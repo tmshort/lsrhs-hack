@@ -327,7 +327,7 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
                 pos_t dp = u_room->w[i];
                 unsigned fl = levl[dp].fl;
                 if ((fl & CF_TYPE) == CT_DOOR) {
-                    levl[dp].fl = (unsigned char)((fl & CF_NOT(CF_TYPE)) | CT_SDOOR);
+                    levl[dp].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_SDOOR);
                     if ((fl & CF_SEEN) == 0)
                         levl[dp].scrsym = (unsigned char)back_to_glyph(dp);
                     else
@@ -560,7 +560,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     }
     if (u_blind != 0 || (u_lamps == 0 && (cell_fl(oldpos) & 0x10) == 0)) {
         unsigned fl = levl[oldpos].fl;
-        levl[oldpos].fl = (unsigned char)(fl & CF_NOT(CF_CANSEE));
+        levl[oldpos].fl = (unsigned char)(fl & BITS_NOT(CF_CANSEE));
         if ((fl & CF_SEEN) == 0)
             mark_cell_dirty(oldpos);
     }
@@ -648,7 +648,7 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
         struct obj *o;
         struct monst *m;
 
-        levl[start].fl = (unsigned char)((fl & CF_NOT(CF_TYPE)) | CT_WALL);
+        levl[start].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_WALL);
         if ((fl & CF_CANSEE) == 0)
             levl[start].fl |= CF_OBJ;
         else

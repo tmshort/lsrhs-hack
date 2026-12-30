@@ -46,7 +46,7 @@ enum {                       /* cell types: levl[p].fl & CF_TYPE */
 #define CF_CANSEE 0x20       /* in view right now */
 #define CF_NEW    0x40       /* changed since it was drawn: needs a redraw */
 #define CF_OBJ    0x80       /* an object or gold lies here (remembered when out of sight) */
-#define CF_NOT(f) ((unsigned char)~(f))   /* mask that clears the flag bits f: levl[p].fl &= CF_NOT(CF_SEEN) */
+#define BITS_NOT(f) ((unsigned char)~(f))   /* mask that clears the bits f of a byte, without a sign conversion: levl[p].fl &= BITS_NOT(CF_SEEN) */
 
 /* Glyphs of the map, as IBM PC code page 437 bytes (port_putch translates them for the terminal). */
 #define G_FLOOR    0xb0     /* room floor (shade) */
@@ -111,6 +111,7 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 
 /* monst.mb4 (+4).  The low two bits are the speed class (the original Hack's mspeed). */
 #define MB4_SPEED_MASK 0x03
+#define MSPEED_NORMAL  0        /* normal speed */
 #define MSPEED_CONF    1        /* confused: wanders at random */
 #define MSPEED_SLOW    2        /* slow: moves on odd turns only */
 #define MSPEED_FAST    3        /* fast: moves twice */
@@ -128,6 +129,7 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define MSTAT_SLEEP    2        /* asleep / busy */
 #define MSTAT_FROZ     3        /* frozen / helpless */
 #define MB5_PEACE_MASK 0x0c     /* GUESS: nonzero = does not attack (shopkeeper mood: 0 angry, 2 calm) */
+#define MB5_CALM       0x08     /* the peace field set to 2: calm */
 
 /* permonst.mflags (monster template +12) */
 #define MF_ITEMLIKE     0x0003  /* mask: what kind of thrown object it likes to catch: */

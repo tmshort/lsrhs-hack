@@ -87,7 +87,7 @@ static int cell_typ_exe(int idx)
 
 static void set_typ(pos_t p, int typ)
 {
-    levl[p].fl = (unsigned char)((levl[p].fl & CF_NOT(CF_TYPE)) | typ);
+    levl[p].fl = (unsigned char)((levl[p].fl & BITS_NOT(CF_TYPE)) | typ);
 }
 
 static void make_corr(pos_t p)
@@ -199,16 +199,16 @@ void movemon(void)
     free_dead_monsters();
     mtmp = fmon;
     while (mtmp != NULL) {
-        switch (mtmp->mb4 & 3) {
-        case 2:
+        switch (mtmp->mb4 & MB4_SPEED_MASK) {
+        case MSPEED_SLOW:
             if ((moves & 1) != 0)
                 dochug();
             break;
-        case 3:
+        case MSPEED_FAST:
             dochug();
             FALLTHROUGH;
-        case 0:
-        case 1:
+        case MSPEED_NORMAL:
+        case MSPEED_CONF:
             dochug();
             break;
         default:
@@ -565,11 +565,11 @@ static struct room *find_room_via_corridor(pos_t p, struct room *avoid, pos_t fr
     while (nc > 0) {
         struct room *r = find_room_via_corridor(corrs[--nc], avoid, p);
         if (r != NULL) {
-            levl[p].fl &= CF_NOT(CF_MARK);
+            levl[p].fl &= BITS_NOT(CF_MARK);
             return r;
         }
     }
-    levl[p].fl &= CF_NOT(CF_MARK);
+    levl[p].fl &= BITS_NOT(CF_MARK);
     return NULL;
 }
 
@@ -639,7 +639,7 @@ static void mkshop(void)
     r->fl = 1;
 
     makemon(&mon_extra[1]);         /* shopkeeper template (DS:264c) */
-    fmon->mb5 = (unsigned char)((fmon->mb5 & 0xf3) | 8);
+    fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_PEACE_MASK)) | MB5_CALM);
     fmon->mpos = door;
     shop_door = door;
     shopkeeper = fmon;
@@ -746,7 +746,7 @@ static void makemaz(void)
             cur += dir;
             make_corr(cur);
             cur += dir;
-            levl[cur].fl &= (unsigned char)CF_NOT(CF_MARK);
+            levl[cur].fl &= (unsigned char)BITS_NOT(CF_MARK);
         }
     }
 
@@ -766,7 +766,7 @@ static void makemaz(void)
             p = maze_node();
         } while (find_by_pos(p, fmon) != NULL);
         fmon->mpos = p;
-        fmon->mb5 = (unsigned char)((fmon->mb5 & 0xfc) | 2);
+        fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_SLEEP);
     }
     for (n = rn1(10, 7); n != 0; n--) {
         do {
@@ -789,7 +789,7 @@ static void makemaz(void)
      * carries an object of class '"' (the Amulet) with enchantment 2..4 */
     makemon(&mon_extra[2]);
     fmon->mpos = p;
-    fmon->mb5 = (unsigned char)((fmon->mb5 & 0xfc) | 2);
+    fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_SLEEP);
     amulet = alloc(sizeof(struct obj));
     amulet->nobj = (fmon)->minvent;
     (fmon)->minvent = amulet;
@@ -934,7 +934,7 @@ rooms_done:
                         p = somexy(croom);
                     } while (xupstair == p);
                 } while (find_by_pos(p, fmon->nmon) != NULL);
-                fmon->mb5 = (unsigned char)((fmon->mb5 & 0xfc) | 2);
+                fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_SLEEP);
                 fmon->mpos = p;
                 free_area--;
             } while (free_area != 0 && rn2(5) == 0);

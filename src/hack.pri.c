@@ -500,9 +500,9 @@ void unsee_cell(pos_t p)
 {
     struct monst *m;
 
-    levl[p].fl &= (unsigned char)CF_NOT(CF_CANSEE);
+    levl[p].fl &= (unsigned char)BITS_NOT(CF_CANSEE);
     m = mon_at(p);
-    if (m != NULL && (m->mb4 & 0x40) == 0 && levl[p].scrsym == m->mdat.mlet) {
+    if (m != NULL && (m->mb4 & MB4_SHOWN) == 0 && levl[p].scrsym == m->mdat.mlet) {
         show_background(p);
         return;
     }
@@ -511,7 +511,7 @@ void unsee_cell(pos_t p)
             if (levl[p].fl & CF_SEEN)
                 set_glyph(p, ' ');
         } else {
-            levl[p].fl &= (unsigned char)CF_NOT(CF_NEW);
+            levl[p].fl &= (unsigned char)BITS_NOT(CF_NEW);
         }
     }
 }
@@ -544,7 +544,7 @@ static void c_fix_new(pos_t p)
         c->fl &= 0x97;
         c->scrsym = (unsigned char)back_to_glyph(p);
     } else {
-        c->fl &= (unsigned char)CF_NOT(CF_NEW);
+        c->fl &= (unsigned char)BITS_NOT(CF_NEW);
         c->fl |= CF_SEEN;
     }
 }
@@ -572,13 +572,13 @@ void vision_off(pos_t p, int redisplay)
     if (redisplay) {
         show_background(p);
         if (u_blind != 0) {
-            levl[p].fl &= (unsigned char)CF_NOT(CF_CANSEE);
+            levl[p].fl &= (unsigned char)BITS_NOT(CF_CANSEE);
             return;
         }
     }
     if ((levl[p].fl & CF_LIT) == 0) {
         if (u_lamps == 0)
-            levl[p].fl &= (unsigned char)CF_NOT(CF_CANSEE);
+            levl[p].fl &= (unsigned char)BITS_NOT(CF_CANSEE);
         else
             for_each_cell(p - 24, p + 24, unsee_cell);
     } else {
@@ -647,7 +647,7 @@ void search_cell(pos_t p)
     if (rn2(7) != 0)
         return;
     if ((levl[p].fl & CF_TYPE) == CT_SDOOR) {                     /* secret door */
-        levl[p].fl = (unsigned char)((levl[p].fl & CF_NOT(CF_TYPE)) | CT_DOOR);
+        levl[p].fl = (unsigned char)((levl[p].fl & BITS_NOT(CF_TYPE)) | CT_DOOR);
         set_glyph(p, 0xce);
         if (u_blind == 0)
             levl[p].fl |= CF_CANSEE;
