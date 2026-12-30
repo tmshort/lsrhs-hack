@@ -13,9 +13,7 @@
  *        0x100       = "enchantment/charges known"
  *        0x200       = negative-spe marker set by mkobj
  *        bits 8..15  = (tools) charge/fuel byte;  bits 10..15 = signed spe (OBJ_SPE)
- *  - In the EXE the floor-object list head is DS:4608 and the gold list head is DS:4604;
- *    hack.h has these two names swapped (fobj@4604, fgold@4608).  This file uses the
- *    EXE behaviour: floor objects = (struct obj *)fgold, gold = fobj.
+ *  - The floor-object list head is fobj (DS:4608) and the gold list head is fgold (DS:4604).
  */
 #include "hack.h"
 #include "port.h"
@@ -104,9 +102,6 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
 #define OF_NEG      0x200
 
 /* generic list node: every list in the game starts {next, pos} (EXE f546 walks them) */
-
-/* The EXE's floor-object list (DS:4608) is called fgold in hack.h; see header comment. */
-#define floor_objs() (fobj)
 
 /* ------------------------------------------------------------------------------------
  * Small local helpers (EXE library routines)
@@ -761,7 +756,7 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
     int otyp;
 
     o = alloc(sizeof(struct obj));
-    o->nobj = floor_objs();
+    o->nobj = fobj;
     fobj = o;
 
     if (cls == 0) {
@@ -1052,10 +1047,10 @@ int back_to_glyph(pos_t p)   /* EXE fd5eb */
     struct gen *g;
     int typ;
 
-    o = find_by_pos(p, floor_objs());
+    o = find_by_pos(p, fobj);
     if (o != NULL)
         return (unsigned char)o->olet;
-    if (find_by_pos(p, (struct obj *)fgold) != NULL)     /* gold list (DS:4604) */
+    if (find_by_pos(p, fgold) != NULL)     /* gold list (DS:4604) */
         return '$';
     g = find_by_pos(p, ftrap);
     if (g != NULL && (g->gflag & 0x100) != 0)

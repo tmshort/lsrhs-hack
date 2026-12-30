@@ -29,9 +29,6 @@
 /* hack.h swapped these three: option 'passgo' lives at DS:4854, 'take' at DS:4858 (see f5012). */
 #define opt_passgo_real opt_passgo    /* DS:4854 */
 #define opt_take_real   opt_take      /* DS:4858 */
-/* hack.h also swapped the object lists: DS:4604 holds GOLD piles, DS:4608 holds floor OBJECTS. */
-#define gold_list  fgold
-#define floor_list fobj
 
 /* ------------------------------------------------------------------------------------------------
  * Names for functions of other modules (current names in proto_mN.h; change here if renamed).
@@ -108,7 +105,7 @@ static const char *const getobj_classes[10] = {
 
 #define CTYPE(p) (cell_fl(p) & 7)
 
-#define obj_at(p)       ((struct obj *)find_by_pos((p), floor_list))        /* floor objects (DS:4608 list) */
+#define obj_at(p)       ((struct obj *)find_by_pos((p), fobj))        /* floor objects (DS:4608 list) */
 #define gen_at(head, p) ((struct gen *)find_by_pos((p), (head)))
 /* unlink a list node (EXE f560) and free it (EXE f514); `head` is the list-head variable */
 #define list_unlink_free(headp, node) do { unlink_node((node), (headp)); free(node); } while (0)
@@ -623,7 +620,7 @@ int domove(void)   /* EXE fa665 */
         show_you();
 
     /* gold on the floor */
-    g = gen_at(gold_list, newpos);
+    g = gen_at(fgold, newpos);
     if (g != NULL) {
         unsigned amt = g->gflag;
         unsigned lo;
@@ -633,7 +630,7 @@ int domove(void)   /* EXE fa665 */
         u_score_lo = lo & 0xffff;
         u_gold = (u_gold + amt) & 0xffff;
         redraw_flags |= 2;
-        list_unlink_free(&gold_list, g);
+        list_unlink_free(&fgold, g);
         nomul(0);
         if (u_invisible != 0)
             cell_redraw(newpos);
@@ -718,7 +715,7 @@ void room_slide_walls(int ri)   /* EXE fb492 */
             unsigned char glyph = (unsigned char)o->olet;
             o->opos = np;
             if (CTYPE(np) != 7)
-                list_unlink_free(&floor_list, o);   /* GUESS: display below uses the saved values */
+                list_unlink_free(&fobj, o);   /* GUESS: display below uses the saved values */
             if ((cell_fl(np) & 0x20) == 0)
                 levl[np].fl |= 0x80;
             else
@@ -732,9 +729,9 @@ void room_slide_walls(int ri)   /* EXE fb492 */
             else
                 mon_crushed(m);
         }
-        g = gen_at(gold_list, start);
+        g = gen_at(fgold, start);
         if (g != NULL)
-            list_unlink_free(&gold_list, g);
+            list_unlink_free(&fgold, g);
         g = gen_at(ftrap, start);
         if (g != NULL)
             list_unlink_free(&ftrap, g);

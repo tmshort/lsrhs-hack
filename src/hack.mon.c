@@ -69,12 +69,6 @@
 #define ATTK_BASE       0x1fa4   /* DS address of attk_tab[0] */
 #define MON_NTEMPL      (8 * 7)
 
-/* The two global lists whose names in hack.h are swapped: DS:4604 holds the *gold* piles
- * (nodes next,pos,amount), DS:4608 holds the floor *objects* (see NOTES_m5.md). */
-/* (the swapped declarations have different pointer types, hence the casts) */
-#define gold_list       (fgold)
-#define set_gold_list(g) (fgold = (g))
-
 /* Readable aliases for anonymous globals (meaning inferred from use in monster code) */
 
 /* ------------------------------------------------------------------------------------
@@ -333,7 +327,7 @@ pos_t gold_goal(void)
 
     if (room == NULL)
         return m_goal();
-    for (g = gold_list; g; g = g->ngen)
+    for (g = fgold; g; g = g->ngen)
         if (roomat(g->gpos) == room)
             return g->gpos;
     return u_pos;
@@ -834,16 +828,16 @@ void delmon(struct monst *m)
 
     if (m->mw1c != 0) {
         struct gen *g;
-        for (g = gold_list; g; g = g->ngen)
+        for (g = fgold; g; g = g->ngen)
             if (g->gpos == p)
                 break;
         if (g == NULL) {
             g = alloc(sizeof(struct gen));
             memset(g, 0, sizeof *g);
-            g->ngen = gold_list;
+            g->ngen = fgold;
             g->gpos = p;
             g->gflag = m->mw1c;            /* gold amount lives in the word at +4 */
-            set_gold_list(g);
+            fgold = g;
         } else {
             g->gflag += m->mw1c;
         }

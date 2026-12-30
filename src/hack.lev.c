@@ -44,12 +44,6 @@
 #define G_TR       0xbf
 #define G_BR       0xd9
 
-/* ---- the first-pass names in hack.h for DS:4604/DS:4608 are swapped: --------------------------
- * DS:4604 (hack.h "fobj") is the list of GOLD piles (struct gen: next,pos,amount; mkgold adds there),
- * DS:4608 (hack.h "fgold") is the list of floor OBJECTS (struct obj; addobj/mkobj_at use it). */
-#define gold_list   fgold
-#define floor_objs  fobj
-
 /* ---- globals whose hack.h names/types are wrong for the uses in this module (see NOTES_m4.md) -- */
 #define shop_door   shk_pos         /* DS:4778 holds the shop door position (pos_t, stored in a pointer var) */
 
@@ -267,13 +261,13 @@ void mkgold(pos_t p)
     int a, b;
 
     g = alloc(sizeof(struct gen));
-    g->ngen = gold_list;
+    g->ngen = fgold;
     g->gpos = p;
     levl[p].fl |= CF_OBJ;
     a = rnd(dlevel + 1);
     b = rnd(20);
     g->gflag = a * b + 1;
-    gold_list = g;
+    fgold = g;
 }
 
 /* ------------------------------------------------------------------------------------------- */
@@ -787,7 +781,7 @@ void makemaz(void)
     for (n = rn1(10, 7); n != 0; n--) {
         do {
             p = maze_node();
-        } while (find_by_pos(p, (struct obj *)gold_list) != NULL);
+        } while (find_by_pos(p, fgold) != NULL);
         mkgold(p);
     }
     for (n = rn1(30, 10); n != 0; n--) {
@@ -1123,7 +1117,7 @@ int main_loop(void)
                         if ((o->ofl & 0x40) != 0)
                             unlight(o);
                         if (u_swallowed == 0) {
-                            addobj(o, &floor_objs, u_pos);
+                            addobj(o, &fobj, u_pos);
                         } else {
                             struct obj *loot = (u_stuck)->minvent;
                             addobj(o, &loot, 0);

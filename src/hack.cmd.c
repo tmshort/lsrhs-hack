@@ -8,8 +8,7 @@
  *   - Objects:  ofl bit layout (Lattice, MSB first):  bits 0..5 = stack count, 0x40 = lit,
  *     0x80 = unpaid/"belongs to the shop" (GUESS), 0x100 = known, 0x200 = cursed,
  *     bits 10..15 = signed 6-bit spe (enchantment / charges).
- *   - Lists: hack.h's fobj/fgold are swapped.  DS:4604 (fobj) = gold piles, DS:4608 (fgold) =
- *     floor objects.  Both are reached through the small accessors below.
+ *   - Lists: fgold (DS:4604) = gold piles, fobj (DS:4608) = floor objects.
  *   - Cell flag byte levl[p].fl:  &7 = cell type, 0x08 = remembered/seen, 0x10 = lit,
  *     0x20 = in view, 0x40 = needs redraw.
  */
@@ -51,9 +50,6 @@
  * Small helpers shared by the handlers
  * --------------------------------------------------------------------------------------- */
 
-/* floor-object list (DS:4608) and gold list (DS:4604): see the file comment */
-static struct obj **floor_objs_head(void) { return &fobj; }
-static struct obj *floor_objs(void) { return fobj; }
 static struct gen *gold_piles(void) { return fgold; }
 
 /* score is a 32-bit quantity kept in two 16-bit words (DS:4886/4888) */
@@ -283,12 +279,12 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
     }
     case 10: {
         struct obj *o;
-        if (floor_objs() == NULL) {
+        if (fobj == NULL) {
             strange_feeling(obj);
             return 0;
         }
         pline("You sense objects.");
-        for (o = floor_objs(); o != NULL; o = o->nobj)
+        for (o = fobj; o != NULL; o = o->nobj)
             if ((levl[o->opos].fl & 8) == 0)
                 set_glyph(o->opos, o->olet);
         break;
@@ -1110,7 +1106,7 @@ void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
             found++;
         }
     }
-    for (o = floor_objs(); o != NULL; o = o->nobj) {
+    for (o = fobj; o != NULL; o = o->nobj) {
         if (pred(o->opos) != 0) {
             char *end;
             strcpy(linebuf, "You see ");
@@ -1686,7 +1682,7 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
     wt = obj_weight(obj);
     u_wtcur -= wt;
     if (u_swallowed == 0) {
-        addobj(obj, floor_objs_head(), u_pos);
+        addobj(obj, &fobj, u_pos);
         if (u_invisible != 0)
             set_glyph(u_pos, obj->olet);
     } else {

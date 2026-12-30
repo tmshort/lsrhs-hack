@@ -59,14 +59,6 @@
 #define CELL_LIT        0x20    /* visible (monster / object can be seen) */
 #define CELL_REDRAW     0x80    /* GUESS: needs redrawing */
 
-/* hack.h names DS:4608 'fgold'/ DS:4604 'fobj'.  The code in this module (pickup, throw)
- * uses DS:4608 as the FLOOR OBJECT list, so the two names look swapped.  All access goes
- * through this one helper so that it is trivial to fix once hack.h is corrected. */
-static struct obj **floor_objs(void)
-{
-    return &fobj;   /* EXE DS:4608 */
-}
-
 /* ---- tables from the data segment ---------------------------------------------- */
 /* DS:0ac8: names of the six ray types (zap type 0..5) */
 static const char *const ray_name[6] = {
@@ -527,7 +519,7 @@ int cantdrop(struct obj *obj)
 void pickup(void)
 {
     struct obj *prev = NULL;                 /* inventory node before `p` while scanning */
-    struct obj *scan = *floor_objs();        /* continue scanning the floor list from here */
+    struct obj *scan = fobj;        /* continue scanning the floor list from here */
     struct obj *obj, *cur, *p;
     int wt, count, n, c;
 
@@ -588,7 +580,7 @@ void pickup(void)
 
         /* take `cur` */
         u_wtcur += wt;
-        unlink_node(cur, floor_objs());
+        unlink_node(cur, &fobj);
         if (u_inshop != 0)
             addtobill(cur);                    /* addtobill */
         if (invent == NULL || (unsigned char)cur->olet < (unsigned char)invent->olet) {
@@ -906,7 +898,7 @@ int dothrow(struct obj *obj)
             free(obj);                               /* the flask breaks */
             return 0;
         }
-        addobj(obj, floor_objs(), endpos);
+        addobj(obj, &fobj, endpos);
         if (!(cell_fl(endpos) & CELL_LIT) || endpos == u_pos)
             levl[endpos].fl |= CELL_REDRAW;
         else
@@ -963,7 +955,7 @@ int dothrow(struct obj *obj)
     if (range == 3)
         bonus -= 4;                                  /* ammo thrown without its launcher */
     if (attmon_to_hit(mp, obj, bonus) == 0) {
-        addobj(obj, floor_objs(), endpos);     /* missed: drops at the monster's cell */
+        addobj(obj, &fobj, endpos);     /* missed: drops at the monster's cell */
         if ((unsigned char)levl[endpos].scrsym != (unsigned char)MON_LETTER(mp))
             levl[endpos].fl |= CELL_REDRAW;
         return 0;
