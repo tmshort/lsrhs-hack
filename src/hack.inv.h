@@ -34,4 +34,8 @@ void flush_dirty(void);                          /* 0xd7cb  write dirty cells to
 
 /* Tables read by callers of discover_class (globals.c / hack.inv.c) */
 
+/* DS:3449: scroll type probabilities when objects are generated; the EXE also uses them as the
+ * difficulty of reading a scroll (hack.cmd.c) and as its chance of vanishing (hack.obj.c). */
+extern const unsigned char scroll_prob[NOBJ];
+
 #endif

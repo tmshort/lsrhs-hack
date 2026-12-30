@@ -90,11 +90,6 @@ static const char *const hunger_text[6] = {
     "almost hungry", "not hungry", "far from hungry", "full", "very full", "stuffed"
 };
 
-/* scroll "vanishes" difficulty table (DS:3449, indexed by scroll otyp) */
-static const unsigned char scroll_cost[NOBJ] = {
-    7, 9, 1, 1, 6, 9, 6, 6, 6, 6, 1, 7, 7, 6, 9, 7, 5, 1
-};
-
 /* ---------------------------------------------------------------------------------------
  * 0x043c  'save'
  * --------------------------------------------------------------------------------------- */
@@ -573,7 +568,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         }
     }
     r = rn2(100);
-    if ((unsigned)r > (unsigned)(((unsigned)scroll_cost[obj->otyp] * (unsigned)u_lev) & 0xffff) >> 1) {
+    if ((unsigned)r > (unsigned)(((unsigned)scroll_prob[obj->otyp] * (unsigned)u_lev) & 0xffff) >> 1) {
         pline("The scroll vanishes!");
         useup(obj);
     }

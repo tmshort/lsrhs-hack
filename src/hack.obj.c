@@ -64,9 +64,6 @@ static const int weapon_dmg_small[14] = { 6, 4, 4, 3, 6, 6, 6, 8, 10, 4, 6, 4, 6
 static const int weapon_dmg_large[14] = { 6, 6, 6, 2, 6, 4, 4, 12, 6, 3, 8, 6, 6, 6 };
 /* DS:0c6e: monster to-hit base by monster level (0..16) */
 static const int mon_tohit_base[17] = { 9, 10, 13, 14, 15, 16, 17, 17, 18, 19, 20, 20, 21, 21, 22, 22, 23 };
-/* DS:3449: per scroll type: used by strange_feeling to decide if the scroll vanishes */
-static const unsigned char scroll_vanish_tab[NOBJ] = { 7, 9, 1, 1, 6, 9, 6, 6, 6, 6, 1, 7, 7, 6, 9, 7, 5, 1 };
-
 /* CP437 line-drawing glyphs used for ray symbols */
 #define RAY_VERT  0xb3
 #define RAY_HORIZ 0xc4
@@ -361,7 +358,7 @@ void strange_feeling(struct obj *obj)
         if ((objknown[otyp] & 2) == 0 && called_scroll[otyp] == NULL)
             docall(obj);
         r = (unsigned)rn2(100);
-        if (((unsigned)scroll_vanish_tab[obj->otyp] * (unsigned)u_lev >> 1) < r) {
+        if (((unsigned)scroll_prob[obj->otyp] * (unsigned)u_lev >> 1) < r) {
             pline("The scroll vanishes!");
             useup(obj);
         }
