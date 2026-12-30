@@ -28,29 +28,6 @@
 #include "port.h"
 
 /* ------------------------------------------------------------------------------------
- * Bit names
- * ------------------------------------------------------------------------------------ */
-
-/* monst.mb4 */
-/* monst.mb5 */
-
-/* permonst.mflags (copied to monst.mdat.mflags) */
-
-/* attack-list word (attk_tab) */
-#define AT_SIDES(w)     ((w) & 0x0f)
-#define AT_DICE(w)      (((w) >> 4) & 7)
-#define AT_MORE         0x0080   /* another attack word follows */
-#define AT_EFFECT_HIT   0x0100   /* word is followed by an effect-function word; run it if this attack hits */
-#define AT_SETHIT       0x0200   /* a hit sets hit_flag |= 1 */
-#define AT_CLRHIT       0x0400   /* hit_flag &= 1 */
-#define AT_MORE_IF_HIT  0x0800   /* continue with next attack only if hit_flag */
-#define AT_EFFECT_IFHIT 0x1000   /* followed by an effect word; run it if hit_flag */
-
-/* levl[p].fl */
-
-#define MON_NTEMPL      (8 * 7)
-
-/* ------------------------------------------------------------------------------------
  * Special-function dispatch (replaces the EXE's near-pointer calls)
  * ------------------------------------------------------------------------------------ */
 /* The handler for an EXE code offset in the attack table.  Monster hooks and attack effects are looked up by
@@ -184,9 +161,6 @@ static int m_cellcheck(pos_t p)
     }
     return 1;
 }
-
-/* candidate step: target cell and its distance score */
-struct cand { pos_t pos; int dist; };
 
 /* EXE f8668: list the exits (doors, up to 6) of room r with their distance to `from`.
  * Doors that are type CT_SDOOR are skipped.  Returns the number of candidates. */
@@ -758,7 +732,6 @@ struct monst *makemon(const struct permonst *pm)
 /* ------------------------------------------------------------------------------------
  * Removal of a monster
  * ------------------------------------------------------------------------------------ */
-#define GRAVE_MAX 8
 static struct monst *graveyard[GRAVE_MAX];
 static int ngrave;
 

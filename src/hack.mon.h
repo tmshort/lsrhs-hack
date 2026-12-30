@@ -4,7 +4,24 @@
 #define HACK_MON_H
 
 #include "hack.h"
-struct monst; struct permonst; struct obj;
+
+#define MON_NTEMPL (8 * 7)   /* monster templates in mon[][] */
+
+/* attack-list word (attk_tab) */
+#define AT_SIDES(w)     ((w) & 0x0f)
+#define AT_DICE(w)      (((w) >> 4) & 7)
+#define AT_MORE         0x0080   /* another attack word follows */
+#define AT_EFFECT_HIT   0x0100   /* word is followed by an effect-function word; run it if this attack hits */
+#define AT_SETHIT       0x0200   /* a hit sets hit_flag |= 1 */
+#define AT_CLRHIT       0x0400   /* hit_flag &= 1 */
+#define AT_MORE_IF_HIT  0x0800   /* continue with next attack only if hit_flag */
+#define AT_EFFECT_IFHIT 0x1000   /* followed by an effect word; run it if hit_flag */
+
+/* candidate step: target cell and its distance score */
+struct cand { pos_t pos; int dist; };
+
+#define GRAVE_MAX 8          /* deleted monster records kept alive until the next monster pass */
+
 void dochug(void);                 /* EXE f7d0e: mtmp (DS:1770) takes its turn */
 pos_t m_goal(void);                /* EXE f842d: movement goal of mtmp (also called by the attack hooks in hack.mattk.c) */
 void steal(void);                  /* EXE f8777: mtmp steals an inventory item */
