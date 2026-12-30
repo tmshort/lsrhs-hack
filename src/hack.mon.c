@@ -69,38 +69,21 @@
 #define ATTK_BASE       0x1fa4   /* DS address of attk_tab[0] */
 #define MON_NTEMPL      (8 * 7)
 
-/* Readable aliases for anonymous globals (meaning inferred from use in monster code) */
-
 /* ------------------------------------------------------------------------------------
  * Special-function dispatch (replaces the EXE's near-pointer calls)
  * ------------------------------------------------------------------------------------ */
-struct attk_fn_ent { unsigned short code; anyfn_t fn; };
-
-#define F(name) ((anyfn_t)(name))
-static const struct attk_fn_ent attk_fn_table[] = {
-    {0xb839, F(room_explode)}, {0xb93c, F(room_boulder)}, {0xba2e, F(room_summon)}, {0xb492, F(room_slide_walls)},
-    {0x9049, F(pickpocket_init)}, {0x9069, F(steal_gold_effect)}, {0x9112, F(acid_blob_hook)}, {0x9200, F(evil_eye_hook)},
-    {0x92bf, F(purr_paralyze_effect)}, {0x9305, F(orc_archer_hook)}, {0x933d, F(yellow_light_effect)}, {0x938f, F(weaken_effect)},
-    {0xa478, F(give_object_hook)}, {0x93da, F(steal_object_effect)}, {0x9421, F(stalactoid_hook)}, {0x94fc, F(shock_effect)},
-    {0x953d, F(blob_split_hook)}, {0x959c, F(digest_effect)}, {0x95b2, F(swallow_effect)}, {0x95c0, F(centaur_hook)},
-    {0x95cd, F(cockatrice_self_stone)}, {0x9600, F(cockatrice_touch_effect)}, {0x96c1, F(ghost_hook)}, {0x979f, F(touch_paralyze_effect)},
-    {0x97ec, F(bee_sting_effect)}, {0x980d, F(viper_bite_effect)}, {0x982e, F(ice_ball_explode_effect)}, {0x98b9, F(crush_effect)},
-    {0x98e4, F(grab_effect)}, {0x9925, F(rust_effect)}, {0x9947, F(teleporter_hook)}, {0x99a9, F(level_change_effect)},
-    {0xa1b0, F(entangle_effect)}, {0x99c4, F(mimic_hook)}, {0x9a46, F(xerp_hook)}, {0x9a66, F(phase_shifter_hook)},
-    {0x9b16, F(vampire_hook)}, {0x9b6f, F(drain_level_effect)}, {0x9b8f, F(chameleon_hook)}, {0x9bdd, F(dragon_hook)},
-    {0x9c2d, F(energar_hook)}, {0x9cb5, F(shock_paralyze_effect)}, {0x9cef, F(floor_fiend_hook)}, {0x9d49, F(engulf_effect)},
-    {0x9d51, F(argus_hook)}, {0x9e42, F(worm_hook)}, {0x9e84, F(swallow_effect2)}, {0x9e92, F(demon_hook)},
-    {0x9ec3, F(vampire_bat_hook)}, {0x9f46, F(bite_hold_effect)}, {0x9f8d, F(shopkeeper_hook)}, {0xa15b, F(guard_hook)},
-};
-#undef F
-
+/* The handler for an EXE code offset in the attack table.  Monster hooks and attack effects are looked up by
+ * mattk_fn_from_code() (hack.mattk.c); the table also holds the four room timers (hack.move.c) in its first
+ * words, which a monster's special-function slot can read as well. */
 static anyfn_t attk_fn_lookup(unsigned code)
 {
-    size_t i;
-    for (i = 0; i < sizeof attk_fn_table / sizeof attk_fn_table[0]; i++)
-        if (attk_fn_table[i].code == code)
-            return attk_fn_table[i].fn;
-    return NULL;
+    switch (code) {
+    case 0xb839: return (anyfn_t)room_explode;
+    case 0xb93c: return (anyfn_t)room_boulder;
+    case 0xba2e: return (anyfn_t)room_summon;
+    case 0xb492: return (anyfn_t)room_slide_walls;
+    default:     return (anyfn_t)mattk_fn_from_code((unsigned short)code);
+    }
 }
 
 /* index of the first attack word of a template inside attk_tab */
