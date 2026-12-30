@@ -910,7 +910,9 @@ int rhack(void)   /* EXE fba8a */
         int key;
         run_mode = 0;
         moved_flag = 0;
-        port_gotoxy(u_oldx, u_oldy + 1);
+        scr_x = u_oldx;                    /* EXE ef22: also updates the shadow cursor DS:48c2/48c4 */
+        scr_y = u_oldy + 1;
+        port_gotoxy(scr_x, scr_y);
         key = port_getkey();
         if (key >= 0x100) key &= 0xff;     /* GUESS: DOS getch returned 0 then the scan code */
         last_key = key;

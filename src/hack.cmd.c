@@ -160,10 +160,12 @@ static void scr_home(void)                  /* EXE ef73 */
     port_gotoxy(0, 0);
 }
 
-static void scr_sync(void)                  /* EXE ef86: re-read the hardware cursor */
+/* EXE ef86: blank from the cursor to the end of the line (int10h AH=0Ah, 80-col spaces) and,
+ * on row 0, remember the column as the end of the message text. */
+static void scr_sync(void)
 {
     if (scr_x != 80) {
-        port_getxy(&scr_x, &scr_y);
+        port_clreol();
         if (scr_y == 0)
             scr_lasty = scr_x;
     }

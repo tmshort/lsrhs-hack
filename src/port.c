@@ -19,14 +19,37 @@
 /* ------------------------------------------------------------------ rng
  * Bit-exact port of EXE f616 (rn2): 9 rounds of x = 2x + (parity_even(hi(x) & 0xb4)),
  * state kept in 16 bits (DS:4fa8); result = state % n (unsigned). */
+#ifdef HACK_TESTHOOKS
+#include <execinfo.h>
+static FILE *rnglog; static long rngcount = -1, rngbt = -2;
+static void rng_init(void)
+{
+    if (rngcount == -1) {
+        const char *f = getenv("HACK_RNGLOG"), *b = getenv("HACK_RNGBT");
+        rngcount = 0; rngbt = b ? atol(b) : -2;
+        if (f) { rnglog = fopen(f, "w"); if (rnglog) setvbuf(rnglog, NULL, _IOLBF, 0); }
+    }
+}
+static void rng_trace(int n, unsigned x)
+{
+    rng_init();
+    if (rnglog) fprintf(rnglog, "%d %u\n", n, x);
+    if (rngcount == rngbt) { void *bt[24]; int k = backtrace(bt, 24); backtrace_symbols_fd(bt, k, 2); }
+    rngcount++;
+}
+#endif
 int rn2(int n)
 {
     unsigned x = rng_seed & 0xffff;
+
     for (int i = 0; i < 9; i++) {
         unsigned hi = (x >> 8) & 0xb4;
         int par = __builtin_parity(hi);          /* 1 when odd */
         x = ((x << 1) & 0xffff) | (par ? 0 : 1); /* jpo skips stc => carry set iff parity EVEN */
     }
+#ifdef HACK_TESTHOOKS
+    rng_trace(n, x);       /* logs n and the state after the step, like the EXE hook at f631 */
+#endif
     rng_seed = x;
     return n > 0 ? (int)(x % (unsigned)n) : 0;   /* EXE: div by zero would trap; callers never pass 0 */
 }
@@ -42,6 +65,12 @@ void port_seed_time(unsigned *seed)
 {
     struct timeval tv; struct tm tm;
     gettimeofday(&tv, 0); localtime_r(&tv.tv_sec, &tm);
+#ifdef HACK_TESTHOOKS
+    /* test only: HACK_DOSTIME=H:M:S.C fixes the "DOS clock" so runs can be compared with HACK.EXE */
+    { const char *t = getenv("HACK_DOSTIME"); int H, M, S, C;
+      if (t && sscanf(t, "%d:%d:%d.%d", &H, &M, &S, &C) == 4) {
+          tm.tm_hour = H; tm.tm_min = M; tm.tm_sec = S; tv.tv_usec = C * 10000; } }
+#endif
     unsigned dx = (unsigned)(tm.tm_sec << 8) | (unsigned)(tv.tv_usec / 10000);  /* DH=sec DL=1/100s */
     unsigned cx = (unsigned)(tm.tm_hour << 8) | (unsigned)tm.tm_min;           /* CH=hour CL=min  */
     *seed = (*seed + dx + cx) & 0xffff;
@@ -169,8 +198,25 @@ int port_keypending(void)
     FD_ZERO(&fds); FD_SET(0, &fds);
     return select(1, &fds, 0, 0, &tv) > 0;
 }
+#ifdef HACK_TESTHOOKS
+static void mon_dump(void)
+{
+    rng_init();
+    if (rnglog) { static int kn; fprintf(rnglog, "KEY %d\n", kn++); }
+    static FILE *f; static int init;
+    struct monst *m;
+    if (!init) { const char *n = getenv("HACK_MONLOG"); init = 1; if (n) f = fopen(n, "w"); }
+    if (!f) return;
+    for (m = fmon; m; m = m->nmon)
+        fprintf(f, "%d,%d,%c,%02x,%02x,%d;", m->mpos / ROWNO, m->mpos % ROWNO, m->mdat.mlet ? m->mdat.mlet : '?', m->mb4, m->mb5, m->mhp);
+    fprintf(f, "\n"); fflush(f);
+}
+#endif
 int port_getkey(void)
 {
+#ifdef HACK_TESTHOOKS
+    mon_dump();
+#endif
     int c = rawc();
     if (c < 0) port_exit(0);
     if (c != 033) return c & 0x7f;

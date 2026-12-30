@@ -1357,7 +1357,7 @@ static int shop_command(int *qty)
             } while (c == '\r');
             if (c != '\n')
                 break;
-            con_printf("%d gp.  Buy What?", (int)u_gold);
+            con_printf("%d gp.  Buy What?  ", (int)u_gold);
         }
         if (c != '?')
             break;
@@ -1495,7 +1495,7 @@ void startshop(void)
         buyitem();
     }
     if (istring == NULL)
-        con_printf("%d gp.  Buy What?", (int)u_gold);
+        con_printf("%d gp.  Buy What?  ", (int)u_gold);
 
     for (;;) {
         c = shop_command(&qty);

@@ -184,10 +184,12 @@ static void scr_goto(int x, int y)
     port_gotoxy(x, y);
 }
 
-/* EXE ef86: remember where the message line cursor is (column of the last message when on row 0) */
+/* EXE ef86: blank from the cursor to the end of the line (int10h AH=0Ah, 80-col spaces) and,
+ * on row 0, remember the column as the end of the message text. */
 static void scr_sync(void)
 {
-    if (scr_x != SCR_COLS) {
+    if (scr_x != 80) {
+        port_clreol();
         if (scr_y == 0)
             scr_lasty = scr_x;
     }

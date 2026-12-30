@@ -244,7 +244,10 @@ pos_t shk_pos;
 const char * shk_name;
 const char * shk_type;
 struct obj * gv_477e;
-struct timer timers[NTIMER] = {{1000, 0, 0, 0, 0}, {20, 0, 0, 0, 0}};
+/* DS image: slot 0 = hunger (EXE 5414) due on turn 1000, slot 1 = HP regeneration (EXE 5500) due on turn 20 */
+void gethungry(void);
+void regen_hp(void);
+struct timer timers[NTIMER] = {{1000, (timer_fn_t)gethungry, 0, 0, 0}, {20, (timer_fn_t)regen_hp, 0, 0, 0}};
 int gv_478a;
 int gv_4847;
 unsigned redraw_flags;

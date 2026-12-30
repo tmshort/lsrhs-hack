@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Run HACK.EXE (emulated) and ./hack_test with the same keys and report the first keystroke
+after which the screens differ.   usage: stepcmp.py 'KEYS' [--time H:M:S.C] [--show N]"""
+import argparse, json, os, shutil, subprocess, sys
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+py = os.path.join(root, '.venv/bin/python')
+ap = argparse.ArgumentParser(); ap.add_argument('keys'); ap.add_argument('--time', default='12:00:00.00')
+ap.add_argument('--env', default='HACK=name Todd,takeask,passgo,istring bruvxxxAAA'); ap.add_argument('--tag', default='s')
+ap.add_argument('--delay', default='0.12')
+a = ap.parse_args()
+run = os.path.join(root, 'run', a.tag); shutil.rmtree(run, ignore_errors=True)
+os.makedirs(run + '/exe'); os.makedirs(run + '/new')
+for f in ('HACKINFO.TXT', 'MOVES', 'MOVES.1'): shutil.copy(os.path.join(root, '..', f), run + '/exe')
+for f in os.listdir(os.path.join(root, 'data')): shutil.copy(os.path.join(root, 'data', f), run + '/new')
+subprocess.run([py, root + '/tools/dosrun.py', '--exe', root + '/../HACK.EXE', '--dir', run + '/exe', '--keys', a.keys,
+                '--time', a.time, '--env', a.env, '--snap', run + '/exe.json'], stdout=subprocess.DEVNULL, stderr=open(run + '/exe.err', 'w'))
+subprocess.run([py, root + '/tools/ptyrun.py', '--bin', root + '/hack_test', '--dir', run + '/new', '--keys', a.keys,
+                '--time', a.time, '--env', a.env, '--snap', run + '/new.json', '--delay', a.delay], stdout=subprocess.DEVNULL, stderr=open(run + '/new.err', 'w'))
+E = json.load(open(run + '/exe.json')); N = json.load(open(run + '/new.json'))
+print('snapshots: exe=%d new=%d' % (len(E), len(N)))
+for i in range(min(len(E), len(N))):
+    if E[i] != N[i]:
+        print('FIRST DIFFERENCE before key #%d (keys so far: %r)' % (i, a.keys[:0]))
+        el, nl = E[i].split('\n'), N[i].split('\n')
+        for r in range(max(len(el), len(nl))):
+            x = el[r] if r < len(el) else ''; y = nl[r] if r < len(nl) else ''
+            if x != y: print('  row %2d EXE: %s\n         NEW: %s' % (r, x, y))
+        if i > 0: print('--- previous screen (identical in both):'); print(E[i - 1])
+        sys.exit(1)
+print('all %d snapshots identical' % min(len(E), len(N)))

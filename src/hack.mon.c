@@ -337,15 +337,10 @@ pos_t m_goal(void)
         if (room != NULL)                        /* GUESS: a room-floor cell always has a room */
             n = door_goals(room, u_pos, list);
     } else {
+        /* Outside a room the EXE (f842d, 0x85a5-0x8615) walks the 8 neighbours but never advances its
+         * list pointer, then stores the 0 terminator over the first entry.  The list is therefore
+         * always empty and the goal is simply your position.  Kept as is: it is how the original plays. */
         n = 0;
-        for (k = 0; k < NDIR; k++) {
-            q = mpos + dirs[k];
-            if (CF_TYPE(q) != CT_ROOM && m_cellcheck(q) == 0) {
-                list[n].dist = manhattan(q, u_pos);
-                list[n].pos = q;
-                n++;
-            }
-        }
     }
     if (n == 0)
         return u_pos;
