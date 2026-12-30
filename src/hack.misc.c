@@ -24,11 +24,6 @@
  * Readable aliases for globals that hack.h only knows by DS offset.
  * (names.tsv evidence is in analysis/NOTES_m3.md)
  * ---------------------------------------------------------------------------------------- */
-#define opt_passgo_flag   opt_passgo    /* DS:4854: option "passgo" */
-#define opt_clear_flag    opt_clear     /* DS:4856: option "clear"  */
-#define opt_take_flag     opt_take      /* DS:4858: option "take"   */
-#define opt_takeask_flag  opt_takeask   /* DS:485a: option "takeask"                           */
-#define opt_list_flag     opt_list      /* DS:485c: option "list"                              */
 
 #define TIMER_HUNGER      (timers[0])   /* DS:4780 */
 #define TIMER_REGEN       (timers[1])   /* DS:478a */
@@ -642,7 +637,7 @@ void done(const char *how)
             port_write(fd, rec, REC_SIZE * REC_COUNT);
             port_close(fd);
         }
-    } else if (opt_list_flag == 0) {
+    } else if (opt_list == 0) {
         port_exit(0);
     }
     (void)made_list;
@@ -967,15 +962,15 @@ void doset1(char *opt)
         on = 0;
     }
     if (strcmp(opt, "passgo") == 0) {
-        opt_passgo_flag = on;
+        opt_passgo = on;
     } else if (strcmp(opt, "clear") == 0) {
-        opt_clear_flag = on;
+        opt_clear = on;
     } else if (strcmp(opt, "take") == 0) {
-        opt_take_flag = on;
+        opt_take = on;
     } else if (strcmp(opt, "takeask") == 0) {
-        opt_takeask_flag = on;
+        opt_takeask = on;
     } else if (strcmp(opt, "list") == 0) {
-        opt_list_flag = on;
+        opt_list = on;
     } else if (strncmp(opt, "name=", 5) == 0 || strncmp(opt, "name ", 5) == 0) {
         size_t len;
         val = opt + 5;
@@ -993,9 +988,9 @@ void doset1(char *opt)
         istring = opt + 8;
     } else if (u_hp != 0) {                      /* unknown option while playing: show settings */
         pline("Set:  %spassgo  %sclear  %stake  %stakeask  %slist",
-              opt_passgo_flag ? "" : "no", opt_clear_flag ? "" : "no",
-              opt_take_flag ? "" : "no", opt_takeask_flag ? "" : "no",
-              opt_list_flag ? "" : "no");
+              opt_passgo ? "" : "no", opt_clear ? "" : "no",
+              opt_take ? "" : "no", opt_takeask ? "" : "no",
+              opt_list ? "" : "no");
         if (plname != NULL)
             pline("name=%s", plname);
     }
@@ -1498,7 +1493,7 @@ void startshop(void)
     n = d(5, 4);
     u_gold = (unsigned)(n * 10);
     con_printf("You have %d gp.\r\n", n * 10);
-    if (opt_list_flag != 0) {
+    if (opt_list != 0) {
         dputs("You can buy the following:\r\n");
         buyitem();
     }

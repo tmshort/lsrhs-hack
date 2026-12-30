@@ -26,9 +26,6 @@
  * Role names for hack.h globals (the generated names are placeholders).
  * ------------------------------------------------------------------------------------------------ */
 
-/* hack.h swapped these three: option 'passgo' lives at DS:4854, 'take' at DS:4858 (see f5012). */
-#define opt_passgo_real opt_passgo    /* DS:4854 */
-#define opt_take_real   opt_take      /* DS:4858 */
 
 /* ------------------------------------------------------------------------------------------------
  * Names for functions of other modules (current names in proto_mN.h; change here if renamed).
@@ -447,7 +444,7 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
     } else {
         unsigned t1 = CTYPE(newpos - perp);
         unsigned t2 = CTYPE(newpos + perp);
-        if (opt_passgo_real != 0 && to_type == 6 && CTYPE(newpos + u_dir) > 3 && (t1 > 3 || t2 > 3))
+        if (opt_passgo != 0 && to_type == 6 && CTYPE(newpos + u_dir) > 3 && (t1 > 3 || t2 > 3))
             nomul(0);
         if (to_type == 7 && (t1 == 4 || t1 == 5 || t2 == 4 || t2 == 5))
             nomul(0);
@@ -542,7 +539,7 @@ int domove(void)   /* EXE fa665 */
 
     /* target is solid: possibly follow a corridor bend ('passgo'), else stop */
     if (to_type < 4) {
-        if (opt_passgo_real != 0 && from_type == 6 && multi != 0 && moved_flag != 0) {
+        if (opt_passgo != 0 && from_type == 6 && multi != 0 && moved_flag != 0) {
             unsigned mask = 0;
             if (u_dir != 23 && CTYPE(oldpos - 23) > 3) mask |= 1;
             if (u_dir != -23 && CTYPE(oldpos + 23) > 3) mask |= 2;
@@ -638,7 +635,7 @@ int domove(void)   /* EXE fa665 */
     /* objects on the floor */
     if (obj_at(newpos) != NULL) {
         nomul(0);
-        if (opt_take_real != 0)
+        if (opt_take != 0)
             pickup();
     }
 
