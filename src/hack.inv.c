@@ -51,11 +51,6 @@ const char *const ring_name[NOBJ] = {
     "gain strength", "increase damage", "protection", "increase hit points"
 };
 
-/* DS:4b50 / 4c6e / 4d10 / 4dc4 : names the player gave with 'call' (NULL = none).
- * DS:4de8: per-otyp "identified" bits: 1 potion, 2 scroll, 4 wand, 8 ring.
- * NEEDS-GLOBAL: declared extern in proto_m8.h, defined here (hack.obj.c/'call' also uses them). */
-unsigned char objknown[20];        /* DS:4de8 */
-
 /* DS:3092 key materials (',' class), indexed by otyp 0..7 */
 static const char *const key_adj[8] = {
     "brass", "kriptonite", "iron", "silver", "glass", "copper", "skeleton", "magic"
