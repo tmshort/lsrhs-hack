@@ -45,9 +45,6 @@
 #define show_cell_lit(p)     newsym(p)            /* EXE fd4cf (m8) */
 #define cell_redraw(p)       show_background(p)   /* EXE fd748 (m8) */
 #define cell_glyph(p)        back_to_glyph(p)     /* EXE fd5eb (m8) */
-/* m8 declares these callbacks as void; m9's prl1 wants int (*)(pos_t): thin wrappers */
-static int cell_unlit_cb(pos_t p) { maybe_unsee(p); return 0; }   /* EXE fd791 */
-static int cell_lit_cb(pos_t p) { newsym(p); return 0; }          /* EXE fd4cf */
 #define apply_line(p, d, cb) prl1(p, d, cb)       /* EXE fe051 (m9) */
 #define unlight_room(p, f)   vision_off(p, f)     /* EXE fe207 (m9) */
 #define light_room_you()     vision_on()          /* EXE fe353 (m9) */
@@ -585,8 +582,8 @@ int domove(void)   /* EXE fa665 */
 
     if (u_blind == 0) {
         if (u_lamps != 0) {
-            apply_line(newpos + u_dir, u_dir, cell_lit_cb);
-            apply_line(oldpos - u_dir, -u_dir, cell_unlit_cb);
+            apply_line(newpos + u_dir, u_dir, newsym);
+            apply_line(oldpos - u_dir, -u_dir, maybe_unsee);
         }
         if ((cell_fl(oldpos) & 0x10) == 0) {
             if ((cell_fl(newpos) & 0x10) == 0) {
@@ -602,8 +599,8 @@ int domove(void)   /* EXE fa665 */
         } else if ((cell_fl(newpos) & 0x10) == 0) {
             unlight_room(oldpos, 1);
             if (u_lamps != 0) {
-                apply_line(newpos - u_dir, -u_dir, cell_lit_cb);
-                apply_line(newpos + u_dir, u_dir, cell_lit_cb);
+                apply_line(newpos - u_dir, -u_dir, newsym);
+                apply_line(newpos + u_dir, u_dir, newsym);
             }
         }
     }
@@ -739,11 +736,11 @@ void room_slide_walls(int ri)   /* EXE fb492 */
             if (m != NULL)
                 mon_crushed(m);
             if ((cell_fl(u_pos) & 0x10) == 0)
-                apply_line(u_pos - adv, -adv, cell_unlit_cb);
+                apply_line(u_pos - adv, -adv, maybe_unsee);
             u_pos += adv;
             fl2 = cell_fl(u_pos);
             if ((fl2 & 0x10) == 0 || (fl2 & 7) == 5)
-                apply_line(u_pos + adv, adv, cell_lit_cb);
+                apply_line(u_pos + adv, adv, newsym);
             if ((cell_fl(u_pos) & 7) < 5) {
                 u_hp = -1;
                 killer = "sliding wall";

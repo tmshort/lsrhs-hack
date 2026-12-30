@@ -3,6 +3,8 @@
  * Renamed from fn_XXXX; see analysis/NOTES_m9.md for the old-name -> new-name table. */
 #ifndef PROTO_M9_H
 #define PROTO_M9_H
+
+typedef void (*cellfn)(pos_t);   /* per-cell callback (for_each_cell, prl1) */
 #include "hack.h"   /* (re-entrant: HACK_H guard) */
 
 /* shop bill entry (shop_bill list): 3 words in the EXE (alloc(6)) */
@@ -18,7 +20,7 @@ void pline(const char *fmt, ...);        /* 0xdb10 top-line message; pline(NULL)
 int  ask_key(const char *accept);        /* 0xde64 was fn_de64: read key, only chars of accept (or ESC) */
 int  getlin(void);                       /* 0xdeb9 was fn_deb9: read line into linebuf, returns end key */
 void swallowed_screen(void);             /* 0xdfe1 was fn_dfe1 */
-void prl1(pos_t p, int delta, int (*fn)(pos_t));  /* 0xe051 was fn_e051: fn(p) + fringe cells for move delta */
+void prl1(pos_t p, int delta, cellfn fn);  /* 0xe051 was fn_e051: fn(p) + fringe cells for move delta */
 void litroom(void);                      /* 0xe191 */
 void vision_off(pos_t p, int redisplay); /* 0xe207 was fn_e207 */
 void lamp_out(void);                     /* 0xe2f9 was fn_e2f9 */
@@ -37,7 +39,6 @@ int  getprice(const struct obj *o);      /* 0xed22 was fn_ed22 */
 
 /* compatibility with the old placeholder names (other modules written against funcs.tsv) */
 void unsee_cell(pos_t p);   /* EXE e63f: a cell is no longer in sight; erase what was shown only while visible */
-typedef void (*cellfn)(pos_t);   /* per-cell callback */
 void for_each_cell(pos_t p1, pos_t p2, cellfn fn);   /* EXE e41c: call fn for every cell of the rectangle p1..p2 */
 
 /* screen layer shared by all modules (the EXE keeps a shadow cursor in scr_x/scr_y, DS:48c2/48c4) */

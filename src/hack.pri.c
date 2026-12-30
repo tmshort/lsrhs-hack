@@ -476,7 +476,7 @@ void swallowed_screen(void)
  * right angles to the move (orthogonal moves) or the two-cell-deep L-shaped fringe
  * (diagonal moves).
  * ===================================================================================== */
-void prl1(pos_t p, int delta, int (*fn)(pos_t))
+void prl1(pos_t p, int delta, cellfn fn)
 {
     fn(p);
     switch (delta) {
