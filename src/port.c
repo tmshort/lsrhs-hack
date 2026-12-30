@@ -189,6 +189,31 @@ void port_putch(int c)
     if (++cur_x >= SCR_COLS) { cur_x = 0; if (cur_y < SCR_ROWS - 1) cur_y++; fputs("\r\n", stdout); }
 }
 void port_puts(const char *s) { while (*s) port_putch((unsigned char)*s++); }
+
+/* The byte of p[0..] (a UTF-8 sequence) in CP437, with its length in *len; -1 if it is not valid UTF-8 or not a
+ * character the game uses.  ASCII maps to itself; of the rest only the high half of CP437 and the smiley (byte 0x01,
+ * the player glyph) are mapped, so the other control codes keep their meaning as control codes. */
+static int utf8_to_cp437(const unsigned char *p, int avail, int *len)
+{
+    int c, l;
+    if (p[0] < 0x80) { *len = 1; return p[0]; }
+    l = (p[0] >= 0xc2 && p[0] <= 0xdf) ? 2 : (p[0] >= 0xe0 && p[0] <= 0xef) ? 3 : 0;
+    if (l == 0 || l > avail) return -1;
+    for (c = 1; c < 256; c = (c == 1) ? 0x80 : c + 1)
+        if ((int)strlen(cp437_utf8[c]) == l && memcmp(cp437_utf8[c], p, l) == 0) { *len = l; return c; }
+    return -1;
+}
+
+int port_text_to_cp437(unsigned char *buf, int n)
+{
+    int i, o, len;
+    for (i = 0; i < n; i += len)                  /* first check that every character converts */
+        if (utf8_to_cp437(buf + i, n - i, &len) < 0)
+            return n;                             /* not UTF-8 (e.g. the original CP437 file): leave it */
+    for (i = o = 0; i < n; i += len)
+        buf[o++] = (unsigned char)utf8_to_cp437(buf + i, n - i, &len);
+    return o;
+}
 void port_cls(void) { fputs("\033[2J\033[H", stdout); cur_x = cur_y = 0; }
 void port_clreol(void) { fputs("\033[K", stdout); }
 static void port_flush(void) { fflush(stdout); }

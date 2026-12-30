@@ -54,6 +54,7 @@ int  port_getkey(void);
 int  port_open(const char *name, int mode);   /* mode 'r','w','a'; returns fd or -1 */
 int  port_close(int fd);
 int  port_read(int fd, void *buf, unsigned n);
+int  port_text_to_cp437(unsigned char *buf, int n); /* UTF-8 text -> CP437 bytes in place (new length); other input unchanged */
 int  port_write(int fd, const void *buf, unsigned n);
 int  port_unlink(const char *name);
 

@@ -1507,24 +1507,29 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
 int dohelp(void)                                   /* EXE f2668 */
 {
     int fd;
-    int eof, lines;
-    char ch = '\n';
+    int eof, lines, len = 0, pos = 0, n;
+    unsigned char ch = '\n', text[16384];
 
     fd = port_open(HACK_HELPFILE, 'r');
     if (fd < 0) {
         pline("Can't open help file!");
         return 0;
     }
+    /* the help file is read whole: it may be the original DOS file (CP437 bytes) or UTF-8 text, so it is
+     * converted to CP437 first, which is what port_putch expects */
+    while (len < (int)sizeof text && (n = port_read(fd, text + len, sizeof text - len)) > 0)
+        len += n;
+    len = port_text_to_cp437(text, len);
     scr_clear();
     eof = 0;
     lines = 0;
     while (eof == 0) {
         do {
-            int n = port_read(fd, &ch, 1);
-            if (n < 1) {
+            if (pos < len) {
+                ch = text[pos++];
+            } else {
                 eof++;
-                if (ch != '\n')
-                    ch = '\n';       /* the EXE would reuse the stale character here */
+                ch = '\n';           /* the EXE would reuse the stale character here */
             }
             port_putch(ch);
         } while (ch != '\n');
