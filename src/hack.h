@@ -363,7 +363,6 @@ extern const unsigned short attk_tab[ATTK_TAB_LEN];      /* DS:1fa4.., word inde
 static inline int attk_index(const struct permonst *pm) { return ((int)pm->attk - ATTK_BASE) / 2; }
 extern const char *const trapname[10];
 extern const char *const foodname[11];
-extern const char *const potion_app_init[NOBJ], *const scroll_app_init[NOBJ], *const wand_app_init[NOBJ], *const ring_app_init[NOBJ];  /* unshuffled DS tables */
 
 /* ---- library replacements (port.c) ---- */
 int  rn2(int n);          /* LFSR, bit-exact with EXE f616 */
