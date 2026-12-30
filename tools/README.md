@@ -38,7 +38,7 @@ Test hooks (compiled into `hack_test` only, selected by environment variables): 
 | `smoke.py`, `par.sh`, `runseeds.sh` | Random-key runs of `./hack` (or a sanitizer build) in a pty, reporting crashes. |
 | `fuzzlevels.sh`, `levtest.c` | Start at depth N with many hit points (`make fuzz`); stress the level generator (`make levtest`). |
 | `asanreplay.py FILE.keys` | Replays a recorded session under `./hack_tasan` (build: see below) and prints any sanitizer report. |
-| `savetest.py` | Save and restore round trip.  Intermittently fails, see `analysis/NOTES_integration.md`. |
+| `savetest.py` | Save and restore round trip: play, save with `S`, restart, compare the status line.  Needs pyte (`.venv/bin/python tools/savetest.py ./hack SEED`, with `data/moves` copied to `run/moves`); prints MATCH, MISMATCH or SKIP (the character died first). |
 
 Sanitizer build with the test hooks: `make OBJDIR=obj_tasan BIN=hack_tasan CFLAGS="-std=c99 -O1 -g -DHACK_TESTHOOKS -fsanitize=address,undefined" hack_tasan`.
 

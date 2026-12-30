@@ -59,9 +59,10 @@ fuzz and level-generation tests listed at the end.
 - Several flag-bit and global names are still guesses (`GUESS` in the comments, details in NOTES_m*.md).
 - Library routines replaced by libc/port (not reconstructed): Lattice startup, stdio, long arithmetic.
 - `shell` ('!') runs `$SHELL`; DOS ran COMMAND.COM.
-- `tools/savetest.py` fails intermittently (a "MISMATCH" or "save did not exit" in roughly one run in six, also on
-  commits made before the renaming work).  The test sends random keys and seeds the game from the clock, so a
-  failure is not reproducible from the seed; the cause is not known.  Worth investigating before trusting save files.
+- Save and restore are checked only by `tools/savetest.py` (play, save, restore, compare the status line), not against
+  the EXE.  That test used to fail about one run in four; the cause was in the test, not in the save code: `bot()`
+  redraws only the status fields that changed, so the last complete status line in the output was often stale.  It now
+  reads the rendered screen (24 runs: 21 match, 3 skipped because the character died first, 0 failures).
 - The analysis tables (`analysis/names.tsv`, `funcs.tsv`, `globals.tsv`, `decomp.c`, `functions2.txt`) use the
   original placeholder names (`fn_XXXX`, `gv_XXXX`) and the EXE's addresses; they are a record of the analysis,
   not of the current source names.  Use the `EXE fXXXX` comments in `src/` to map between the two.

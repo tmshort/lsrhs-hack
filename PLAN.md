@@ -14,8 +14,8 @@ Not yet done:
 - Behaviour that the recorded sessions do not reach (shops other than the starting shop, most wand/ring/scroll
   effects, long games).  The next step is more and smarter sessions (`tools/bot.py` explores and fights but does
   not use items on purpose) and a wider regression set.
-- `tools/savetest.py` fails about one run in six (also before the cleanup).  Cause unknown; investigate before
-  trusting save files.
+- Save/restore is only tested by a round trip of the status line (`tools/savetest.py`), not against the EXE (whose
+  save files are dumps of its 16-bit data segment).
 - Remaining `/* GUESS */` names for flag bits and a few globals (grep the source).
 - Build and test on Linux (only macOS has been used).
 - Save files use a portable format and are not compatible with the DOS program.
