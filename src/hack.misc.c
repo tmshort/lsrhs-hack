@@ -247,7 +247,7 @@ void savelev(void)
     roomidx = 0;
     if (shop_room >= rooms && shop_room < rooms + MAXROOM)
         roomidx = 1 + (int)(shop_room - rooms);
-    wr16(fd, gv_4772);
+    wr16(fd, shop_markup);
     wr16(fd, roomidx);                           /* DS:4774: shop room */
     wr16(fd, shopkeeper != NULL);                   /* DS:4776: shopkeeper (saved first below) */
     wr16(fd, shk_pos);               /* DS:4778: shop door position */
@@ -420,7 +420,7 @@ void getlev(void)
         for (k = 0; k < 7; k++) r->w[k] = rd16(fd);
         r->fl = rd16(fd);
     }
-    gv_4772 = rd16(fd);
+    shop_markup = rd16(fd);
     roomidx = rd16(fd);
     shop_room = roomidx > 0 ? &rooms[roomidx - 1] : NULL;
     have_shk = rd16(fd);

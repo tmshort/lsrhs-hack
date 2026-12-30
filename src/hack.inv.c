@@ -103,7 +103,6 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
 #define OF_KNOWN    0x100
 #define OF_NEG      0x200
 
-#define BILL_HEAD() ((struct bill *)gv_477e)
 
 /* generic list node: every list in the game starts {next, pos} (EXE f546 walks them) */
 
@@ -520,7 +519,7 @@ void useup(struct obj *obj)   /* EXE fc5ab */
         return;
 
     /* unpaid stack: move one item's price from the bill entry to a new "used up" entry */
-    for (b = BILL_HEAD(); b != NULL && b->obj != obj; b = b->next)
+    for (b = shop_bill; b != NULL && b->obj != obj; b = b->next)
         ;
     if (b == NULL)
         return;                           /* GUESS: EXE would dereference NULL */
@@ -537,10 +536,10 @@ void useup(struct obj *obj)   /* EXE fc5ab */
             b->price = 3;
     }
     nb = alloc(sizeof(struct bill));
-    nb->next = BILL_HEAD();
+    nb->next = shop_bill;
     nb->obj = copy;
     nb->price = per;
-    gv_477e = (struct obj *)nb;
+    shop_bill = nb;
 }
 
 /* ------------------------------------------------------------------------------------
@@ -631,10 +630,10 @@ void listinv(const char *let)   /* EXE fcc93 */
         }
     }
 
-    if (gv_477e == NULL)
+    if (shop_bill == NULL)
         return;
     total = 0;
-    for (b = BILL_HEAD(); b != NULL; b = b->next) {
+    for (b = shop_bill; b != NULL; b = b->next) {
         if ((b->obj->ofl & OF_UNPAID) == 0) {
             if (total == 0) {
                 cornline("");

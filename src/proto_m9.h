@@ -5,7 +5,7 @@
 #define PROTO_M9_H
 #include "hack.h"   /* (re-entrant: HACK_H guard) */
 
-/* shop bill entry (gv_477e list): 3 words in the EXE (alloc(6)) */
+/* shop bill entry (shop_bill list): 3 words in the EXE (alloc(6)) */
 struct bill {
     struct bill *next;       /* +0 */
     struct obj *obj;         /* +2 */

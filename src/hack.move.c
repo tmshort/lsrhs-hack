@@ -31,9 +31,7 @@
 #define moved_flag     gv_4852   /* DS:4852 set once the first step of a command succeeded */
 #define moving         gv_484e   /* DS:484e nonzero: the turn is used up (monsters move) */
 
-#define shop_leave     gv_4772   /* DS:4772 first word of level trailer; set to -1 when leaving unpaid */
 #define last_key       gv_48ce   /* DS:48ce last key typed */
-#define shop_goods     gv_477e   /* DS:477e list of objects the shopkeeper is owed for */
 
 /* hack.h swapped these three: option 'passgo' lives at DS:4854, 'take' at DS:4858 (see f5012). */
 #define opt_passgo_real opt_passgo    /* DS:4854 */
@@ -376,9 +374,9 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
             pline("You feel strangely happy to be out of this room.");
         } else if (rtype == ROOM_SHOP) {
             u_inshop = 0;
-            if (shop_goods != 0) {
+            if (shop_bill != 0) {
                 pline("You escaped without paying!");
-                shop_leave = -1;
+                shop_markup = -1;
                 shop_forget_debt();
             }
         }

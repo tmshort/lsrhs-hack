@@ -226,13 +226,13 @@ struct gen * fgold;
 struct gen * ftrap;
 struct obj * fobj;
 struct room rooms[MAXROOM];
-int gv_4772;
+int shop_markup;
 struct room * shop_room;
 struct monst * shopkeeper;
 pos_t shk_pos;
 const char * shk_name;
 const char * shk_type;
-struct obj * gv_477e;
+struct bill *shop_bill;
 /* DS image: slot 0 = hunger (EXE 5414) due on turn 1000, slot 1 = HP regeneration (EXE 5500) due on turn 20 */
 void gethungry(void);
 void regen_hp(void);

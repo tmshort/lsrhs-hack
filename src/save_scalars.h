@@ -6,7 +6,7 @@ static int *const save_scalars[] = {
     (int *)&gv_1774,
     (int *)&xupstair,
     (int *)&xdnstair,
-    (int *)&gv_4772,
+    (int *)&shop_markup,
     (int *)&shk_pos,
     (int *)&u_adornment,
     (int *)&redraw_flags,

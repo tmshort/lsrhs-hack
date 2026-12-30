@@ -50,8 +50,6 @@
 
 /* aliases for the DS globals declared in hack.h under placeholder names */
 
-#define shop_debt   gv_4772          /* shopper's "grudge"/surcharge counter, -1 = robbed */
-
 static const char more_str[] = "--More--";                       /* DS:4e8e */
 static const char hunger_name_ok[] = "        ";                 /* DS:34ce */
 static const char *const hunger_text[4] = {                      /* DS:34f2 */
@@ -108,8 +106,6 @@ static void scr_printf(const char *fmt, ...)
 
 /* ------------------------------------------------------------------ list / room helpers */
 /* shop_room is the shop's room (hack.h types it as a monster pointer) */
-static struct bill *bill_head(void) { return (struct bill *)gv_477e; }
-static void set_bill_head(struct bill *b) { gv_477e = (struct obj *)b; }
 
 /* ------------------------------------------------------------------ calls into m8 (display layer) */
 static void c_fix_new(pos_t p);
@@ -706,9 +702,9 @@ void put_gold_at(pos_t p)
 }
 
 /* =====================================================================================
- * Shop code.  shopkeeper = shopkeeper, shop_room = shop room (struct room *), gv_4772 = debt /
- * grudge counter (-1 = player robbed the shop), gv_477e = bill list, gv_477a = shopkeeper
- * name.  room.w[0] = the shop door cell, room.w[6] = "bill open" flag.
+ * Shop code.  shopkeeper = shopkeeper, shop_room = shop room (struct room *), shop_markup = debt /
+ * grudge counter (-1 = player robbed the shop), shop_bill = bill list, the shopkeeper's
+ * name is in shk_name.  room.w[0] = the shop door cell, room.w[6] = "bill open" flag.
  * ===================================================================================== */
 
 /* EXE f e73a: the player left the shop with unpaid goods.  Drop the bill (the objects that
@@ -717,7 +713,7 @@ void shop_walk_out(void)
 {
     struct bill *b, *next;
 
-    for (b = bill_head(); b != NULL; b = next) {
+    for (b = shop_bill; b != NULL; b = next) {
         next = b->next;
         if ((b->obj->ofl & OFL_UNPAID) == 0)
             free(b->obj);
@@ -725,7 +721,7 @@ void shop_walk_out(void)
             b->obj->ofl &= (unsigned short)~OFL_UNPAID;
         free(b);
     }
-    set_bill_head(NULL);
+    shop_bill = NULL;
     for (struct obj *fo = fobj; fo != NULL; fo = fo->nobj)
         fo->ofl &= (unsigned short)~OFL_UNPAID;      /* floor objects (DS:4608) lose the unpaid mark */
     if (shopkeeper != NULL)
@@ -795,16 +791,16 @@ void subfrombill(struct obj *o)
 {
     struct bill *b, *prev = NULL;
 
-    for (b = bill_head(); b != NULL; prev = b, b = b->next)
+    for (b = shop_bill; b != NULL; prev = b, b = b->next)
         if (b->obj == o)
             break;
     if (b == NULL)
         return;
     if (prev == NULL)
-        set_bill_head(b->next);
+        shop_bill = b->next;
     else
         prev->next = b->next;
-    if (bill_head() == NULL)
+    if (shop_bill == NULL)
         shop_room->w[6] = 0;
     if ((o->ofl & OFL_UNPAID) == 0)
         free(o);
@@ -825,16 +821,16 @@ void addtobill(struct obj *o)
         return;
     }
     b = (struct bill *)alloc(sizeof *b);
-    b->next = bill_head();
-    set_bill_head(b);
+    b->next = shop_bill;
+    shop_bill = b;
     r = shop_room;
     if ((levl[r->w[0]].fl & CF_TYPE) == 4)
         r->w[6] = 1;
     b->obj = o;
     price = (unsigned short)getprice(o);
-    if (shop_debt == -1)
+    if (shop_markup == -1)
         price = (unsigned short)(price + 10000);
-    price = (unsigned short)(price + (price >> 2) + dlevel * 5 + shop_debt);
+    price = (unsigned short)(price + (price >> 2) + dlevel * 5 + shop_markup);
     b->price = price;
     o->ofl |= OFL_UNPAID;
 }
@@ -846,7 +842,7 @@ void sellobj(struct obj *o)
     unsigned short offer;
     int c;
 
-    if ((levl[u_pos].fl & CF_TYPE) != 7 || u_room != roomat(shk->mpos) || shop_debt == -1) {
+    if ((levl[u_pos].fl & CF_TYPE) != 7 || u_room != roomat(shk->mpos) || shop_markup == -1) {
         if ((o->ofl & OFL_UNPAID) == 0)
             o->ofl |= OFL_UNPAID;
         else
@@ -862,7 +858,7 @@ void sellobj(struct obj *o)
         o->ofl |= OFL_UNPAID;
         return;
     }
-    offer = (unsigned short)(getprice(o) - shop_debt);
+    offer = (unsigned short)(getprice(o) - shop_markup);
     if (SHK_MOOD(shk) == 0)
         offer = (unsigned short)(offer - (short)offer / 3);
     if ((short)offer < 2)
@@ -877,8 +873,8 @@ void sellobj(struct obj *o)
           (o->olet == '[' || OBJ_LOW6(o) < 2) ? "it" : "them");
     c = ask_key(yn_keys);
     if (c == 'y' || c == 'Y') {
-        if (shop_debt > 10)
-            shop_debt -= 10;
+        if (shop_markup > 10)
+            shop_markup -= 10;
         if (SHK_MOOD(shk) == 0 && rn2(3) != 0) {
             SHK_SET_CALM(shk);
             pline("%s calms down.", shk_name);
@@ -888,7 +884,7 @@ void sellobj(struct obj *o)
         redraw_flags |= 2;
     } else {
         o->ofl |= OFL_UNPAID;
-        shop_debt += dlevel * 6;
+        shop_markup += dlevel * 6;
     }
 }
 
@@ -910,8 +906,8 @@ void dopay(void)
         nomul(0);
         return;
     }
-    if (bill_head() != NULL) {
-        for (b = bill_head(); b != NULL; b = next) {
+    if (shop_bill != NULL) {
+        for (b = shop_bill; b != NULL; b = next) {
             unsigned short price = b->price;
             struct obj *o = b->obj;
             unsigned short saved;
@@ -928,7 +924,7 @@ void dopay(void)
                     o->ofl |= OFL_UNPAID;
                 pline(linebuf);
                 if (b->price > 10) {
-                    shop_debt++;
+                    shop_markup++;
                     b->price = (unsigned short)(b->price - 10);
                 }
             } else {
@@ -944,15 +940,15 @@ void dopay(void)
                 pline(linebuf);
                 c = ask_key(yn_keys);
                 if (c == 'y' || c == 'Y') {
-                    if (shop_debt > 10)
-                        shop_debt -= 10;
+                    if (shop_markup > 10)
+                        shop_markup -= 10;
                     subfrombill(o);
                     u_gold -= price;
                     SHK_GOLD(shk) += price;
                     redraw_flags |= 2;
                     SHK_SET_CALM(shk);
                 } else {
-                    shop_debt += dlevel * 6;
+                    shop_markup += dlevel * 6;
                     if (c == 0x1b)
                         return;
                 }
@@ -985,7 +981,7 @@ void dopay(void)
         redraw_flags |= 2;
         pline("To calm %s down, you give him %s gp.", shk_name, what);
     }
-    if (rn2(3) == 0 || shop_debt == -1) {
+    if (rn2(3) == 0 || shop_markup == -1) {
         pline("He is still angry.");
     } else {
         pline("%s calms down.", shk_name);

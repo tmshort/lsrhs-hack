@@ -191,10 +191,10 @@ int port_savegame(void)
         wstr(t->msg);
         w32(t->flagp ? scalar_index(t->flagp) : -1);
     }
-    for (n = 0, b = (struct bill *)gv_477e; b != NULL; b = b->next)
+    for (n = 0, b = shop_bill; b != NULL; b = b->next)
         n++;
     w32(n);
-    for (b = (struct bill *)gv_477e; b != NULL; b = b->next) {
+    for (b = shop_bill; b != NULL; b = b->next) {
         w32(obj_index(invent, b->obj));
         w32(b->price);
     }
@@ -282,7 +282,7 @@ int lib_check_savefile(void)
         flag = r32();
         timers[i].flagp = (flag >= 0 && (size_t)flag < N_SAVE_SCALARS) ? save_scalars[flag] : NULL;
     }
-    gv_477e = NULL;
+    shop_bill = NULL;
     n = r32();
     {
         struct bill *last = NULL;
@@ -291,7 +291,7 @@ int lib_check_savefile(void)
             b->obj = obj_at_index(invent, r32());
             b->price = (unsigned short)r32();
             if (b->obj == NULL) { free(b); continue; }
-            if (last == NULL) gv_477e = (struct obj *)b; else last->next = b;
+            if (last == NULL) shop_bill = b; else last->next = b;
             last = b;
         }
     }

@@ -835,7 +835,7 @@ void mklev(void)
     shop_door = 0;
     shop_room = NULL;
     shopkeeper = NULL;
-    gv_4772 = 0;
+    shop_markup = 0;
     nroom = 0;
     u_pos = 0;
 

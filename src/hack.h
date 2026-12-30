@@ -151,13 +151,14 @@ extern struct gen * fgold;  /* DS:4604 gold pile list head (6-byte nodes: next,p
 extern struct gen * ftrap;  /* DS:4606 M trap list head (look: names via trapname[]) */
 extern struct obj * fobj;  /* DS:4608 floor object list head (addobj merges here) */
 extern struct room rooms[MAXROOM];  /* DS:460a H 15 rooms x 0x18 bytes (written to level file with 0x168 bytes) */
-extern int gv_4772;  /* DS:4772 L first word of level-file trailer (saved with rooms) */
+extern int shop_markup;  /* DS:4772 price surcharge accumulated while shopping; -1 = you robbed the shop */
 extern struct room * shop_room;  /* DS:4774 room of the current shop (NULL if none) */
 extern struct monst * shopkeeper;  /* DS:4776 shopkeeper of the current shop */
 extern pos_t shk_pos;  /* DS:4778 shop door position (a cell, not a pointer) */
 extern const char * shk_name;  /* DS:477a M 'Welcome to %s's %s.' arg1 = shopkeeper name */
 extern const char * shk_type;  /* DS:477c M 'Welcome to %s's %s.' arg2 = shop type name */
-extern struct obj * gv_477e;  /* DS:477e L list head iterated in shop code */
+struct bill;
+extern struct bill *shop_bill;  /* DS:477e list of the items you owe for */
 extern struct timer timers[NTIMER];  /* DS:4780 H 20 timer slots x 10 bytes, scanned each turn by main_loop */
 extern unsigned char objknown[20];  /* DS:4de8 1 potion, 2 scroll, 4 wand, 8 ring identified */
 #define objdisc objknown

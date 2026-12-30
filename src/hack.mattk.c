@@ -908,7 +908,7 @@ int shopkeeper_hook(int when)
     if (((mtmp->mb5 & MB5_KIND_MASK) >> 2) != KIND_SHOPKEEPER)
         return m_goal();
     door = shk_pos;
-    if (gv_477e != 0)
+    if (shop_bill != 0)
         return door;
     if (levl[door + 24].scrsym == DOOR_GLYPH) return door + 24;
     if (levl[door - 22].scrsym == DOOR_GLYPH) return door - 22;
