@@ -162,9 +162,6 @@ static const struct permonst *template_from_index(int i)
     return NULL;
 }
 
-static struct obj *get_minvent(const struct monst *m) { return m->minvent; }
-static void set_minvent(struct monst *m, struct obj *p) { m->minvent = p; }
-
 /* write one inventory item of a monster (6 bytes in this format); olet==0 is the terminator */
 static void write_item(int fd, const struct obj *o)
 {
@@ -196,9 +193,9 @@ void savemon(int fd, struct monst *m)
     wr16(fd, m->mhp);
     wr16(fd, m->orig_hp);
     wr16(fd, m->mw1c);
-    wr16(fd, get_minvent(m) != NULL);            /* inventory follows? */
-    if (get_minvent(m) != NULL) {
-        for (o = get_minvent(m); o; o = next) {
+    wr16(fd, m->minvent != NULL);            /* inventory follows? */
+    if (m->minvent != NULL) {
+        for (o = m->minvent; o; o = next) {
             next = o->nobj;
             write_item(fd, o);
             free(o);
@@ -365,7 +362,7 @@ struct monst *restmon(int fd, unsigned elapsed)
                 *n = it;
                 inv = n;
             }
-            set_minvent(&rec, inv);
+            rec.minvent = inv;
         }
 
         missing = (unsigned short)(rec.orig_hp - rec.mhp);
