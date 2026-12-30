@@ -239,12 +239,13 @@ struct bill {
 };
 extern struct bill *shop_bill;  /* DS:477e list of the items you owe for */
 extern struct timer timers[NTIMER];  /* DS:4780 H 20 timer slots x 10 bytes, scanned each turn by main_loop */
-extern const char *const potion_name[18];   /* DS:2d22  the real names of the 18 potion types ... */
-extern const char *const scroll_name[18];   /* DS:2df8  ... scroll types */
-extern const char *const wand_name[18];     /* DS:2ebc  ... wand types */
-extern const char *const ring_name[18];     /* DS:2fcc  ... ring types, e.g. "regeneration" */
+#define NOBJ 18             /* object types per class (potions, scrolls, wands, rings) */
+extern const char *const potion_name[NOBJ];   /* DS:2d22  the real names of the 18 potion types ... */
+extern const char *const scroll_name[NOBJ];   /* DS:2df8  ... scroll types */
+extern const char *const wand_name[NOBJ];     /* DS:2ebc  ... wand types */
+extern const char *const ring_name[NOBJ];     /* DS:2fcc  ... ring types, e.g. "regeneration" */
 extern unsigned char objknown[20];  /* DS:4de8 1 potion, 2 scroll, 4 wand, 8 ring identified */
-extern char *called_potion[18], *called_scroll[18], *called_wand[18], *called_ring[18];  /* DS:4b50,4c6e,4d10,4dc4 names given with 'call' */
+extern char *called_potion[NOBJ], *called_scroll[NOBJ], *called_wand[NOBJ], *called_ring[NOBJ];  /* DS:4b50,4c6e,4d10,4dc4 names given with 'call' */
 extern int u_adornment;  /* DS:48c0 ring-effect slot for ring type 13 */
 extern unsigned redraw_flags;  /* DS:4848 M bit flags OR'd by almost every command: 4,8,0x20,0x24,0xcc etc.; d8b5 (bot) runs when nonzero */
 extern int topl_state;  /* DS:484a top line: 0 idle, 1 shown, 2 --More-- pending, 3 in use */
@@ -323,10 +324,10 @@ extern char levelname[30];  /* DS:48dc H buffer starting 'level.' (file name; 'l
 extern char linebuf[512];  /* DS:48fa M formatted message / object-name buffer (to 0x4972) */
 extern int dirs[9];  /* DS:4972 H 9-int direction deltas in cell index units: n,ne,e,se,s,sw,w,nw,0 */
 extern const char * trapname_p[10];  /* DS:4a0a H 10 pointers to trap names (' trapdoor', ' water trap', ...) */
-extern const char * potion_app_p[18];  /* DS:4b2c H 18 pointers: unidentified potion appearances (shuffled at start) */
-extern const char * scroll_app_p[18];  /* DS:4c4a H 18 pointers: scroll labels (shuffled) */
-extern const char * wand_app_p[18];  /* DS:4cec H wand materials (shuffled) */
-extern const char * ring_app_p[18];  /* DS:4da0 H ring gems (shuffled) */
+extern const char * potion_app_p[NOBJ];  /* DS:4b2c H 18 pointers: unidentified potion appearances (shuffled at start) */
+extern const char * scroll_app_p[NOBJ];  /* DS:4c4a H 18 pointers: scroll labels (shuffled) */
+extern const char * wand_app_p[NOBJ];  /* DS:4cec H wand materials (shuffled) */
+extern const char * ring_app_p[NOBJ];  /* DS:4da0 H ring gems (shuffled) */
 extern int nroom;  /* DS:4dfc M number of rooms (saved in level file) */
 extern const char * killer;  /* DS:4dfe M death cause string pointer: 'died'/'quit'/'escaped' */
 extern int hack_version_major;  /* DS:4f52 version number printed by the version command */
@@ -343,7 +344,7 @@ extern struct permonst mon_extra[3];   /* [0] vampire bat, [1] shopkeeper, [2] g
 extern const unsigned short attk_tab[];      /* DS:1fa4.., word index = (DS offset-0x1fa4)/2 */
 extern const char *const trapname[10];
 extern const char *const foodname[11];
-extern const char *const potion_app_init[18], *const scroll_app_init[18], *const wand_app_init[18], *const ring_app_init[18];  /* unshuffled DS tables */
+extern const char *const potion_app_init[NOBJ], *const scroll_app_init[NOBJ], *const wand_app_init[NOBJ], *const ring_app_init[NOBJ];  /* unshuffled DS tables */
 
 /* ---- library replacements (port.c) ---- */
 int  rn2(int n);          /* LFSR, bit-exact with EXE f616 */

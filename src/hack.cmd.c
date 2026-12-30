@@ -91,7 +91,7 @@ static const char *const hunger_text[6] = {
 };
 
 /* scroll "vanishes" difficulty table (DS:3449, indexed by scroll otyp) */
-static const unsigned char scroll_cost[18] = {
+static const unsigned char scroll_cost[NOBJ] = {
     7, 9, 1, 1, 6, 9, 6, 6, 6, 6, 1, 7, 7, 6, 9, 7, 5, 1
 };
 

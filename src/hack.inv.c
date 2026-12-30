@@ -29,7 +29,6 @@ static void refresh_floor_cb(pos_t p);
  * Object-class data tables (DS images, decoded)
  * ---------------------------------------------------------------------------------- */
 
-#define NOBJ 18
 
 /* DS:2d22 potion names (known), DS:2df8 scroll names, DS:2ebc wand names, DS:2fcc ring names */
 const char *const potion_name[NOBJ] = {
@@ -88,10 +87,10 @@ static const int food_wt[11]   = { 40, 20, 3, 2, 10, 3, 3, 3, 3, 5, 2 };
 static const int class_prob[10] = { 13, 10, 8, 16, 16, 15, 5, 2, 13, 2 };           /* DS:3410 */
 static const char class_chars[10] = { ')', '*', '[', '!', '?', '%', '/', '=', '"', ',' }; /* DS:3424 */
 static const unsigned char armor_prob[9]   = { 20, 0, 16, 15, 14, 13, 11, 10, 1 };  /* DS:342e */
-static const unsigned char potion_prob[18] = { 10, 1, 1, 1, 1, 7, 8, 10, 5, 7, 7, 8, 8, 6, 6, 5, 4, 5 }; /* DS:3437 */
-static const unsigned char scroll_prob[18] = { 7, 9, 1, 1, 6, 9, 6, 6, 6, 6, 1, 7, 7, 6, 9, 7, 5, 1 };   /* DS:3449 */
+static const unsigned char potion_prob[NOBJ] = { 10, 1, 1, 1, 1, 7, 8, 10, 5, 7, 7, 8, 8, 6, 6, 5, 4, 5 }; /* DS:3437 */
+static const unsigned char scroll_prob[NOBJ] = { 7, 9, 1, 1, 6, 9, 6, 6, 6, 6, 1, 7, 7, 6, 9, 7, 5, 1 };   /* DS:3449 */
 static const unsigned char food_prob[11]   = { 50, 20, 3, 5, 5, 3, 3, 3, 3, 3, 2 };  /* DS:345b */
-static const unsigned char ring_prob[18]   = { 6, 7, 7, 8, 2, 2, 5, 9, 5, 8, 2, 3, 2, 6, 7, 7, 7, 7 };   /* DS:3466 */
+static const unsigned char ring_prob[NOBJ]   = { 6, 7, 7, 8, 2, 2, 5, 9, 5, 8, 2, 3, 2, 6, 7, 7, 7, 7 };   /* DS:3466 */
 static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };         /* DS:3478 */
 
 /* ------------------------------------------------------------------------------------
