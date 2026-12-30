@@ -32,33 +32,32 @@
 /* ------------------------------------------------------------------------------------
  * Special-function dispatch (replaces the EXE's near-pointer calls)
  * ------------------------------------------------------------------------------------ */
-/* The handler for an EXE code offset in the attack table.  Monster hooks and attack effects are looked up by
- * mattk_fn_from_code() (hack.mattk.c); the table also holds the four room timers (hack.move.c) in its first
- * words, which a monster's special-function slot can read as well. */
-static anyfn_t attk_fn_lookup(unsigned code)
-{
-    switch (code) {
-    case 0xb839: return (anyfn_t)room_explode;
-    case 0xb93c: return (anyfn_t)room_boulder;
-    case 0xba2e: return (anyfn_t)room_summon;
-    case 0xb492: return (anyfn_t)room_slide_walls;
-    default:     return (anyfn_t)mattk_fn_from_code((unsigned short)code);
-    }
-}
-
-/* call the monster's special function (word preceding its attack list) with selector sel */
+/* Call the monster's special function (the word before its attack list in attk_tab) with selector sel.  The
+ * first four words of the table are the room-timer functions (hack.move.c), which a monster whose list comes
+ * right after them reads as its special function; they are called with sel as the room index, as the EXE did. */
 static int call_special(const struct monst *m, int sel)
 {
-    anyfn_t fn = attk_fn_lookup(attk_tab[attk_index(&m->mdat) - 1]);
-    return fn ? ((int (*)(int))fn)(sel) : 0;
+    unsigned code = attk_tab[attk_index(&m->mdat) - 1];
+    mattk_fn_t fn;
+
+    switch (code) {
+    case 0xb839: room_explode(sel);      return 0;
+    case 0xb93c: room_boulder(sel);      return 0;
+    case 0xba2e: room_summon(sel);       return 0;
+    case 0xb492: room_slide_walls(sel);  return 0;
+    default:
+        break;
+    }
+    fn = mattk_fn_from_code((unsigned short)code);
+    return fn ? fn(sel) : 0;
 }
 
-/* call an effect function given by its code offset, no argument */
+/* call an attack-effect function given by its code offset (an effect ignores its argument) */
 static void call_effect(unsigned code)
 {
-    anyfn_t fn = attk_fn_lookup(code);
+    mattk_fn_t fn = mattk_fn_from_code((unsigned short)code);
     if (fn)
-        ((int (*)(void))fn)();
+        fn(0);
 }
 
 /* ------------------------------------------------------------------------------------

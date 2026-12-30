@@ -76,7 +76,7 @@ static void call_special_attack(struct monst *m)
     mattk_fn_t hook = mattk_hook_of(m);
     mtmp = m;
     if (hook != NULL)
-        ((int (*)(int))hook)(1);
+        hook(1);
 }
 
 /* fight_target holds the fight target; make sure it still names a live monster. */

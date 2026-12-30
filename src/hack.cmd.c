@@ -1390,7 +1390,7 @@ static void call_gaze_hook(struct monst *m, int when)
     mattk_fn_t fn = mattk_fn_from_code(code);
     if (fn != NULL) {
         mtmp = m;
-        ((int (*)(int))fn)(when);
+        fn(when);
     }
 }
 

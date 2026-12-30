@@ -131,7 +131,7 @@ static int pickpocket_init(int when)
 }
 
 /* EXE f9069: attack effect -- steal some gold, then teleport away */
-static int steal_gold_effect(void)
+static int steal_gold_effect(int unused_when UNUSED)
 {
     unsigned amount;
 
@@ -208,7 +208,7 @@ static int evil_eye_hook(int when)
 }
 
 /* EXE f92bf: attack effect -- purr paralyses you */
-static int purr_paralyze_effect(void)
+static int purr_paralyze_effect(int unused_when UNUSED)
 {
     if (multi >= 0) {
         if (rn2(3) == 0) {
@@ -232,7 +232,7 @@ static int orc_archer_hook(int when)
 }
 
 /* EXE f933d: yellow light explodes and blinds you */
-static int yellow_light_effect(void)
+static int yellow_light_effect(int unused_when UNUSED)
 {
     if ((LEVL(mtmp->mpos).fl & CF_CANSEE) == 0) {
         pline("You hear a funny popping noise.");
@@ -246,7 +246,7 @@ static int yellow_light_effect(void)
 }
 
 /* EXE f938f: attack effect -- temporary strength loss */
-static int weaken_effect(void)
+static int weaken_effect(int unused_when UNUSED)
 {
     if (u_poison_res == 0) {
         if (rn2(2) == 0) {
@@ -259,7 +259,7 @@ static int weaken_effect(void)
 }
 
 /* EXE f93da: attack effect -- steal an object, then teleport away */
-static int steal_object_effect(void)
+static int steal_object_effect(int unused_when UNUSED)
 {
     if (invent != NULL) {
         if (rn2(3) != 0) {
@@ -300,7 +300,7 @@ static int stalactoid_hook(int when)
 }
 
 /* EXE f94fc: attack effect -- electric shock */
-static int shock_effect(void)
+static int shock_effect(int unused_when UNUSED)
 {
     int dmg;
     if (rn2(2) == 0) {
@@ -335,14 +335,14 @@ static int blob_split_hook(int when)
 }
 
 /* EXE f959c: attack effect -- digest you (damage 5, dies at 6th turn) */
-static int digest_effect(void)
+static int digest_effect(int unused_when UNUSED)
 {
     youswld("%s%s digests you!", 5, 6);   /* EXE f89e5: engulfed-damage step */
     return 0;
 }
 
 /* EXE f95b2: attack effect -- swallow you */
-static int swallow_effect(void)
+static int swallow_effect(int unused_when UNUSED)
 {
     justswld("%s%s swallows you!");        /* EXE f8995: engulf you */
     return 0;
@@ -367,7 +367,7 @@ static int cockatrice_self_stone(int when)
 }
 
 /* EXE f9600: attack effect -- touch of stoning / "drugged out" effects */
-static int cockatrice_touch_effect(void)
+static int cockatrice_touch_effect(int unused_when UNUSED)
 {
     if (u_magic_prot == 0) {
         if (rn2(4) != 0) {
@@ -428,7 +428,7 @@ static int ghost_hook(int when)
 }
 
 /* EXE f979f: attack effect -- touch paralyses you */
-static int touch_paralyze_effect(void)
+static int touch_paralyze_effect(int unused_when UNUSED)
 {
     if (rn2(6) == 0 && u_magic_prot == 0 && multi >= 0) {
         monnam("%s%s's touch has paralyzed you!", mtmp);
@@ -439,7 +439,7 @@ static int touch_paralyze_effect(void)
 }
 
 /* EXE f97ec: killer bee sting */
-static int bee_sting_effect(void)
+static int bee_sting_effect(int unused_when UNUSED)
 {
     if (rn2(6) == 0)
         poisoned("bee's sting");
@@ -447,7 +447,7 @@ static int bee_sting_effect(void)
 }
 
 /* EXE f980d: viper bite */
-static int viper_bite_effect(void)
+static int viper_bite_effect(int unused_when UNUSED)
 {
     if (rn2(7) == 0)
         poisoned("viper's bite");
@@ -455,7 +455,7 @@ static int viper_bite_effect(void)
 }
 
 /* EXE f982e: ice ball explodes (cold damage) */
-static int ice_ball_explode_effect(void)
+static int ice_ball_explode_effect(int unused_when UNUSED)
 {
     unsigned lev;
     int dice, dmg;
@@ -481,7 +481,7 @@ static int ice_ball_explode_effect(void)
 }
 
 /* EXE f98b9: attack effect -- bear hug */
-static int crush_effect(void)
+static int crush_effect(int unused_when UNUSED)
 {
     int dmg = d(2, 8);
     u_hp -= dmg;
@@ -491,7 +491,7 @@ static int crush_effect(void)
 }
 
 /* EXE f98e4: attack effect -- grab you */
-static int grab_effect(void)
+static int grab_effect(int unused_when UNUSED)
 {
     int dmg;
     if (u_stuck == NULL) {
@@ -505,7 +505,7 @@ static int grab_effect(void)
 }
 
 /* EXE f9925: attack effect -- rust your armor */
-static int rust_effect(void)
+static int rust_effect(int unused_when UNUSED)
 {
     if (u_magic_prot == 0) {
         if (rn2(5) == 0)
@@ -534,7 +534,7 @@ static int teleporter_hook(int when)
 }
 
 /* EXE f99a9: attack effect -- 1 in 5 chance of changing level */
-static int level_change_effect(void)
+static int level_change_effect(int unused_when UNUSED)
 {
     if (rn2(5) == 0)
         losexp();
@@ -608,7 +608,7 @@ static int vampire_hook(int when)
 }
 
 /* EXE f9b6f: attack effect -- lose 4 hp, 1 in 3 chance of changing level */
-static int drain_level_effect(void)
+static int drain_level_effect(int unused_when UNUSED)
 {
     u_hp -= 4;                            /* note: EXE does not set the redraw flag here */
     if (rn2(3) == 0)
@@ -667,7 +667,7 @@ static int energar_hook(int when)
 }
 
 /* EXE f9cb5: attack effect -- shocks paralyse you */
-static int shock_paralyze_effect(void)
+static int shock_paralyze_effect(int unused_when UNUSED)
 {
     if (rn2(3) != 0) {
         monnam("%s%s's shocks have paralyzed you!", mtmp);
@@ -691,7 +691,7 @@ static int floor_fiend_hook(int when)
 }
 
 /* EXE f9d49: landshark -- attack effect: engulfs you */
-static int engulf_effect(void)
+static int engulf_effect(int unused_when UNUSED)
 {
     engulf_you();
     return 0;
@@ -745,7 +745,7 @@ static int worm_hook(int when)
 }
 
 /* EXE f9e84: attack effect -- swallow you */
-static int swallow_effect2(void)
+static int swallow_effect2(int unused_when UNUSED)
 {
     justswld("%s%s swallows you!");
     return 0;
@@ -784,7 +784,7 @@ static int vampire_bat_hook(int when)
 }
 
 /* EXE f9f46: attack effect -- bite and hold */
-static int bite_hold_effect(void)
+static int bite_hold_effect(int unused_when UNUSED)
 {
     int dmg;
     if (rn2(2) == 0) {
@@ -856,7 +856,7 @@ static int guard_hook(int when)
 }
 
 /* EXE fa1b0: attack effect -- entangle you */
-static int entangle_effect(void)
+static int entangle_effect(int unused_when UNUSED)
 {
     if (u_stuck == NULL) {
         monnam("%s%s has entangled you!", mtmp);
@@ -1018,54 +1018,54 @@ static void place_hidden_mimic(int force_door)
 mattk_fn_t mattk_fn_from_code(unsigned short code)
 {
     switch (code) {
-    case 0x9049: return (mattk_fn_t)(anyfn_t)pickpocket_init;
-    case 0x9069: return (mattk_fn_t)(anyfn_t)steal_gold_effect;
-    case 0x9112: return (mattk_fn_t)(anyfn_t)acid_blob_hook;
-    case 0x9200: return (mattk_fn_t)(anyfn_t)evil_eye_hook;
-    case 0x92bf: return (mattk_fn_t)(anyfn_t)purr_paralyze_effect;
-    case 0x9305: return (mattk_fn_t)(anyfn_t)orc_archer_hook;
-    case 0x933d: return (mattk_fn_t)(anyfn_t)yellow_light_effect;
-    case 0x938f: return (mattk_fn_t)(anyfn_t)weaken_effect;
-    case 0x93da: return (mattk_fn_t)(anyfn_t)steal_object_effect;
-    case 0x9421: return (mattk_fn_t)(anyfn_t)stalactoid_hook;
-    case 0x94fc: return (mattk_fn_t)(anyfn_t)shock_effect;
-    case 0x953d: return (mattk_fn_t)(anyfn_t)blob_split_hook;
-    case 0x959c: return (mattk_fn_t)(anyfn_t)digest_effect;
-    case 0x95b2: return (mattk_fn_t)(anyfn_t)swallow_effect;
-    case 0x95c0: return (mattk_fn_t)(anyfn_t)centaur_hook;
-    case 0x95cd: return (mattk_fn_t)(anyfn_t)cockatrice_self_stone;
-    case 0x9600: return (mattk_fn_t)(anyfn_t)cockatrice_touch_effect;
-    case 0x96c1: return (mattk_fn_t)(anyfn_t)ghost_hook;
-    case 0x979f: return (mattk_fn_t)(anyfn_t)touch_paralyze_effect;
-    case 0x97ec: return (mattk_fn_t)(anyfn_t)bee_sting_effect;
-    case 0x980d: return (mattk_fn_t)(anyfn_t)viper_bite_effect;
-    case 0x982e: return (mattk_fn_t)(anyfn_t)ice_ball_explode_effect;
-    case 0x98b9: return (mattk_fn_t)(anyfn_t)crush_effect;
-    case 0x98e4: return (mattk_fn_t)(anyfn_t)grab_effect;
-    case 0x9925: return (mattk_fn_t)(anyfn_t)rust_effect;
-    case 0x9947: return (mattk_fn_t)(anyfn_t)teleporter_hook;
-    case 0x99a9: return (mattk_fn_t)(anyfn_t)level_change_effect;
-    case 0x99c4: return (mattk_fn_t)(anyfn_t)mimic_hook;
-    case 0x9a46: return (mattk_fn_t)(anyfn_t)xerp_hook;
-    case 0x9a66: return (mattk_fn_t)(anyfn_t)phase_shifter_hook;
-    case 0x9b16: return (mattk_fn_t)(anyfn_t)vampire_hook;
-    case 0x9b6f: return (mattk_fn_t)(anyfn_t)drain_level_effect;
-    case 0x9b8f: return (mattk_fn_t)(anyfn_t)chameleon_hook;
-    case 0x9bdd: return (mattk_fn_t)(anyfn_t)dragon_hook;
-    case 0x9c2d: return (mattk_fn_t)(anyfn_t)energar_hook;
-    case 0x9cb5: return (mattk_fn_t)(anyfn_t)shock_paralyze_effect;
-    case 0x9cef: return (mattk_fn_t)(anyfn_t)floor_fiend_hook;
-    case 0x9d49: return (mattk_fn_t)(anyfn_t)engulf_effect;
-    case 0x9d51: return (mattk_fn_t)(anyfn_t)argus_hook;
-    case 0x9e42: return (mattk_fn_t)(anyfn_t)worm_hook;
-    case 0x9e84: return (mattk_fn_t)(anyfn_t)swallow_effect2;
-    case 0x9e92: return (mattk_fn_t)(anyfn_t)demon_hook;
-    case 0x9ec3: return (mattk_fn_t)(anyfn_t)vampire_bat_hook;
-    case 0x9f46: return (mattk_fn_t)(anyfn_t)bite_hold_effect;
-    case 0x9f8d: return (mattk_fn_t)(anyfn_t)shopkeeper_hook;
-    case 0xa15b: return (mattk_fn_t)(anyfn_t)guard_hook;
-    case 0xa1b0: return (mattk_fn_t)(anyfn_t)entangle_effect;
-    case 0xa478: return (mattk_fn_t)(anyfn_t)give_object_hook;
+    case 0x9049: return pickpocket_init;
+    case 0x9069: return steal_gold_effect;
+    case 0x9112: return acid_blob_hook;
+    case 0x9200: return evil_eye_hook;
+    case 0x92bf: return purr_paralyze_effect;
+    case 0x9305: return orc_archer_hook;
+    case 0x933d: return yellow_light_effect;
+    case 0x938f: return weaken_effect;
+    case 0x93da: return steal_object_effect;
+    case 0x9421: return stalactoid_hook;
+    case 0x94fc: return shock_effect;
+    case 0x953d: return blob_split_hook;
+    case 0x959c: return digest_effect;
+    case 0x95b2: return swallow_effect;
+    case 0x95c0: return centaur_hook;
+    case 0x95cd: return cockatrice_self_stone;
+    case 0x9600: return cockatrice_touch_effect;
+    case 0x96c1: return ghost_hook;
+    case 0x979f: return touch_paralyze_effect;
+    case 0x97ec: return bee_sting_effect;
+    case 0x980d: return viper_bite_effect;
+    case 0x982e: return ice_ball_explode_effect;
+    case 0x98b9: return crush_effect;
+    case 0x98e4: return grab_effect;
+    case 0x9925: return rust_effect;
+    case 0x9947: return teleporter_hook;
+    case 0x99a9: return level_change_effect;
+    case 0x99c4: return mimic_hook;
+    case 0x9a46: return xerp_hook;
+    case 0x9a66: return phase_shifter_hook;
+    case 0x9b16: return vampire_hook;
+    case 0x9b6f: return drain_level_effect;
+    case 0x9b8f: return chameleon_hook;
+    case 0x9bdd: return dragon_hook;
+    case 0x9c2d: return energar_hook;
+    case 0x9cb5: return shock_paralyze_effect;
+    case 0x9cef: return floor_fiend_hook;
+    case 0x9d49: return engulf_effect;
+    case 0x9d51: return argus_hook;
+    case 0x9e42: return worm_hook;
+    case 0x9e84: return swallow_effect2;
+    case 0x9e92: return demon_hook;
+    case 0x9ec3: return vampire_bat_hook;
+    case 0x9f46: return bite_hold_effect;
+    case 0x9f8d: return shopkeeper_hook;
+    case 0xa15b: return guard_hook;
+    case 0xa1b0: return entangle_effect;
+    case 0xa478: return give_object_hook;
     /* NB: attk_tab[0..3] = 0xb839,0xb93c,0xba2e,0xb492 are the room-timer functions (m7),
      * not monster hooks; they are deliberately not mapped. */
     default:     return NULL;

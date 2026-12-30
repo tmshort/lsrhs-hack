@@ -187,10 +187,9 @@ static inline void set_spe(struct obj *o, int v)
 }
 #define OBJ_LOW6(o)  ((o)->ofl & 0x3f)
 
-/* Generic function-pointer types.  The EXE stores near code pointers in tables (commands, timers,
- * monster hooks).  Tables hold `anyfn_t`; callers cast back to the real type before calling. */
-typedef void (*anyfn_t)(void);
-typedef anyfn_t mattk_fn_t;      /* monster hook (int when) or attack effect (void); cast back before calling */
+/* Function-pointer types.  The EXE stores near code pointers in tables (commands, timers, monster hooks); here each
+ * table holds one exact type, so a call never goes through a cast.  Every function in a table has that signature. */
+typedef int (*mattk_fn_t)(int);  /* monster hook (when) or attack effect (argument ignored): one type for both */
 typedef void (*cellfn)(pos_t);   /* per-cell callback (for_each_cell, prl1) */
 typedef void (*timer_fn_t)(intptr_t);   /* timer callback: one int-or-pointer argument, so every callback has this exact type */
 typedef int (*cmdfn_t)(struct obj *);             /* command handler: every one takes an object (NULL if unused) and returns an int */
