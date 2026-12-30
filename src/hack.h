@@ -20,6 +20,15 @@
 #define COLNO 80
 #define ROWNO 23
 #define NCELLS (COLNO * ROWNO)
+/* Moving one cell is adding a delta to the cell index (a column is ROWNO cells long): */
+#define DIR_N   (-1)
+#define DIR_S   1
+#define DIR_E   ROWNO
+#define DIR_W   (-ROWNO)
+#define DIR_NE  (ROWNO - 1)
+#define DIR_SE  (ROWNO + 1)
+#define DIR_SW  (1 - ROWNO)
+#define DIR_NW  (-ROWNO - 1)
 /* pos_t is an index into levl[]: idx = x*ROWNO + y.  In the EXE a position is the DS
  * address of the 2-byte cell: pos = 0x379e + 2*idx, and pos2xy() recovers x,y.
  * Deltas in dirs[] are in index units (n=-1, ne=+22, e=+23, se=+24, s=+1, sw=-22, w=-23, nw=-24). */
@@ -572,7 +581,8 @@ enum {
     ROOM_BOULDER = 8,      /* evil; boulder timer */
     ROOM_SUMMON = 9,       /* monster-summoning timer */
     ROOM_VANISH = 10,      /* doors turn into wall when you leave */
-    ROOM_HAPPY = 11        /* 'You feel unusually happy.' / sad on leaving */
+    ROOM_HAPPY = 11,       /* 'You feel unusually happy.' / sad on leaving */
+    ROOM_END = -200        /* room.fl of the entry after the last room */
 };
 #define ROOM_NDOORS 6      /* room.w[0..5] = door cells, room.w[6] = bitmask of locked doors */
 

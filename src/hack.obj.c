@@ -314,9 +314,9 @@ void buzz(int type, pos_t pos, int delta, int range)
                 delta = -delta;
         }
         adelta = delta < 0 ? -delta : delta;
-        if (adelta == 24)
+        if (adelta == DIR_SE)
             sym = '\\';
-        else if (adelta == 22)
+        else if (adelta == DIR_NE)
             sym = '/';
         range--;
     }
@@ -704,7 +704,7 @@ void killed(struct monst *mp)
             (&mon_extra[1])->mhd += 1;
     }
     if (mp == shopkeeper) {                             /* shopkeeper bookkeeping */
-        shop_room->fl = 0;
+        shop_room->fl = ROOM_ORDINARY;
         shopkeeper = NULL;
         shop_room = NULL;
         shop_walk_out();

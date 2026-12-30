@@ -207,7 +207,7 @@ int u_dir;
 unsigned moves;
 int multi;
 char linebuf[512];
-int dirs[9] = {-1,22,23,24,1,-22,-23,-24,0};
+int dirs[9] = {DIR_N, DIR_NE, DIR_E, DIR_SE, DIR_S, DIR_SW, DIR_W, DIR_NW, 0};
 int nroom;
 const char * killer;
 int hack_version_major;

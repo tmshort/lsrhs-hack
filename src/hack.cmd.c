@@ -1268,7 +1268,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         } else {
             struct gen *t;
             for (t = ftrap; t != NULL; t = t->ngen) {
-                t->gflag |= 0x100;
+                t->gflag |= TRAP_SEEN;
                 if (levl[t->gpos].scrsym == G_FLOOR || levl[t->gpos].scrsym == G_CORR)
                     set_glyph(t->gpos, '^');
             }

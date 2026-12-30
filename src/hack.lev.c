@@ -636,7 +636,7 @@ static void mkshop(void)
             break;
     }
     door = r->w[0];
-    r->fl = 1;
+    r->fl = ROOM_SHOP;
 
     makemon(&mon_extra[1]);         /* shopkeeper template (DS:264c) */
     fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_PEACE_MASK)) | MB5_CALM);
@@ -823,7 +823,7 @@ void mklev(void)
         for (k = 0; k < 6; k++)
             croom->w[k] = 0;
         croom->w[6] = 0;
-        croom->fl = 0;
+        croom->fl = ROOM_ORDINARY;
     }
     for (p = 0; p < NCELLS; p++) {
         levl[p].scrsym = 0;
@@ -869,7 +869,7 @@ void mklev(void)
         step_y = rn1(2, 3);
     }
 rooms_done:
-    rooms[nroom].fl = -200;         /* terminator */
+    rooms[nroom].fl = ROOM_END;     /* terminator */
     join_rooms();
 
     /* down stairs */
@@ -892,7 +892,7 @@ rooms_done:
     for (croom = rooms; croom->fl >= 0; croom++) {
         int roll;
 
-        if (croom->fl == 1)         /* shop: already stocked */
+        if (croom->fl == ROOM_SHOP)  /* already stocked */
             continue;
         free_area = (croom->hx - croom->lx - 2) * (croom->hy - croom->ly - 2);
         room_free_area = free_area;
@@ -900,9 +900,9 @@ rooms_done:
             free_area--;
         } else if (rn2(35 - dlevel) == 0) {
             if (croom->w[1] == 0 && rn2(3) != 0)
-                croom->fl = 2;
+                croom->fl = ROOM_WALLS;
             else
-                croom->fl = rn1(9, 3);
+                croom->fl = rn1(ROOM_HAPPY - ROOM_LOCK_ENTRY + 1, ROOM_LOCK_ENTRY);   /* one of the special room types */
         }
 
         /* objects: 1/3, then 1/5 chance of each further one */

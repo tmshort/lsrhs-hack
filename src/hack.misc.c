@@ -1197,7 +1197,7 @@ void teleds_random(void)
              || pos_in_gens(cell, ftrap)
              || pos_in_gens(cell, fgold)
              || pos_in_objs(cell)
-             || (room != NULL && room->fl != 0));
+             || (room != NULL && room->fl != ROOM_ORDINARY));
     u_pos = cell;
     u_oldx = x;
     u_oldy = y;

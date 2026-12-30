@@ -461,25 +461,25 @@ void prl1(pos_t p, int delta, cellfn fn)
 {
     fn(p);
     switch (delta) {
-    case -23: case 23:           /* west / east: column neighbours above and below */
-        fn(p + 1);
-        fn(p - 1);
+    case DIR_W: case DIR_E:      /* west / east: column neighbours above and below */
+        fn(p + DIR_S);
+        fn(p + DIR_N);
         break;
-    case 24:                     /* south-east */
-        fn(p - 2); fn(p - 1); fn(p - 46); fn(p - 23);
+    case DIR_SE:                 /* south-east */
+        fn(p - 2); fn(p - 1); fn(p - 2 * ROWNO); fn(p + DIR_W);
         break;
-    case 22:                     /* north-east */
-        fn(p - 46); fn(p - 23); fn(p + 1); fn(p + 2);
+    case DIR_NE:                 /* north-east */
+        fn(p - 2 * ROWNO); fn(p + DIR_W); fn(p + 1); fn(p + 2);
         break;
-    case -22:                    /* south-west */
-        fn(p - 2); fn(p - 1); fn(p + 23); fn(p + 46);
+    case DIR_SW:                 /* south-west */
+        fn(p - 2); fn(p - 1); fn(p + DIR_E); fn(p + 2 * ROWNO);
         break;
-    case -24:                    /* north-west */
-        fn(p + 23); fn(p + 46); fn(p + 1); fn(p + 2);
+    case DIR_NW:                 /* north-west */
+        fn(p + DIR_E); fn(p + 2 * ROWNO); fn(p + 1); fn(p + 2);
         break;
     default:                     /* north / south: row neighbours left and right */
-        fn(p - 23);
-        fn(p + 23);
+        fn(p + DIR_W);
+        fn(p + DIR_E);
         break;
     }
 }
@@ -580,7 +580,7 @@ void vision_off(pos_t p, int redisplay)
         if (u_lamps == 0)
             levl[p].fl &= (unsigned char)BITS_NOT(CF_CANSEE);
         else
-            for_each_cell(p - 24, p + 24, unsee_cell);
+            for_each_cell(p + DIR_NW, p + DIR_SE, unsee_cell);
     } else {
         struct room *r = roomat(p);
         if (r != NULL)
@@ -590,7 +590,7 @@ void vision_off(pos_t p, int redisplay)
         {
             int t = levl[u_pos].fl & CF_TYPE;
             if (t == CT_DOOR || t == CT_NODOOR)
-                for_each_cell(p - 24, p + 24, unsee_cell);
+                for_each_cell(p + DIR_NW, p + DIR_SE, unsee_cell);
         }
     }
 }
@@ -604,7 +604,7 @@ void lamp_out(void)
         return;
     f = levl[u_pos].fl;
     if ((f & CF_LIT) == 0 || (f & CF_TYPE) == CT_DOOR || (f & CF_TYPE) == CT_NODOOR)
-        for_each_cell(u_pos - 24, u_pos + 24, unsee_if_visible);
+        for_each_cell(u_pos + DIR_NW, u_pos + DIR_SE, unsee_if_visible);
 }
 
 /* EXE f e353: the player has arrived at u_pos: see by room light / lamp */
@@ -633,7 +633,7 @@ void vision_on(void)
         if (u_lamps == 0)
             return;
     }
-    for_each_cell(p - 24, p + 24, see_cell_or_self);
+    for_each_cell(p + DIR_NW, p + DIR_SE, see_cell_or_self);
 }
 
 /* =====================================================================================

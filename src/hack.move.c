@@ -48,7 +48,7 @@ static const unsigned char run_ok_glyphs[] = { G_FLOOR, G_VWALL, G_HWALL, G_TL, 
 
 /* DS:1c58 -- run-around-corner table indexed by a 4-bit mask of passable neighbours:
  * 1 = cell -23 (west), 2 = +23 (east), 4 = +1 (south), 8 = -1 (north).  A single set bit gives the turn. */
-static const int corner_dir[16] = { 0, -23, 23, 0, 1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0 };
+static const int corner_dir[16] = { 0, DIR_W, DIR_E, 0, DIR_S, 0, 0, 0, DIR_N, 0, 0, 0, 0, 0, 0, 0 };
 
 /* DS:2698 -- object classes accepted by getobj() for command argument 1..9 */
 static const char *const getobj_classes[10] = {
@@ -492,10 +492,10 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     if (to_type < CT_DOOR) {
         if (opt_passgo != 0 && from_type == CT_CORR && multi != 0 && moved_flag != 0) {
             unsigned mask = 0;
-            if (u_dir != 23 && cell_typ(oldpos - 23) > CT_SDOOR) mask |= 1;
-            if (u_dir != -23 && cell_typ(oldpos + 23) > CT_SDOOR) mask |= 2;
-            if (u_dir != -1 && cell_typ(oldpos + 1) > CT_SDOOR) mask |= 4;
-            if (u_dir != 1 && cell_typ(oldpos - 1) > CT_SDOOR) mask |= 8;
+            if (u_dir != DIR_E && cell_typ(oldpos + DIR_W) > CT_SDOOR) mask |= 1;
+            if (u_dir != DIR_W && cell_typ(oldpos + DIR_E) > CT_SDOOR) mask |= 2;
+            if (u_dir != DIR_N && cell_typ(oldpos + DIR_S) > CT_SDOOR) mask |= 4;
+            if (u_dir != DIR_S && cell_typ(oldpos + DIR_N) > CT_SDOOR) mask |= 8;
             u_dir = corner_dir[mask];
             if (u_dir != 0) {
                 move_flag = 0;
@@ -542,10 +542,10 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
         if ((cell_fl(oldpos) & CF_LIT) == 0) {
             if ((cell_fl(newpos) & CF_LIT) == 0) {
                 if (u_lamps != 0 && entering_door) {
-                    newsym(newpos - 23);
-                    newsym(newpos + 23);
-                    newsym(newpos - 1);
-                    newsym(newpos + 1);
+                    newsym(newpos + DIR_W);
+                    newsym(newpos + DIR_E);
+                    newsym(newpos + DIR_N);
+                    newsym(newpos + DIR_S);
                 }
             } else {
                 vision_on();
@@ -622,17 +622,17 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
     c = XY2POS(room->hx - 1, room->ly + 1);
     dd = XY2POS(room->hx - 1, room->hy - 1);
 
-    if (cell_typ(door0 + 1) == CT_ROOM) {            /* door in the top wall: bottom wall rises */
-        step = 23; adv = -1; wallch = G_HWALL;
+    if (cell_typ(door0 + DIR_S) == CT_ROOM) {            /* door in the top wall: bottom wall rises */
+        step = DIR_E; adv = DIR_N; wallch = G_HWALL;
         start = b; stop = a; far_end = dd;
-    } else if (cell_typ(door0 - 1) == CT_ROOM) {     /* door in the bottom wall: top wall descends */
-        step = 23; adv = 1; wallch = G_HWALL;
+    } else if (cell_typ(door0 + DIR_N) == CT_ROOM) {     /* door in the bottom wall: top wall descends */
+        step = DIR_E; adv = DIR_S; wallch = G_HWALL;
         start = a; stop = b; far_end = c;
-    } else if (cell_typ(door0 + 23) == CT_ROOM) {    /* door in the left wall: right wall moves left */
-        step = 1; adv = -23; wallch = G_VWALL;
+    } else if (cell_typ(door0 + DIR_E) == CT_ROOM) {    /* door in the left wall: right wall moves left */
+        step = DIR_S; adv = DIR_W; wallch = G_VWALL;
         start = c; stop = a; far_end = dd;
     } else {                                /* door in the right wall: left wall moves right */
-        step = 1; adv = 23; wallch = G_VWALL;
+        step = DIR_S; adv = DIR_E; wallch = G_VWALL;
         start = a; stop = c; far_end = b;
     }
 
@@ -753,10 +753,10 @@ void room_boulder(intptr_t arg)   /* EXE fb93c */
     if (u_room != room)
         return;
     switch (rn2(4)) {
-    case 0: from = XY2POS(room->lx, room->ly); dirn = 24;  break;
-    case 1: from = XY2POS(room->hx, room->ly); dirn = -22; break;
-    case 2: from = XY2POS(room->lx, room->hy); dirn = 22;  break;
-    case 3: from = XY2POS(room->hx, room->hy); dirn = -24; break;
+    case 0: from = XY2POS(room->lx, room->ly); dirn = DIR_SE; break;
+    case 1: from = XY2POS(room->hx, room->ly); dirn = DIR_SW; break;
+    case 2: from = XY2POS(room->lx, room->hy); dirn = DIR_NE; break;
+    case 3: from = XY2POS(room->hx, room->hy); dirn = DIR_NW; break;
     default:
         break;
     }

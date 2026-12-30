@@ -599,20 +599,20 @@ void mnexto(struct monst *m)
     pos_t hi_a, lo_b, q;
 
     do {
-        hi_a = a + 22;
-        c = c + 24;
-        dd = dd - 22;
-        lo_b = b - 24;
-        for (q = lo_b; q <= hi_a; q += 23)
+        hi_a = a + DIR_NE;
+        c = c + DIR_SE;
+        dd = dd + DIR_SW;
+        lo_b = b + DIR_NW;
+        for (q = lo_b; q <= hi_a; q += DIR_E)
             if (m_cellcheck(q) == 0)
                 cand[n++] = q;
-        for (q = dd; q <= c; q += 23)
+        for (q = dd; q <= c; q += DIR_E)
             if (m_cellcheck(q) == 0)
                 cand[n++] = q;
-        for (q = b - 23; q < dd; q++)
+        for (q = b + DIR_W; q < dd; q++)
             if (m_cellcheck(q) == 0)
                 cand[n++] = q;
-        for (q = a + 23; q < c; q++)
+        for (q = a + DIR_E; q < c; q++)
             if (m_cellcheck(q) == 0)
                 cand[n++] = q;
         b = lo_b;

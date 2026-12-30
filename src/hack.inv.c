@@ -1001,7 +1001,7 @@ void show_you(void)   /* EXE fd41c */
     if (u_lamps != 0 && u_blind == 0 &&
         (levl[u_pos].fl & CF_TYPE) != CT_CORR && (levl[u_pos].fl & CF_LIT) == 0) {
         /* DS:3628 holds the address of refresh_floor_cb (DS:3628 = 0xd4a8) */
-        for_each_cell(u_pos - 24, u_pos + 24, refresh_floor_cb);
+        for_each_cell(u_pos + DIR_NW, u_pos + DIR_SE, refresh_floor_cb);
     }
 }
 
@@ -1058,22 +1058,22 @@ int back_to_glyph(pos_t p)   /* EXE fd5eb */
     if (find_by_pos(p, fgold) != NULL)     /* gold list (DS:4604) */
         return '$';
     g = find_by_pos(p, ftrap);
-    if (g != NULL && (g->gflag & 0x100) != 0)
+    if (g != NULL && (g->gflag & TRAP_SEEN) != 0)
         return '^';
 
     typ = levl[p].fl & CF_TYPE;
     switch (typ) {
     case CT_CORNER:
-        if (cell_typ(p + 24) == CT_ROOM)
+        if (cell_typ(p + DIR_SE) == CT_ROOM)
             return G_TL;
-        if (cell_typ(p - 24) == CT_ROOM)
+        if (cell_typ(p + DIR_NW) == CT_ROOM)
             return G_BR;
-        if (cell_typ(p - 22) == CT_ROOM)
+        if (cell_typ(p + DIR_SW) == CT_ROOM)
             return G_TR;
         return G_BL;
     case CT_WALL:
     case CT_SDOOR:
-        if (cell_typ(p - 1) == CT_ROOM || cell_typ(p + 1) == CT_ROOM)
+        if (cell_typ(p + DIR_N) == CT_ROOM || cell_typ(p + DIR_S) == CT_ROOM)
             return G_HWALL;
         return G_VWALL;
     case CT_DOOR:

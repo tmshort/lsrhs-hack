@@ -817,14 +817,14 @@ static int shopkeeper_hook(int when)
     door = shop_door;
     if (shop_bill != 0)
         return door;
-    if (levl[door + 24].scrsym == G_FLOOR) return door + 24;
-    if (levl[door - 22].scrsym == G_FLOOR) return door - 22;
-    if (levl[door - 24].scrsym == G_FLOOR) return door - 24;
-    if (levl[door + 22].scrsym == G_FLOOR) return door + 22;
-    if ((levl[door + 24].fl & CF_TYPE) == CT_ROOM) return door + 24;
-    if ((levl[door - 22].fl & CF_TYPE) == CT_ROOM) return door - 22;
-    if ((levl[door + 22].fl & CF_TYPE) == CT_ROOM) return door + 22;
-    if ((levl[door - 24].fl & CF_TYPE) == CT_ROOM) return door - 24;
+    if (levl[door + DIR_SE].scrsym == G_FLOOR) return door + DIR_SE;
+    if (levl[door + DIR_SW].scrsym == G_FLOOR) return door + DIR_SW;
+    if (levl[door + DIR_NW].scrsym == G_FLOOR) return door + DIR_NW;
+    if (levl[door + DIR_NE].scrsym == G_FLOOR) return door + DIR_NE;
+    if ((levl[door + DIR_SE].fl & CF_TYPE) == CT_ROOM) return door + DIR_SE;
+    if ((levl[door + DIR_SW].fl & CF_TYPE) == CT_ROOM) return door + DIR_SW;
+    if ((levl[door + DIR_NE].fl & CF_TYPE) == CT_ROOM) return door + DIR_NE;
+    if ((levl[door + DIR_NW].fl & CF_TYPE) == CT_ROOM) return door + DIR_NW;
     return door;
 }
 
