@@ -506,7 +506,7 @@ void unsee_cell(pos_t p)
         show_background(p);
         return;
     }
-    if (levl[p].scrsym == 0xb0 && (levl[p].fl & CF_LIT) == 0 && u_blind == 0) {
+    if (levl[p].scrsym == G_FLOOR && (levl[p].fl & CF_LIT) == 0 && u_blind == 0) {
         if ((levl[p].fl & CF_NEW) == 0 || (levl[p].fl & CF_SEEN) != 0) {
             if (levl[p].fl & CF_SEEN)
                 set_glyph(p, ' ');
@@ -648,7 +648,7 @@ void search_cell(pos_t p)
         return;
     if ((levl[p].fl & CF_TYPE) == CT_SDOOR) {                     /* secret door */
         levl[p].fl = (unsigned char)((levl[p].fl & BITS_NOT(CF_TYPE)) | CT_DOOR);
-        set_glyph(p, 0xce);
+        set_glyph(p, G_DOOR);
         if (u_blind == 0)
             levl[p].fl |= CF_CANSEE;
         score_add(1);

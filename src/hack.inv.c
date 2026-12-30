@@ -1006,11 +1006,11 @@ void show_you(void)   /* EXE fd41c */
     }
 }
 
-/* Callback for for_each_cell: a remembered lit-floor glyph (0xb0) that is not displayed gets
+/* Callback for for_each_cell: a remembered lit-floor glyph (G_FLOOR) that is not displayed gets
  * redrawn.  EXE fd4a8 */
 static void refresh_floor_cb(pos_t p)   /* EXE fd4a8 */
 {
-    if (levl[p].scrsym == 0xb0 && (levl[p].fl & CF_SEEN) == 0)
+    if (levl[p].scrsym == G_FLOOR && (levl[p].fl & CF_SEEN) == 0)
         mark_cell_dirty(p);
 }
 
@@ -1039,7 +1039,7 @@ void newsym(pos_t p)   /* EXE fd4cf */
     }
     if ((levl[p].fl & CF_NEW) && levl[p].scrsym == ' ')
         show_background(p);
-    if (multi != 0 && (levl[p].fl & CF_LIT) == 0 && levl[p].scrsym == 0xb0)
+    if (multi != 0 && (levl[p].fl & CF_LIT) == 0 && levl[p].scrsym == G_FLOOR)
         return;
     if ((levl[p].fl & CF_SEEN) == 0)
         mark_cell_dirty(p);
@@ -1064,30 +1064,30 @@ int back_to_glyph(pos_t p)   /* EXE fd5eb */
 
     typ = levl[p].fl & CF_TYPE;
     switch (typ) {
-    case 1:
+    case CT_CORNER:
         if (cell_typ(p + 24) == CT_ROOM)
-            return 0xda;
+            return G_TL;
         if (cell_typ(p - 24) == CT_ROOM)
-            return 0xd9;
+            return G_BR;
         if (cell_typ(p - 22) == CT_ROOM)
-            return 0xbf;
-        return 0xc0;
-    case 2:
-    case 3:
+            return G_TR;
+        return G_BL;
+    case CT_WALL:
+    case CT_SDOOR:
         if (cell_typ(p - 1) == CT_ROOM || cell_typ(p + 1) == CT_ROOM)
-            return 0xc4;
-        return 0xb3;
-    case 4:
-        return 0xce;
-    case 5:
-    case 6:
-        return p == xupstair ? '<' : 0xb1;
-    case 7:
+            return G_HWALL;
+        return G_VWALL;
+    case CT_DOOR:
+        return G_DOOR;
+    case CT_NODOOR:
+    case CT_CORR:
+        return p == xupstair ? '<' : G_CORR;
+    case CT_ROOM:
         if (p == xupstair)
             return '<';
         if (p == xdnstair)
             return '>';
-        return 0xb0;
+        return G_FLOOR;
     default:
         return ' ';                       /* GUESS: EXE returns an uninitialised value for type 0 */
     }
@@ -1097,7 +1097,7 @@ int back_to_glyph(pos_t p)   /* EXE fd5eb */
 void show_background(pos_t p)   /* EXE fd748 */
 {
     int g = back_to_glyph(p);
-    if (g == 0xb0 && (levl[p].fl & CF_CANSEE) == 0 && (levl[p].fl & CF_LIT) == 0 && u_blind == 0)
+    if (g == G_FLOOR && (levl[p].fl & CF_CANSEE) == 0 && (levl[p].fl & CF_LIT) == 0 && u_blind == 0)
         g = ' ';
     set_glyph(p, g);
 }

@@ -44,7 +44,7 @@ static struct cmd *last_cmd;
 static const int tri[10] = { 1, 3, 6, 10, 15, 21, 28, 36, 45, 55 };
 
 /* DS:1bbc -- glyphs that do not stop a walk-run: light shade, box-drawing walls/corners */
-static const unsigned char run_ok_glyphs[] = { 0xb0, 0xb3, 0xc4, 0xda, 0xbf, 0xc0, 0xd9, 0 };
+static const unsigned char run_ok_glyphs[] = { G_FLOOR, G_VWALL, G_HWALL, G_TL, G_TR, G_BL, G_BR, 0 };
 
 /* DS:1c58 -- run-around-corner table indexed by a 4-bit mask of passable neighbours:
  * 1 = cell -23 (west), 2 = +23 (east), 4 = +1 (south), 8 = -1 (north).  A single set bit gives the turn. */
@@ -623,16 +623,16 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
     dd = XY2POS(room->hx - 1, room->hy - 1);
 
     if (cell_typ(door0 + 1) == CT_ROOM) {            /* door in the top wall: bottom wall rises */
-        step = 23; adv = -1; wallch = 0xc4;
+        step = 23; adv = -1; wallch = G_HWALL;
         start = b; stop = a; far_end = dd;
     } else if (cell_typ(door0 - 1) == CT_ROOM) {     /* door in the bottom wall: top wall descends */
-        step = 23; adv = 1; wallch = 0xc4;
+        step = 23; adv = 1; wallch = G_HWALL;
         start = a; stop = b; far_end = c;
     } else if (cell_typ(door0 + 23) == CT_ROOM) {    /* door in the left wall: right wall moves left */
-        step = 1; adv = -23; wallch = 0xb3;
+        step = 1; adv = -23; wallch = G_VWALL;
         start = c; stop = a; far_end = dd;
     } else {                                /* door in the right wall: left wall moves right */
-        step = 1; adv = 23; wallch = 0xb3;
+        step = 1; adv = 23; wallch = G_VWALL;
         start = a; stop = c; far_end = b;
     }
 

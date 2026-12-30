@@ -515,7 +515,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
             unsigned char fl = levl[p].fl;
             if ((fl & CF_TYPE) == CT_SDOOR) {
                 levl[p].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_DOOR);
-                set_glyph(p, 0xce);
+                set_glyph(p, G_DOOR);
             } else if ((fl & CF_TYPE) != CT_STONE && (fl & CF_TYPE) < CT_ROOM && (fl & CF_SEEN) == 0) {
                 mark_cell_dirty(p);
             }
@@ -1269,7 +1269,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
             struct gen *t;
             for (t = ftrap; t != NULL; t = t->ngen) {
                 t->gflag |= 0x100;
-                if (levl[t->gpos].scrsym == 0xb0 || levl[t->gpos].scrsym == 0xb1)
+                if (levl[t->gpos].scrsym == G_FLOOR || levl[t->gpos].scrsym == G_CORR)
                     set_glyph(t->gpos, '^');
             }
         }
@@ -1298,7 +1298,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
             switch (fl & CF_TYPE) {
             case 0:
                 levl[p].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_CORR);
-                set_glyph(p, 0xb1);
+                set_glyph(p, G_CORR);
                 break;
             case 1:
                 n = 1;
@@ -1307,7 +1307,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
             case 2:
                 if (dodoor(p) == p) {
                     levl[p].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_NODOOR);
-                    set_glyph(p, 0xb1);
+                    set_glyph(p, G_CORR);
                 } else {
                     n = 1;
                     left = 1;
@@ -1318,7 +1318,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                 FALLTHROUGH;
             case 3:
                 levl[p].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_NODOOR);
-                set_glyph(p, 0xb1);
+                set_glyph(p, G_CORR);
                 break;
             default:                                /* 5, 6, 7: nothing to dig */
                 left = n;
