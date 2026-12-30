@@ -4,7 +4,6 @@
 #define HACK_MON_H
 struct monst; struct permonst; struct obj;
 void dochug(void);                 /* EXE f7d0e: mtmp (DS:1770) takes its turn */
-void mhit(void);                   /* EXE f8133: "%s%s hits!" / "hits twice" / "The %s hits N times!" */
 pos_t m_goal(void);                /* EXE f842d: movement goal of mtmp (called from m6 f9305 etc.) */
 void steal(void);                  /* EXE f8777: mtmp steals an inventory item */
 void m_throw(int raytype);         /* EXE f88de: ray attack along a line (0 missile,1 fire,2 sleep,3 cold,4 death,5 lightning) */

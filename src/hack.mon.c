@@ -364,7 +364,7 @@ static int m_move(void)
  * Hit message
  * ------------------------------------------------------------------------------------ */
 /* EXE f8133: announce that mtmp hit you hit_count times */
-void mhit(void)
+static void mhit(void)
 {
     static const char *const numword[] = { "three", "four", "five", "six", "seven", "eight" };
 
