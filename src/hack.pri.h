@@ -23,7 +23,6 @@ void dopay(void);                        /* 0xe7c2 */
 void addtobill(struct obj *o);           /* 0xea61 */
 void sellobj(struct obj *o);             /* 0xeb01 */
 void subfrombill(struct obj *o);         /* 0xecb3 */
-int  getprice(const struct obj *o);      /* 0xed22 */
 /* file-local (static) in hack.pri.c: for_each_cell (0xe41c), c_fix_new (0xe5c1), light_cell (0xe620),
  * unsee_cell (0xe63f), unsee_if_visible (0xe6e3), see_cell_or_self (0xe719), topl_overlay (0xdd8a) */
 

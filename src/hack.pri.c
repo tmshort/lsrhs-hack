@@ -713,7 +713,7 @@ void shop_walk_out(void)
 }
 
 /* EXE f ed22: list price of one stack of obj (before shopkeeper adjustments) */
-int getprice(const struct obj *o)
+static int getprice(const struct obj *o)
 {
     int price = 0;       /* EXE leaves this uninitialised for unknown classes; GUESS 0 */
     int t = o->otyp;
