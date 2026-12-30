@@ -589,7 +589,7 @@ void vision_off(pos_t p, int redisplay)
             return;
         {
             int t = levl[u_pos].fl & CF_TYPE;
-            if (t == 4 || t == 5)
+            if (t == CT_DOOR || t == CT_NODOOR)
                 for_each_cell(p - 24, p + 24, unsee_cell);
         }
     }
@@ -719,19 +719,19 @@ static int getprice(const struct obj *o)
     int t = o->otyp;
 
     switch (o->olet) {
-    case ',':                                   /* food */
+    case ',':                                   /* keys */
         price = (t + rnd(3)) * 200;
         break;
-    case '"':                                   /* amulet */
+    case '"':                                   /* tools */
         price = (t < 7) ? amulet_cost[t] : 0;
         break;
     case '[': {                                 /* armor */
-        int idx = (t == 0) ? 2 : t;
+        int idx = (t == AR_SHIELD) ? AR_LEATHER : t;                 /* a shield is priced like leather armor */
         price = obj_spe(o) * 100 + (idx < 11 ? armor_cost[idx] : 0) * 15;
         break;
     }
     case '%':
-        price = (t != 0) ? 4 : 8;
+        price = (t != FD_RATION) ? 4 : 8;
         break;
     case '?':                                   /* scroll */
         price = rnd(16) * 100;
@@ -740,7 +740,7 @@ static int getprice(const struct obj *o)
         price = rnd(12) * 50;
         break;
     case ')': {                                 /* weapon */
-        int mult = (t < 4) ? 2 : 20;
+        int mult = (t <= WP_DART) ? 2 : 20;                         /* missiles are priced per piece */
         price = (t < 28 ? weapon_cost[t] : 0) * mult + obj_spe(o) * 50;
         break;
     }

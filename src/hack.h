@@ -133,6 +133,7 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 
 /* permonst.mflags (monster template +12) */
 #define MF_ITEMLIKE     0x0003  /* mask: what kind of thrown object it likes to catch: */
+#define MF_LIKES_NOTHING 0x0000 /*   nothing (the other values below) */
 #define MF_LIKES_FOOD   0x0001  /*   food ('%') */
 #define MF_LIKES_MAGIC  0x0002  /*   potions, scrolls, gems, rings and wands ("!?*=/") */
 #define MF_LIKES_ARMOR  0x0003  /*   armour ('[', except type 2) */
@@ -158,6 +159,9 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define OF_KNOWN    0x100       /* enchantment / charges known */
 #define OF_CURSED   0x200       /* cursed (the generator also gives cursed objects a negative enchantment) */
 
+enum {                       /* object classes, in the order of class_chars[] (mkobj) */
+    CL_WEAPON, CL_GEM, CL_ARMOR, CL_POTION, CL_SCROLL, CL_FOOD, CL_WAND, CL_RING, CL_TOOL, CL_KEY
+};
 /* ---- object types: obj.otyp is an index into the class's tables (see objnam in hack.inv.c) ---- */
 enum {                       /* potions (olet '!'): index of potion_name[] */
     PO_RESTORE_STRENGTH = 0,

@@ -794,7 +794,7 @@ static void makemaz(void)
     amulet->nobj = (fmon)->minvent;
     (fmon)->minvent = amulet;
     amulet->opos = 0;
-    amulet->otyp = 0;
+    amulet->otyp = TL_SPHERE;                     /* the guard carries the sphere of power */
     amulet->olet = '"';
     amulet->ofl = 1;
     amulet->ofl &= 0x3ff;
@@ -1084,7 +1084,7 @@ static int main_loop(void)
                     if (o != NULL) {
                         uleft = NULL;
                         ringoff_effects(o);
-                        if (o->otyp == 9) {
+                        if (o->otyp == RG_ANOTHER_CHANCE) {
                             useup(o);
                             u_hp += u_hpmax / 3;
                         }
@@ -1093,7 +1093,7 @@ static int main_loop(void)
                     if (o != NULL) {
                         uright = NULL;
                         ringoff_effects(o);
-                        if (o->otyp == 9) {
+                        if (o->otyp == RG_ANOTHER_CHANCE) {
                             useup(o);
                             u_hp += u_hpmax / 3;
                         }

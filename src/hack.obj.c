@@ -54,20 +54,20 @@ static void mon_give_obj(struct monst *m, struct obj *obj)
 int *ring_slot(int otyp)
 {
     switch (otyp) {
-    case 0:  return &u_teleportitis;
-    case 1:  return &u_aggravate;
-    case 2:  return &u_hunger_ring;
-    case 3:  return &u_monster_creation;
-    case 4:  return &u_berserk;
-    case 5:  return &u_regeneration;
-    case 6:  return &u_searching;
-    case 7:  return &u_see_invisible;
-    case 8:  return &u_stealth;
-    case 9:  return &u_another_chance;
-    case 10: return &u_poison_res;
-    case 11: return &u_fire_cold_res;
-    case 12: return &u_magic_prot;
-    case 13: return &u_adornment;
+    case RG_TELEPORTATION:  return &u_teleportitis;
+    case RG_AGGRAVATE_MONSTER:  return &u_aggravate;
+    case RG_HUNGER:  return &u_hunger_ring;
+    case RG_MONSTER_CREATION:  return &u_monster_creation;
+    case RG_BERZERKING:  return &u_berserk;
+    case RG_REGENERATION:  return &u_regeneration;
+    case RG_SEARCHING:  return &u_searching;
+    case RG_SEE_INVISIBLE:  return &u_see_invisible;
+    case RG_STEALTH:  return &u_stealth;
+    case RG_ANOTHER_CHANCE:  return &u_another_chance;
+    case RG_POISON_RESISTANCE: return &u_poison_res;
+    case RG_FIRE_AND_COLD_RESISTANCE: return &u_fire_cold_res;
+    case RG_PROTECTION_FROM_MAGIC: return &u_magic_prot;
+    case RG_ADORNMENT: return &u_adornment;
     default: return NULL;
     }
 }
@@ -79,7 +79,7 @@ void ringoff_effects(struct obj *ring)
     int otyp = ring->otyp;
     int spe;
 
-    if (otyp <= 13) {
+    if (otyp <= RG_ADORNMENT) {
         /* a second ring of the same kind keeps the flag alive */
         if (uleft != NULL && otyp == uleft->otyp)
             return;
@@ -89,19 +89,19 @@ void ringoff_effects(struct obj *ring)
     }
     spe = obj_spe(ring);
     switch (otyp) {
-    case 14:
+    case RG_GAIN_STRENGTH:
         u_str -= spe;
         u_strmax -= spe;
         setup_you();
         break;
-    case 15:
+    case RG_INCREASE_DAMAGE:
         u_dmgbonus -= spe;
         break;
-    case 16:
+    case RG_PROTECTION:
         u_ac -= spe;
         redraw_flags |= REDRAW_AC;
         break;
-    case 17: {
+    case RG_INCREASE_HIT_POINTS: {
         int newhp = u_hp - spe;
         u_hpmax -= spe;
         u_hp = newhp;
@@ -332,7 +332,7 @@ void strange_feeling(struct obj *obj)
     pline("You have a strange feeling, but it passes.");
     otyp = obj->otyp;
     if (obj->olet == '?') {
-        if ((objknown[otyp] & 2) == 0 && called_scroll[otyp] == NULL)
+        if ((objknown[otyp] & ID_SCROLL) == 0 && called_scroll[otyp] == NULL)
             docall(obj);
         r = (unsigned)rn2(100);
         if (((unsigned)scroll_prob[obj->otyp] * (unsigned)u_lev >> 1) < r) {
@@ -340,7 +340,7 @@ void strange_feeling(struct obj *obj)
             useup(obj);
         }
     } else {
-        if ((objknown[otyp] & 1) == 0 && called_potion[otyp] == NULL)
+        if ((objknown[otyp] & ID_POTION) == 0 && called_potion[otyp] == NULL)
             docall(obj);
         useup(obj);
     }
@@ -591,13 +591,13 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
 
     tmp += (u_tohit + 10) - (MON_DEFENSE(mp) + u_swallowed);
     if (weapon != NULL) {
-        if (weapon->olet == '/' && weapon->otyp == 3 && obj_spe(weapon) != 0) {
+        if (weapon->olet == '/' && weapon->otyp == WA_WONDER && obj_spe(weapon) != 0) {
             tmp += 3;
         } else if (weapon->olet == ')') {
             tmp += obj_spe(weapon);
-            if (weapon->otyp == 8)
+            if (weapon->otyp == WP_TWO_HANDED_SWORD)
                 tmp -= 1;
-            else if (weapon->otyp == 9)
+            else if (weapon->otyp == WP_DAGGER)
                 tmp += 2;
         }
     }
@@ -636,20 +636,20 @@ void attack(struct monst *mp, struct obj *weapon)
 
     if (weapon == NULL) {
         dmg = rnd(2);
-    } else if (weapon->olet == '/' && weapon->otyp == 3 && obj_spe(weapon) != 0) {
+    } else if (weapon->olet == '/' && weapon->otyp == WA_WONDER && obj_spe(weapon) != 0) {
         if (rn2(6) == 0)
             set_spe(weapon, obj_spe(weapon) - 1);
         dmg = rn1(6, 4);
     } else if (weapon->olet == ')') {
         if ((MON_FLAGS(mp) & MF_LARGE) == 0) {
             dmg = rnd(weapon_dmg_small[weapon->otyp]);
-            if (weapon->otyp == 6 || weapon->otyp == 4)
+            if (weapon->otyp == WP_FLAIL || weapon->otyp == WP_MACE)
                 dmg += 1;
         } else {
             dmg = rnd(weapon_dmg_large[weapon->otyp]);
-            if (weapon->otyp == 8)
+            if (weapon->otyp == WP_TWO_HANDED_SWORD)
                 dmg += d(2, 6);
-            else if (weapon->otyp == 6)
+            else if (weapon->otyp == WP_FLAIL)
                 dmg += rnd(4);
         }
         dmg += obj_spe(weapon);
@@ -827,14 +827,14 @@ int dothrow(struct obj *obj)
         pline("Some magic force prevents you!");
         return 0;
     }
-    if (obj->olet == '"' && obj->otyp == 6 && (obj->ofl & OF_LIT))
+    if (obj->olet == '"' && obj->otyp == TL_OIL && (obj->ofl & OF_LIT))
         lit_oil = 1;
     if (cantdrop(obj) != 0)
         return 0;
 
     if (obj->olet == ')') {
-        if (obj->otyp < 3) {
-            if (uwep == NULL || uwep->otyp != obj->otyp + 11) {
+        if (obj->otyp < WP_DART) {                 /* ammunition: arrow, sling bullet, crossbow bolt */
+            if (uwep == NULL || uwep->otyp != WP_BOW + obj->otyp) {   /* its launcher: bow, sling, crossbow */
                 range = 3;
             } else {
                 bonus = obj_spe(uwep);
@@ -894,7 +894,7 @@ int dothrow(struct obj *obj)
         if (rn2(3) == 0)
             return 0;
         switch (MON_FLAGS(mp) & MF_ITEMLIKE) {
-        case 0:
+        case MF_LIKES_NOTHING:
             return 0;
         case MF_LIKES_FOOD:
             if (obj->olet != '%')
@@ -905,7 +905,7 @@ int dothrow(struct obj *obj)
                 return 0;
             break;
         case MF_LIKES_ARMOR:
-            if (obj->olet != '[' || obj->otyp == 2)
+            if (obj->olet != '[' || obj->otyp == AR_LEATHER)
                 return 0;
             break;
         default:
@@ -923,7 +923,7 @@ int dothrow(struct obj *obj)
             levl[endpos].fl |= CF_OBJ;
         return 0;
     }
-    broke = rn2(obj->otyp < 4 ? 6 : 0x28) == 0;      /* ammunition breaks */
+    broke = rn2(obj->otyp <= WP_DART ? 6 : 0x28) == 0;      /* ammunition breaks */
     if (!broke)
         mon_give_obj(mp, obj);
     attack(mp, obj);

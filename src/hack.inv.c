@@ -280,16 +280,16 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
     case '"': {                           /* tools / light sources */
         const char *suffix;
         if (low6 > 1) {
-            d = (otyp == 5) ? "torches" : "flasks of oil";
+            d = (otyp == TL_TORCH) ? "torches" : "flasks of oil";
             snprintf(buf, cap, "%d %s.", low6, d);
         } else {
             strcpy(buf, tool_desc[otyp]);
         }
         if (unseen)
             break;
-        if (otyp == 4)
+        if (otyp == TL_LANTERN)
             suffix = "full";
-        else if (otyp == 5)
+        else if (otyp == TL_TORCH)
             suffix = "left";
         else
             suffix = NULL;
@@ -326,7 +326,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
         break;
 
     case '[':                             /* armor; otyp 0 is the shield */
-        if (otyp == 0) {
+        if (otyp == AR_SHIELD) {
             int ci = low6 / 10;
             a = "shield";
             d = shield_cond[ci < 4 ? ci : 3];   /* GUESS: index clamp (EXE reads past the table) */
@@ -354,7 +354,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
         a = "potion"; c = "";
         if (unseen) {
             d = ""; e = "";
-        } else if (objknown[otyp] & 1) {
+        } else if (objknown[otyp] & ID_POTION) {
             e = " of ";
             d = potion_name[otyp];
         } else if (called_potion[otyp] != NULL) {
@@ -374,7 +374,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
     case '?':                             /* scrolls */
         if (unseen) {
             e = ""; d = "";
-        } else if (objknown[otyp] & 2) {
+        } else if (objknown[otyp] & ID_SCROLL) {
             d = scroll_name[otyp];
             e = " of ";
         } else if (called_scroll[otyp] != NULL) {
@@ -394,7 +394,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
         a = "wand"; c = "";
         if (unseen) {
             d = ""; e = "";
-        } else if (objknown[otyp] & 4) {
+        } else if (objknown[otyp] & ID_WAND) {
             e = " of ";
             d = wand_name[otyp];
         } else if (called_wand[otyp] != NULL) {
@@ -416,7 +416,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
     case '=':                             /* rings */
         if (unseen) {
             strcpy(buf, "a ring.");
-        } else if (objknown[otyp] & 8) {
+        } else if (objknown[otyp] & ID_RING) {
             d = ring_name[otyp];
             if (known)
                 snprintf(buf, cap, "a %c%d ring of %s.", sign, spe, d);
@@ -552,16 +552,16 @@ static int obj_matches(const char *let, const struct obj *obj, int flag)   /* EX
         return (obj->ofl & OF_UNPAID) != 0;
     case ':':
         return obj->olet == '"' && (obj->ofl & OF_LIT) == 0 &&
-               obj->otyp >= 4 && obj->otyp <= 6 &&
-               (((short)obj->ofl >> 10) != 0 || obj->otyp == 6);
+               obj->otyp >= TL_LANTERN && obj->otyp <= TL_OIL &&
+               (((short)obj->ofl >> 10) != 0 || obj->otyp == TL_OIL);
     case ';':
-        return obj->olet == '"' && obj->otyp == 4 && (((short)obj->ofl >> 8) & 0xff) <= 0x32;
+        return obj->olet == '"' && obj->otyp == TL_LANTERN && (((short)obj->ofl >> 8) & 0xff) <= 0x32;
     case '+':
         return obj == uleft || obj == uright;
     case '-':
         return obj->olet == '=' && obj != uleft && obj != uright;
     case ']':
-        return obj->olet == '[' && obj != uarms && (obj->otyp == 0 || uarm == NULL);
+        return obj->olet == '[' && obj != uarms && (obj->otyp == AR_SHIELD || uarm == NULL);
     case '(':
         return flag != 0 || obj->olet == ')';
     default:
@@ -771,10 +771,10 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
     o->ofl = 1;
 
     switch (idx) {
-    case 0:                               /* ')' weapons */
+    case CL_WEAPON:                       /* ')' weapons */
         otyp = rn2(14);
         o->otyp = (unsigned char)otyp;
-        if (otyp < 4)
+        if (otyp <= WP_DART)                      /* missiles come in stacks */
             o->ofl = (unsigned short)rn1(6, 6);
         if (rn2(11) == 0) {
             t = rnd(3);
@@ -785,15 +785,15 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
             set_spe(o, t);
         }
         break;
-    case 1:                               /* '*' gems */
+    case CL_GEM:                          /* '*' gems */
         if (rn2(6) == 0)
             o->ofl = 2;
-        o->otyp = (unsigned char)rn2(18);
+        o->otyp = (unsigned char)rn2(NOBJ);
         break;
-    case 2:                               /* '[' armor */
+    case CL_ARMOR:                        /* '[' armor */
         otyp = pick_by_prob(armor_prob);
         o->otyp = (unsigned char)otyp;
-        if (otyp == 0)
+        if (otyp == AR_SHIELD)
             o->ofl = 0x1e;
         if (rn2(10) == 0) {
             t = rnd(3);
@@ -804,35 +804,35 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
             set_spe(o, t);
         }
         break;
-    case 3:                               /* '!' potions */
+    case CL_POTION:                       /* '!' potions */
         o->otyp = (unsigned char)pick_by_prob(potion_prob);
         break;
-    case 4:                               /* '?' scrolls */
+    case CL_SCROLL:                       /* '?' scrolls */
         o->otyp = (unsigned char)pick_by_prob(scroll_prob);
         break;
-    case 5:                               /* '%' food */
+    case CL_FOOD:                         /* '%' food */
         if (rn2(6) == 0)
             o->ofl = 2;
         o->otyp = (unsigned char)pick_by_prob(food_prob);
         break;
-    case 6:                               /* '/' wands */
-        o->otyp = (unsigned char)rn2(18);
+    case CL_WAND:                         /* '/' wands */
+        o->otyp = (unsigned char)rn2(NOBJ);
         if (rn2(5) == 0)
             t = 0;
-        else if (o->otyp < 4)
+        else if (o->otyp <= WA_WONDER)
             t = rn1(12, 20);
         else
             t = rn1(5, 4);
         set_spe(o, t);
         break;
-    case 7:                               /* '=' rings */
+    case CL_RING:                         /* '=' rings */
         otyp = pick_by_prob(ring_prob);
         o->otyp = (unsigned char)otyp;
         t = otyp;
-        if (t < 5) {
+        if (t <= RG_BERZERKING) {
             o->ofl |= OF_CURSED;
-        } else if (t > 13) {
-            if (t == 0x11)
+        } else if (t > RG_ADORNMENT) {
+            if (t == RG_INCREASE_HIT_POINTS)
                 t = rn1(7, 6);
             else
                 t = rnd(3);
@@ -843,19 +843,19 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
             set_spe(o, t);
         }
         break;
-    case 8:                               /* '"' tools */
+    case CL_TOOL:                         /* '"' tools */
         if (rn2(2) == 0) {
-            o->otyp = (unsigned char)rnd(4);
+            o->otyp = (unsigned char)rnd(TL_LANTERN);          /* mirror, cross, tinderbox or lantern */
         } else {
             o->ofl = (unsigned short)rn1(6, 2);
-            o->otyp = (unsigned char)rn1(2, 5);
-            if (o->otyp == 5) {
+            o->otyp = (unsigned char)rn1(2, TL_TORCH);        /* torches or a flask of oil */
+            if (o->otyp == TL_TORCH) {
                 o->ofl &= 0xff;
                 o->ofl |= 0x1e00;
             }
         }
         break;
-    case 9:                               /* ',' keys */
+    case CL_KEY:                          /* ',' keys */
         o->otyp = (unsigned char)pick_by_prob(key_prob);
         break;
     default:

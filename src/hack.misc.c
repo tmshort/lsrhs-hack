@@ -519,8 +519,8 @@ int merged(const struct obj *a, const struct obj *b)
         && (unsigned)(a->ofl | 0x3f) == (unsigned)(b->ofl | 0x3f)
         && (a->ofl & 0x3f) + (b->ofl & 0x3f) < 0x40
         && (strchr("%?!*", olet) != NULL
-            || (olet == ')' && otyp < 4)
-            || (olet == '"' && (a->ofl & 0x40) == 0 && otyp > 4 && otyp < 7)))
+            || (olet == ')' && otyp <= WP_DART)
+            || (olet == '"' && (a->ofl & 0x40) == 0 && otyp > TL_LANTERN && otyp <= TL_OIL)))
         return 1;
     return 0;
 }
@@ -593,7 +593,7 @@ void done(const char *how)
             if (o->olet == '*') {
                 unsigned v = ((o->ofl & 0x3f) * 20u * o->otyp) & 0xffffu;
                 score_add((long)(short)v);       /* 16-bit product sign-extended, as in the EXE */
-            } else if (o->olet == '"' && o->otyp == 0) {
+            } else if (o->olet == '"' && o->otyp == TL_SPHERE) {
                 score_add(5000);
             }
         }
@@ -1092,9 +1092,9 @@ void setup_you(void)
     u_tohit = lev - 1 + str_hit_tab[s];
     u_dmgbonus = str_dmg_tab[s];
     u_wtmax = str_wt_tab[s];
-    if (uleft != NULL && uleft->otyp == 0x0e)
+    if (uleft != NULL && uleft->otyp == RG_GAIN_STRENGTH)
         u_dmgbonus += (short)uleft->ofl >> 10;
-    if (uright != NULL && uright->otyp == 0x0e)
+    if (uright != NULL && uright->otyp == RG_GAIN_STRENGTH)
         u_dmgbonus += (short)uright->ofl >> 10;
 }
 
@@ -1105,7 +1105,7 @@ int rust(void)
     struct obj *shield = uarms;
     struct obj *target;
 
-    if (arm == NULL || arm->otyp == 2 || (int)arm->otyp + ((short)arm->ofl >> 10) < 2)
+    if (arm == NULL || arm->otyp == AR_LEATHER || (int)arm->otyp + ((short)arm->ofl >> 10) < 2)
         arm = NULL;
     if (shield == NULL || ((short)shield->ofl >> 10) < 0)
         shield = NULL;
@@ -1372,42 +1372,42 @@ static void shop_give(const struct shopitem *it)
     obj->olet = it->olet;
     switch (obj->olet) {
     case '%':
-        if (it->otyp == 1)
-            obj->otyp = (unsigned char)rn1(9, 2);
+        if (it->otyp == FD_TRIPE)                /* the shop list's "a random food" is coded as food type 1 */
+            obj->otyp = (unsigned char)rn1(FD_EGG - FD_JERKY + 1, FD_JERKY);
         break;
     case '!': {
-        int t = rn2(18);
+        int t = rn2(NOBJ);
         obj->otyp = (unsigned char)t;
-        objknown[t] |= 1;
+        objknown[t] |= ID_POTION;
         break;
     }
     case '?': {
-        int t = rn2(18);
+        int t = rn2(NOBJ);
         obj->otyp = (unsigned char)t;
-        objknown[t] |= 2;
+        objknown[t] |= ID_SCROLL;
         break;
     }
     case '/': {
-        int t = rn2(18);
+        int t = rn2(NOBJ);
         int v;
         obj->otyp = (unsigned char)t;
-        objknown[t] |= 4;
-        v = (t < 4) ? rn1(12, 20) : rn1(5, 4);
+        objknown[t] |= ID_WAND;
+        v = (t <= WA_WONDER) ? rn1(12, 20) : rn1(5, 4);
         obj->ofl = (unsigned short)(((obj->ofl & 0x3ff) | ((unsigned)v << 10)) | 0x100);
         break;
     }
     case '"':
-        if (obj->otyp == 5)
+        if (obj->otyp == TL_TORCH)
             obj->ofl = (unsigned short)((obj->ofl & 0xff) | 0x1e00);
         break;
     case '=': {
-        int t = rn2(18);
+        int t = rn2(NOBJ);
         obj->otyp = (unsigned char)t;
-        objknown[t] |= 8;
-        if (t <= 4) {
+        objknown[t] |= ID_RING;
+        if (t <= RG_BERZERKING) {
             obj->ofl |= 0x200;
-        } else if (t > 13) {
-            int v = (t == 0x11) ? rn1(5, 3) : rnd(3);
+        } else if (t > RG_ADORNMENT) {
+            int v = (t == RG_INCREASE_HIT_POINTS) ? rn1(5, 3) : rnd(3);
             obj->ofl |= 0x100;
             if (rn2(3) == 0) {
                 v = -v;
@@ -1431,7 +1431,7 @@ static void shop_give(const struct shopitem *it)
         if (obj->olet == ')') {
             if (uwep == NULL)
                 uwep = obj;
-        } else if (obj->otyp != 0) {
+        } else if (obj->otyp != AR_SHIELD) {
             if (uarm == NULL) {
                 u_ac += obj->otyp + ((short)obj->ofl >> 10);
                 uarm = obj;

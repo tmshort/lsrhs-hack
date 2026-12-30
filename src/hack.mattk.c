@@ -867,13 +867,13 @@ static void archer_hook(int when)
     int dir, spe, tlev, hit;
 
     if (when == 2) {
-        /* DS:1b68: ')' otyp 11 (bow), quantity 1 */
-        o = new_inv_obj(')', 11, 1);
+        /* DS:1b68: a bow, quantity 1 */
+        o = new_inv_obj(')', WP_BOW, 1);
         if (rn2(10) == 0)
             random_enchant(o);
         minvent_push(mtmp, o);
-        /* DS:1b70: ')' otyp 0 (arrow), quantity 5 */
-        o = new_inv_obj(')', 0, 5);
+        /* DS:1b70: arrows, quantity 5 */
+        o = new_inv_obj(')', WP_ARROW, 5);
         if (rn2(7) == 0)
             random_enchant(o);
         minvent_push(mtmp, o);
@@ -887,12 +887,12 @@ static void archer_hook(int when)
         if (mtmp != first)
             return;
         for (bow = mtmp->minvent; bow != NULL; bow = bow->nobj)
-            if (bow->olet == ')' && bow->otyp == 11)
+            if (bow->olet == ')' && bow->otyp == WP_BOW)
                 break;
         if (bow == NULL)
             return;
         for (arrows = mtmp->minvent; arrows != NULL; arrows = arrows->nobj)
-            if (arrows->olet == ')' && arrows->otyp == 0)
+            if (arrows->olet == ')' && arrows->otyp == WP_ARROW)
                 break;
         if (arrows == NULL)
             return;
