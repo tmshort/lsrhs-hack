@@ -114,12 +114,6 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
  * Small local helpers (EXE library routines)
  * ---------------------------------------------------------------------------------- */
 
-/* EXE m3 an() @4c43: "an" before a vowel, else "a" */
-static const char *a_an(const char *s)
-{
-    return (*s != '\0' && strchr("aeiou", *s) != NULL) ? "an" : "a";
-}
-
 /* cell type bits at levl[p].fl & 7, 0 outside the map */
 static int cell_typ(pos_t p)
 {
@@ -288,7 +282,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
             d = ""; c = ""; a = "a";
         } else {
             d = key_adj[otyp];
-            a = a_an(d);
+            a = an(d);
             c = " ";
         }
         if (low6 > 1)
@@ -328,7 +322,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
         if (low6 > 1)
             snprintf(buf, cap, "%d %ss.", low6, d);
         else
-            snprintf(buf, cap, "%s %s.", a_an(d), d);
+            snprintf(buf, cap, "%s %s.", an(d), d);
         break;
 
     case ')':                             /* weapons */
@@ -341,7 +335,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
         } else if (low6 > 1) {
             snprintf(buf, cap, "%d %ss.", low6, d);
         } else {
-            snprintf(buf, cap, "%s %s.", a_an(d), d);
+            snprintf(buf, cap, "%s %s.", an(d), d);
         }
         break;
 
@@ -388,7 +382,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
         if (low6 > 1)
             snprintf(buf, cap, "%d %s%ss%s%s.", low6, a, c, e, d);
         else
-            snprintf(buf, cap, "%s %s%s%s%s.", a_an(a), a, c, e, d);
+            snprintf(buf, cap, "%s %s%s%s%s.", an(a), a, c, e, d);
         break;
 
     case '?':                             /* scrolls */
@@ -428,7 +422,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
         if (low6 > 1)
             snprintf(buf, cap, "%d %s%ss%s%s.", low6, a, c, e, d);
         else
-            snprintf(buf, cap, "%s %s%s%s%s.", a_an(a), a, c, e, d);
+            snprintf(buf, cap, "%s %s%s%s%s.", an(a), a, c, e, d);
         if (!unseen && known)
             snprintf(eos(buf), cap - strlen(buf), "  (%d charge%s.)", spe, spe == 1 ? "" : "s");
         break;
@@ -446,7 +440,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
             snprintf(buf, cap, "a ring called %s.", called_ring[otyp]);
         } else {
             d = ring_app_p[otyp];
-            snprintf(buf, cap, "%s %s ring.", a_an(d), d);
+            snprintf(buf, cap, "%s %s ring.", an(d), d);
         }
         if (obj == uright)
             strcat(buf, "  (On right hand.)");
@@ -460,7 +454,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
             d = ""; c = ""; a = "a";
         } else {
             d = potion_app_p[otyp];
-            a = a_an(d);
+            a = an(d);
             c = " ";
         }
         if (low6 > 1)
