@@ -54,7 +54,10 @@ int rn2(int n)
     /* n == 0: the EXE executes `div cx` with cx = 0 and dies with a DOS divide error.  This happens in the original
      * (e.g. the falling-boulder trap with armor class 0..3, rn2(u_ac >> 2)).  We deliberately return 0 instead of
      * crashing; the generator state has already advanced, exactly as in the EXE up to the faulting instruction. */
-    return n > 0 ? (int)(x % (unsigned)n) : 0;
+    {
+        unsigned d16 = (unsigned)n & 0xffff;       /* the EXE divides by cx as an unsigned 16-bit word */
+        return d16 != 0 ? (int)(x % d16) : 0;       /* negative n therefore divides by 65536 + n */
+    }
 }
 int rnd(int n)       { return rn2(n) + 1; }
 int rn1(int x, int y){ return rn2(x) + y; }
