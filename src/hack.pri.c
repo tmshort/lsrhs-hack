@@ -14,7 +14,7 @@
  *                  5/6 corridor, 7 room floor
  *       0x08 "seen" (glyph shown)        0x10 lit room cell
  *       0x20 can see now                 0x40 glyph changed, needs redraw (dirty)
- *       0x80 gold lies here (set by put_gold_at) / redisplay pending
+ *       0x80 gold lies here (set by mkobj_at) / redisplay pending
  *   - Dirty rectangle of changed cells: dirty_lx=lo x, dirty_hx=hi x (-1 = clean),
  *     dirty_ly=lo y, dirty_hy=hi y.
  *   - Screen row 0 is the message line, row 24 (0x18) the status line.  The EXE keeps a
@@ -685,8 +685,8 @@ void set_cell_lit(pos_t p)
     levl[p].fl |= CF_LIT;
 }
 
-/* EXE f e596: create a gold pile (amount mkobj_class) at cell p */
-void put_gold_at(pos_t p)
+/* EXE f e596: create an object of class mkobj_class at cell p and mark the cell */
+void mkobj_at(pos_t p)
 {
     mkobj(mkobj_class);
     fobj->opos = p;

@@ -670,7 +670,7 @@ void mkshop(void)
     shk_name = shop_tab[kind].keeper;
     mkobj_class = shop_tab[kind].oclass;
     shk_type = shop_tab[kind].type;
-    for_each_cell(first, last, put_gold_at);  /* mkobj_at (m9 calls it put_gold_at) on every cell */
+    for_each_cell(first, last, mkobj_at);   /* one random object on every cell of the rectangle */
     mkobj_class = 0;
 }
 
@@ -763,7 +763,7 @@ void makemaz(void)
         do {
             p = maze_node();
         } while (levl[p].scrsym != G_CORR);
-        put_gold_at(p);             /* = mkobj_at(p) */
+        mkobj_at(p);
     }
     for (n = rn1(25, 12); n != 0; n--) {
         do {
@@ -918,7 +918,7 @@ rooms_done:
             do {
                 p = somexy(croom);
             } while (p == xupstair);
-            put_gold_at(p);
+            mkobj_at(p);
             roll = rn2(5);
         }
         /* gold */

@@ -26,7 +26,7 @@ void lamp_out(void);                     /* 0xe2f9 */
 void vision_on(void);                    /* 0xe353 */
 void search_cell(pos_t p);               /* 0xe473 was seeoff_mon */
 void set_cell_lit(pos_t p);              /* 0xe57d */
-void put_gold_at(pos_t p);               /* 0xe596 */
+void mkobj_at(pos_t p);                  /* 0xe596: make an object of class mkobj_class at cell p */
 void shop_walk_out(void);                /* 0xe73a */
 void dopay(void);                        /* 0xe7c2 */
 void addtobill(struct obj *o);           /* 0xea61 */
