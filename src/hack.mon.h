@@ -1,7 +1,7 @@
-/* proto_m5.h -- prototypes for module m5 (hack.mon.c): monster turn, movement, creation, removal
+/* hack.mon.h -- declarations from hack.mon.c: monster turn, movement, creation, removal
  * Each function lists its EXE address. */
-#ifndef PROTO_M5_H
-#define PROTO_M5_H
+#ifndef HACK_MON_H
+#define HACK_MON_H
 struct monst; struct permonst; struct obj;
 void dochug(void);                 /* EXE f7d0e: mtmp (DS:1770) takes its turn */
 void mhit(void);                   /* EXE f8133: "%s%s hits!" / "hits twice" / "The %s hits N times!" */

@@ -1,7 +1,7 @@
-/* proto_m9.h -- prototypes for module m9 (hack.pri.c): status line, pline(), dirty-rect screen
+/* hack.pri.h -- declarations from hack.pri.c: status line, pline(), dirty-rect screen
  * bookkeeping, lamp/room-light vision helpers, search, shop bill + pay.  * Renamed from fn_XXXX; see analysis/NOTES_m9.md for the old-name -> new-name table. */
-#ifndef PROTO_M9_H
-#define PROTO_M9_H
+#ifndef HACK_PRI_H
+#define HACK_PRI_H
 
 typedef void (*cellfn)(pos_t);   /* per-cell callback (for_each_cell, prl1) */
 #include "hack.h"   /* (re-entrant: HACK_H guard) */

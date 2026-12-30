@@ -1,7 +1,7 @@
-/* proto_m2.h -- prototypes for module m2 (hack.obj.c): object use + fighting
+/* hack.obj.h -- declarations from hack.obj.c: object use + fighting
  * (EXE offsets and evidence: analysis/NOTES_m2.md) */
-#ifndef PROTO_M2_H
-#define PROTO_M2_H
+#ifndef HACK_OBJ_H
+#define HACK_OBJ_H
 struct obj;
 struct monst;
 

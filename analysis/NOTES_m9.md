@@ -8,7 +8,7 @@ e2f9 -> lamp_out; e353 -> vision_on; e41c -> for_each_cell (static); e473 seeoff
 e57d -> set_cell_lit; e596 -> put_gold_at; e5c1 -> c_fix_new (static); e620 light_cell, e63f unsee_cell,
 e6e3 unsee_if_visible, e719 see_cell_or_self (static; these 4 + d4a8 are the callbacks in the DS:3628/3664 table);
 e73a -> shop_walk_out; e7c2 dopay; ea61 -> addtobill; eb01 -> sellobj; ecb3 -> subfrombill; ed22 -> getprice.
-proto_m9.h carries compat #defines for the old fn_XXXX names (like proto_m8.h).
+hack.pri.h carries compat #defines for the old fn_XXXX names (like hack.inv.h).
 
 ## Facts found
 - Jump tables in Lattice live in the CODE segment (cs: prefix): deb9 table @0xdfb3 (6x key,handler), prl1 @0xe15e,
@@ -39,13 +39,13 @@ proto_m9.h carries compat #defines for the old fn_XXXX names (like proto_m8.h).
   count (ofl&0x3f) except armor. Unknown class: EXE leaves the value uninitialised (port uses 0).
 
 ## NEEDS (for other owners / foundation)
-- hack.h: gv_4774 should be `struct room *`, gv_477e `struct bill *` (struct bill is defined in proto_m9.h);
+- hack.h: gv_4774 should be `struct room *`, gv_477e `struct bill *` (struct bill is defined in hack.pri.h);
   gv_4776 is the shopkeeper (not 4778 'shkp').  m9 casts, so nothing breaks.
 - stubs.c (generated) defines `int pline()`, `int dopay()`... which conflict with the real prototypes; regenerate.
-- roomat (m4, f7af7) returns int in proto_m4.h: pointer truncation on 64-bit; m9 uses its own static room_at().
+- roomat (m4, f7af7) returns int in hack.lev.h: pointer truncation on 64-bit; m9 uses its own static room_at().
 - glyphs 0xb0..0xce, 0x01 are CP437; port_putch writes raw bytes (swallowed_screen uses them).
-- fn_4bf9 (nomul(0), m3) still K&R in proto_m3.h.
+- fn_4bf9 (nomul(0), m3) still K&R in hack.misc.h.
 - No new globals required (topl buffers/pointer are static in hack.pri.c; DS:3560 buffers are used only by pline).
 - Name mismatches: callers elsewhere still using fn_dab9, fn_de64, fn_deb9, fn_dfe1, fn_e051, fn_e207, fn_e2f9, fn_e353,
-  seeoff_mon, fn_e57d, fn_e596, fn_e73a, fn_ea61, fn_eb01, fn_ecb3, fn_ed22 work via macros in proto_m9.h but
+  seeoff_mon, fn_e57d, fn_e596, fn_e73a, fn_ea61, fn_eb01, fn_ecb3, fn_ed22 work via macros in hack.pri.h but
   argument conventions changed: ask_key takes a string, vision_off/prl1/search_cell take pos_t, fn args are pos_t callbacks.

@@ -2,7 +2,7 @@
 
 These are the notes from the first analysis pass (the foundation). They describe the EXE; the source has
 since been edited by hand and is no longer generated: `tools/first-pass/gen_foundation.py` is retired and must not be
-run (it would overwrite `src/hack.h`, `proto_m*.h` and `globals.c`).  Names in this file and in `names.tsv` / `funcs.tsv`
+run (it would overwrite `src/hack.h`, `hack.*.h` and `globals.c`).  Names in this file and in `names.tsv` / `funcs.tsv`
 are the original placeholders; the current names are in the source, where each function carries an `EXE fXXXX` comment.
 
 ## Address-name trap

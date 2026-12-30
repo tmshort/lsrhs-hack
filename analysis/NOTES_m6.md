@@ -1,7 +1,7 @@
 # NOTES_m6 (src/hack.mattk.c, EXE 0x9049-0xa665)
 
 All 52 functions reconstructed (47 attk_tab entries + 5 shared helpers). Old placeholder names are `#define`d to the new
-names in proto_m6.h (hack.mon.c's attk_fn_table keeps working). `mattk_fn_from_code(code)` / `mattk_hook_of(m)` give a handler from an
+names in hack.mattk.h (hack.mon.c's attk_fn_table keeps working). `mattk_fn_from_code(code)` / `mattk_hook_of(m)` give a handler from an
 attk_tab word / a monster.
 
 ## Names (EXE -> function)
@@ -24,7 +24,7 @@ Monster owner of each hook = monster whose attk-2 word is the function (see mon[
 - Weapon-name table DS:3108 (otyp 0..13): arrow, sling bullet, crossbow bolt, dart, mace, axe, flail, long sword, two handed sword, dagger, spear, bow, sling, crossbow.
   The archer's bow is otyp 11 (ofl 1), arrows otyp 0 (ofl 5) -- from the 8-byte templates DS:1b68/1b70.
 - Floor-object list is DS:4608 (hack.h `fgold`), gold list DS:4604 (`fobj`): swapped in hack.h (same as NOTES_m5).
-- DS:4778 is a cell position (shop door), not a monster pointer: shopkeeper_hook uses it; glyph 0xb0 = door. NEEDS-GLOBAL: `pos_t shk_pos` DS:4778 (extern in proto_m6.h).
+- DS:4778 is a cell position (shop door), not a monster pointer: shopkeeper_hook uses it; glyph 0xb0 = door. NEEDS-GLOBAL: `pos_t shk_pos` DS:4778 (extern in hack.mattk.h).
 - gv aliases: 489e slow timer flag, 48a0 confusion timer flag, 48a2 invisible, 48b4 see invisible, 48ba poison res (GUESS), 48bc cold res, 48be sleep/paralysis res (GUESS),
   488a Str, 4850 run mode, 489c swallowed flag.
 - argus_hook(0): `nomul(rn1(20,20))` is POSITIVE in the EXE (probably a bug in the original; kept).

@@ -25,7 +25,7 @@ must pass &mon_extra[2] (guard) / &mon_extra[1] (shopkeeper).
   1772 hits this turn, 1774 hit accumulator, 484c special level number (0 on that level), 1c56 monster being fought (int in hack.h, compared truncated).
 
 ## NEEDS-GLOBAL / requests
-- struct monst.mw1e must become `struct obj *` (stolen objects, +0x1e). Other modules reading it (m2 f2b?, m3, m6) should use mon_loot_get/set (proto_m5.h) until then;
+- struct monst.mw1e must become `struct obj *` (stolen objects, +0x1e). Other modules reading it (m2 f2b?, m3, m6) should use mon_loot_get/set (hack.mon.h) until then;
   the table is not saved with the level file.
 - gv_1c56 should be `struct monst *` (declared int).
 - fobj/fgold in hack.h are swapped (see above).

@@ -1,7 +1,7 @@
-/* proto_m7.h -- prototypes for module m7 (hack.move.c): movement, room/door/trap effects, room timers, command dispatch.
+/* hack.move.h -- declarations from hack.move.c: movement, room/door/trap effects, room timers, command dispatch.
  * */
-#ifndef PROTO_M7_H
-#define PROTO_M7_H
+#ifndef HACK_MOVE_H
+#define HACK_MOVE_H
 struct monst; struct room;
 int domove(void);               /* EXE fa665 move/run/fight one step, doors, rooms, traps */
 void room_slide_walls(int ri);  /* EXE fb492 timer: sliding-wall room (arg = index into rooms[]) */

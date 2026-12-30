@@ -25,7 +25,7 @@ Return types changed to void/real types (stubs.c's `int f()` weak stubs will nee
 - `int gv_48c0` DS:48c0 (ring otyp 13 effect slot).
 - globals.c: mon_extra[] must not be const.
 - hack.h: monst.mw1c/mw1e -> `struct obj *minvent` (m5's accessors mon_loot_get/set are used meanwhile).
-- (Uses m8's called_potion/scroll/wand/ring and objknown from proto_m8.h; m5's delmon, mon_loot_get/set; m9's pline/getlin/ask_key/addtobill/shop_walk_out;
+- (Uses m8's called_potion/scroll/wand/ring and objknown from hack.inv.h; m5's delmon, mon_loot_get/set; m9's pline/getlin/ask_key/addtobill/shop_walk_out;
   m8's obj_weight/put_map_char/show_background/prinv/useup/objnam/doredraw.)
 
 ## Name mismatches with other modules (still placeholder at time of writing)

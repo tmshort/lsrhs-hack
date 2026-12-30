@@ -2,7 +2,7 @@
 
 All 45 functions reconstructed (see the table).  `clang`/`gcc -std=c99 -Wall -Wextra -fsyntax-only -Isrc src/hack.cmd.c` is clean.
 
-## Renames (funcs.tsv names -> new names; proto_m1.h is authoritative)
+## Renames (funcs.tsv names -> new names; hack.cmd.h is authoritative)
 fn_08ef -> potion_heal(int extra) | fn_188f -> static pos_is_you | fn_18ac -> static pos_in_view | fn_233b -> douse_tool(obj)
 fn_29d3 -> losestr(n) | fn_2a15 -> prinv_wearing(obj).  `fn_29d3`/`fn_2a15` are kept as thin strong wrappers (other modules still call them).
 dolook(pred, wait) and dodescribe_under(pos) are real functions; all handlers keep their cmdtab names.
@@ -33,14 +33,14 @@ dolook(pred, wait) and dodescribe_under(pos) are real functions; all handlers ke
 * gv_4f52/gv_4f54 printed by 'version' are most likely the DOS version bytes (startup code), kept as in the EXE.
 
 ## NEEDS (for the integrator / other owners)
-* NEEDS-FUNC `int port_savegame(void)` (EXE f5a4), declared in proto_m1.h, weak fallback in hack.cmd.c.
-* NEEDS-FUNC `cornline()` (EXE f063) -- declared in proto_m8.h, not defined anywhere yet; doinv/dounpaid/dodescribe call `cornline(NULL, 1)`.
+* NEEDS-FUNC `int port_savegame(void)` (EXE f5a4), declared in hack.cmd.h, weak fallback in hack.cmd.c.
+* NEEDS-FUNC `cornline()` (EXE f063) -- declared in hack.inv.h, not defined anywhere yet; doinv/dounpaid/dodescribe call `cornline(NULL, 1)`.
 * hack.h: `mon[8][7]` / `mon_extra[3]` must be non-const: scroll of genocide writes mlet = 0 (casts away const; crashes if placed in .rodata).
-* hack.h: struct monst.mw1e should be `struct obj *` (dodrop into a swallower uses mon_loot_get/set from proto_m5.h); gv_1c56 should be `struct monst *`
+* hack.h: struct monst.mw1e should be `struct obj *` (dodrop into a swallower uses mon_loot_get/set from hack.mon.h); gv_1c56 should be `struct monst *`
   (dofight stores the truncated pointer, as m5/m7 do).
 * hack.h fobj/fgold are swapped (DS:4604 = gold piles, DS:4608 = floor objects); hack.cmd.c uses casts.
 * start_timer() arg for lamp_tick is a pointer (struct obj *); m3's `intptr_t` convention is used (set_timer wrapper casts the K&R call).
-* Name mismatches: none (all callees use the current real names from proto_m2..m9: bhit, buzz, strange_feeling, add_nutrition, obj_uncurse_plus,
+* Name mismatches: none (all callees use the current real names from the other modules' headers: bhit, buzz, strange_feeling, add_nutrition, obj_uncurse_plus,
   obj_enchant_minus, cantdrop, pickup, ringoff_effects, nomul, make_blind, splitobj, eos, tele, movemon, unlight, cancel_slow_poison, roomat, addobj,
   prinv, listinv, discover_class, set_glyph, mark_cell_dirty, show_background, show_you, ask_key, getlin, vision_off/on, clear_dirty_rect, search_cell,
   delmon, mnexto, rloc, newcham, makemon).  EXE d28b takes only the cell (the extra stack word seen in doread is junk); EXE e41c is static in hack.pri.c so

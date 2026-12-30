@@ -1,9 +1,9 @@
-/* proto_m4.h -- prototypes for module m4 (hack.lev.c): level generation (mklev), rooms, shop placement,
+/* hack.lev.h -- declarations from hack.lev.c: level generation (mklev), rooms, shop placement,
  * main()/main_loop, monster-move driver, floor-object list insertion.
  * Real signatures; descriptive names.  Legacy fn_XXXX names that other modules
  * still call are kept as thin wrappers (declared K&R at the bottom) until their callers are renamed. */
-#ifndef PROTO_M4_H
-#define PROTO_M4_H
+#ifndef HACK_LEV_H
+#define HACK_LEV_H
 
 /* ---- level creation (EXE 0x5f55..0x7521) ---- */
 void mklev(void);                                   /* EXE f5f55 */

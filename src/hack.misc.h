@@ -1,8 +1,8 @@
-/* proto_m3.h -- prototypes for module m3 (hack.misc.c): level file I/O, done()/death/score, quit, alloc, names, poison, HACK= options, lamps, hunger, rust, start-of-game shop
+/* hack.misc.h -- declarations from hack.misc.c: level file I/O, done()/death/score, quit, alloc, names, poison, HACK= options, lamps, hunger, rust, start-of-game shop
  * Real signatures; old (funcs.tsv) names are given in each comment.
  * See analysis/NOTES_m3.md for the EXE offsets. */
-#ifndef PROTO_M3_H
-#define PROTO_M3_H
+#ifndef HACK_MISC_H
+#define HACK_MISC_H
 
 long score_get(void);        /* the score: a 32-bit value kept as two 16-bit words (DS:4886 low, DS:4888 high) */
 void score_add(long n);      /* add n (may be negative) to the score */

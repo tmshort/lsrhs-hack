@@ -1,5 +1,5 @@
 #!/usr/bin/env python3 -I
-"""RETIRED -- DO NOT RUN: this regenerates src/hack.h, proto_*.h, globals.c and stubs.c from the first analysis pass
+"""RETIRED -- DO NOT RUN: this regenerates src/hack.h, hack.*.h, globals.c and stubs.c from the first analysis pass
 and would overwrite all later work.  See README.md in this directory."""
 import re, struct, sys, os, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -1,8 +1,8 @@
-/* proto_m8.h -- prototypes for module m8 (hack.inv.c): getdir, key binding, objnam, getobj,
+/* hack.inv.h -- declarations from hack.inv.c: getdir, key binding, objnam, getobj,
  * inventory listing, mkobj, discoveries, map-cell glyph/redraw helpers.
  * */
-#ifndef PROTO_M8_H
-#define PROTO_M8_H
+#ifndef HACK_INV_H
+#define HACK_INV_H
 struct obj; struct monst;
 
 int getdir(int prompt);                          /* 0xbbda  read a direction key -> dirs[] delta (also u_dir) */

@@ -1,10 +1,10 @@
-/* proto_m1.h -- prototypes for module m1 (hack.cmd.c): command handlers: save, drink, read, wear/wield,
+/* hack.cmd.h -- declarations from hack.cmd.c: command handlers: save, drink, read, wear/wield,
  * stairs, rings, look, eat, help, drop, inventory.
  * (EXE offsets and evidence: analysis/NOTES_m1.md.)  Handlers that take an object are called by the command dispatcher
  * with the object chosen by getobj(); the others take no arguments.  All return int 0
  * (the command table casts them to int (*)()). */
-#ifndef PROTO_M1_H
-#define PROTO_M1_H
+#ifndef HACK_CMD_H
+#define HACK_CMD_H
 struct obj;
 int dosave(void);                 /* 0x043c 'save': dump state to hack.sav, exit on success */
 int dodrink(struct obj *obj);     /* 0x0470 'drink' (potion effects) */

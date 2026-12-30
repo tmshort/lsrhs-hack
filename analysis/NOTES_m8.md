@@ -22,24 +22,24 @@
 - Weapon table has 14 names (otyp 0..13); armor otyp 0 = shield, names for otyp 2..8; shield condition = low6/10 -> beat/battered/used/new.
 - Food weight/nutrition table: DS:4a7a, 6-byte entries (name, weight, nutrition).
 
-## Renames (old -> new); old names remain valid via #define in proto_m8.h
+## Renames (old -> new); old names remain valid via #define in hack.inv.h
 fn_bdb9->loadkeys, setworn_off->prinv, fn_c971->obj_matches, fn_cba4->obj_weight, doinv_list->listinv, fn_cdee->mkobj, fn_d163->pick_by_prob,
 setup_objclass->discover_class, fn_d278->set_glyph, fn_d28b->mark_cell_dirty, fn_d304->put_map_char, fn_d41c->show_you, fn_d4a8->refresh_floor_cb,
 fn_d4cf->newsym, fn_d5eb->back_to_glyph, fn_d748->show_background, fn_d791->maybe_unsee, fn_d7cb->flush_dirty.
 
 ## NEEDS-GLOBAL / defined in hack.inv.c
 - `char *called_potion/called_scroll/called_wand/called_ring[18]` (DS:4b50/4c6e/4d10/4dc4) and `unsigned char objknown[20]` (DS:4de8) -- DEFINED in
-  hack.inv.c, declared in proto_m8.h.  If globals.c later defines them, delete the definitions here.
+  hack.inv.c, declared in hack.inv.h.  If globals.c later defines them, delete the definitions here.
 - Exported read-only tables: potion_name/scroll_name/wand_name/ring_name[18] (DS:2d22/2df8/2ebc/2fcc) for callers of discover_class.
-- `void cornline(const char *fmt, ...)` (EXE f063) is declared in proto_m8.h but NOT implemented anywhere yet (needs port/scr layer).
+- `void cornline(const char *fmt, ...)` (EXE f063) is declared in hack.inv.h but NOT implemented anywhere yet (needs port/scr layer).
 
 ## Name mismatches / conflicts seen
-- hack.mon.c defines `static int obj_weight(struct obj*)` which clashes with the non-static obj_weight in proto_m8.h (rename or delete that wrapper).
+- hack.mon.c defines `static int obj_weight(struct obj*)` which clashes with the non-static obj_weight in hack.inv.h (rename or delete that wrapper).
 - m9 now exposes pline/ask_key/getlin/swallowed_screen; this file uses those (old fn_de64/deb9/dfe1 not used).
 - hack.c-style helpers an/eos/f546/f560 are re-implemented as statics (a_an, eos, find_by_pos, unlink_node) to avoid depending on m3's `int an()`.
 - for_each_cell and unsee_cell (static in hack.pri.c) are duplicated as statics in hack.inv.c.
 - maybe_unsee (fd791) calls unsee_cell; show_you (fd41c) uses for_each_cell(u_pos-24, u_pos+24, refresh_floor_cb) = 3x3 neighbourhood.
-- struct bill comes from proto_m9.h (field `price`); the unpaid list head is gv_477e (typed `struct obj *` in hack.h, cast here).
+- struct bill comes from hack.pri.h (field `price`); the unpaid list head is gv_477e (typed `struct obj *` in hack.h, cast here).
 
 ## Guesses
 - back_to_glyph returns ' ' for cell type 0 (EXE returns an uninitialised stack word).

@@ -5,7 +5,7 @@
 - f422 = **read**(buf,1,n,fd), f449 = **write**(buf,1,n,fd), f45f = close(fd), f438 = **unlink**(name) (0 = ok), f3fe = open (0 = failure), f374 = exit, f560 = unlink node from list, f546 = find node by pos, f819 = signed long compare (flags), f49f = malloc.
 - ef39 (scr_init) is used as "clear screen / reset video" in done(), panic(), doshell(); mapped to port_cls() (GUESS).
 
-## Renames (old -> new); compat `#define`s are in proto_m3.h
+## Renames (old -> new); compat `#define`s are in hack.misc.h
 levelname_a->set_levelname, levelname_b->delete_levelfiles, fn_4447->savemon, fn_46cc->restmon, fn_4849->obj_add_count,
 fn_4bf9->nomul, fn_4d75->mon_line_to_you, fn_4ff7->eos, getdirkey->splitobj, unblind->make_blind (starts blindness for n turns;
 the real "You can see again" callback is vision_on/fn_e353), fn_5500->regen_hp (timers[1]), goto_level_msg->losexp, docrt->tele
@@ -28,13 +28,13 @@ of those literals); alloc is defined weak (port.c's strong one wins; either is f
 - plname default: globals.c sets a static string but the EXE starts with 0; doset1 only frees names it allocated itself.
 
 ## NEEDS-GLOBAL / NEEDS hack.h changes
-- `unsigned char objdisc[18]` DS:4de8 (otyp-indexed discovered bits: 1 potion, 2 scroll, 4 wand, 8 ring; doread uses 4df6 |= 2). Declared extern in proto_m3.h.
+- `unsigned char objdisc[18]` DS:4de8 (otyp-indexed discovered bits: 1 potion, 2 scroll, 4 wand, 8 ring; doread uses 4df6 |= 2). Declared extern in hack.misc.h.
 - `struct timer.arg` is `int`, but callers pass pointers (lamp_tick(obj), attk_tab functions with a monster, etc.).  Change it to `intptr_t`
   (and main_loop must call fn(arg) accordingly).  start_timer takes `intptr_t arg`; keep it declared K&R (`int start_timer();`) or cast at call sites.
 - `monst.mw1e` (monster inventory head, +0x1e) is `int` in hack.h; should be `struct obj *`.  hack.misc.c copies it via memcpy helpers so it works either way.
 - `fobj` (DS:4604) and `ftrap` (4606) lists have 6-byte nodes in the EXE (next,pos,word); only `fgold` has 8-byte nodes with an amount.  savelev/getlev
   store fobj as (pos, olet, otyp) and ftrap as (pos, flag word); ofl of floor objects is NOT saved (same as the EXE).
-- roomat() now returns struct room * (proto_m4.h); good.
+- roomat() now returns struct room * (hack.lev.h); good.
 
 ## Level file format (portable replacement for the EXE's raw struct dumps)
 levl[3680] raw, moves(16-bit), nroom, 15 rooms x 12 words, trailer {4772, room index+1, shopkeeper-present, door pos, name string, type string},

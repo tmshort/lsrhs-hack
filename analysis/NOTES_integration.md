@@ -125,7 +125,7 @@ Defects found and fixed while cleaning up the source (each is its own commit):
   it.  The Makefile now builds with `-fno-common`.
 - `hack.pri.c` incremented the low score word as a 32-bit value, so the carry into the high word never happened.
   All score arithmetic now goes through `score_get()` / `score_add()`.
-- `proto_m9.h` had declarations after its closing `#endif`.
+- `hack.pri.h` had declarations after its closing `#endif`.
 - The same name meant different map-cell bits in different modules (`CF_SEEN` was 0x20 in one, 0x08 in another).
   Cell types, cell flags, monster flags, object flags and redraw bits are now defined once in `hack.h`.
 - Names that were wrong: `put_gold_at` (it makes an object: `mkobj_at`), `shk_pos` (`shop_door`), and the ring-effect
