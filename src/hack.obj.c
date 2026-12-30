@@ -617,7 +617,7 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
     if (rnd(20) <= tmp)
         return 1;
     if (run_mode < 4) {
-        if (weapon == uwep || weapon->olet != ')')
+        if (weapon == NULL || weapon == uwep || weapon->olet != ')')
             monnam("You miss %s%s", mp);
         else
             miss_msg(weapon_name[weapon->otyp], mp);
@@ -663,7 +663,7 @@ void attack(struct monst *mp, struct obj *weapon)
     }
     mp->mhp -= dmg;
     if (run_mode < 4) {
-        if (weapon == uwep || weapon->olet != ')')
+        if (weapon == NULL || weapon == uwep || weapon->olet != ')')
             monnam("You hit %s%s!", mp);
         else
             hit_msg(weapon_name[weapon->otyp], mp);

@@ -1003,6 +1003,8 @@ static void place_hidden_mimic(int force_door)
     g = fgold;
     for (; g != NULL && count != 0; count--)
         g = g->ngen;
+    if (g == NULL)                                   /* cannot happen: count < the length of the list */
+        return;
     if (mon_at(g->gpos) == NULL) {
         mtmp->mpos = g->gpos;
         return;

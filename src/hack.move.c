@@ -811,6 +811,8 @@ int rhack(void)   /* EXE fba8a */
             return 0;
         }
         cmd = last_cmd;
+        if (cmd == NULL)                             /* nothing to repeat */
+            return 0;
     }
 
     w = CMDWORD(cmd);
