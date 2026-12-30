@@ -19,7 +19,8 @@ Not yet done:
 - Remaining `/* GUESS */` names for flag bits and a few globals (grep the source).
 - Build and test on Linux (only macOS has been used).
 - Save files use a portable format and are not compatible with the DOS program.
-- Licensing: decide what may be published (see "Provenance" below).
+- Licensing: the repository is CC BY-NC-SA 4.0 (`LICENSE`).  Still to decide: whether the data extracted from the EXE
+  in `analysis/` may be published (see "Provenance" below).
 
 ## Layout
 - `src/`        the game: `hack.cmd.c` (commands), `hack.obj.c` (objects, rays, throwing), `hack.misc.c` (level files,

@@ -64,6 +64,20 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
 `src/` the game, `data/` help text, `analysis/` decompiler output and notes, `tools/` analysis, test and comparison tools,
 `PLAN.md` status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`.
 
+## License
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+
+The source in `src/`, the tools and the documentation of this repository are licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International license: see `LICENSE`, or
+https://creativecommons.org/licenses/by-nc-sa/4.0/.  You may share and adapt it for non-commercial purposes if you give
+credit (including to Hack and its authors, see below) and distribute your changes under the same license.
+
+- It is the same license as the recovered 1982 source of Hack that this work consulted (see the references below).
+- Creative Commons itself recommends other licenses for software; this one has no wording about source and object code.
+- The license covers only what was written for this repository.  It grants no rights in `HACK.EXE`, in Hack itself, or in
+  the data in `analysis/` that was extracted from the EXE; those remain with their authors.
+
 ## Provenance and references
 
 This reconstruction was written from the decompilation of the supplied `HACK.EXE`.  The recovered 1982 source of Jay Fenlason's
