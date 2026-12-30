@@ -100,9 +100,24 @@ static int scalar_index(const int *p)
 {
     size_t i;
     for (i = 0; i < N_SAVE_SCALARS; i++)
-        if (save_scalars[i] == p)
+        if (save_scalars[i].as_int == p)
             return (int)i;
     return -1;
+}
+
+static int scalar_get(size_t i)
+{
+    const struct save_scalar *s = &save_scalars[i];
+    return s->as_int != NULL ? *s->as_int : (int)*s->as_unsigned;
+}
+
+static void scalar_set(size_t i, int v)
+{
+    const struct save_scalar *s = &save_scalars[i];
+    if (s->as_int != NULL)
+        *s->as_int = v;
+    else
+        *s->as_unsigned = (unsigned)v;
 }
 
 static int appearance_index(const char *s, const char *const *init, int n)
@@ -152,7 +167,7 @@ int port_savegame(void)
     w32(SAVE_VERSION);
     w32((int32_t)N_SAVE_SCALARS);
     for (i = 0; i < N_SAVE_SCALARS; i++)
-        w32(*save_scalars[i]);
+        w32(scalar_get(i));
     for (i = 0; i < sizeof objknown; i++)
         w32(objknown[i]);
     wstr(plname);
@@ -244,7 +259,7 @@ int lib_check_savefile(void)
     port_puts("Restoring save file...\r\n");
     nscalars = N_SAVE_SCALARS;
     for (i = 0; i < nscalars; i++)
-        *save_scalars[i] = r32();
+        scalar_set(i, r32());
     for (i = 0; i < sizeof objknown; i++)
         objknown[i] = (unsigned char)r32();
     plname = rstr();
@@ -299,7 +314,7 @@ int lib_check_savefile(void)
         if (timers[i].msg != NULL && timers[i].msg[0] == '\0')
             timers[i].msg = NULL;
         flag = r32();
-        timers[i].flagp = (flag >= 0 && (size_t)flag < N_SAVE_SCALARS) ? save_scalars[flag] : NULL;
+        timers[i].flagp = (flag >= 0 && (size_t)flag < N_SAVE_SCALARS) ? save_scalars[flag].as_int : NULL;
     }
     shop_bill = NULL;
     n = r32();
