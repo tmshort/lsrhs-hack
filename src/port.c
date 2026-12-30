@@ -82,8 +82,8 @@ static void port_seed_time(unsigned *seed)
           tm.tm_hour = H; tm.tm_min = M; tm.tm_sec = S; tv.tv_usec = C * 10000; } }
 #endif
     unsigned dx = (unsigned)(tm.tm_sec << 8) | (unsigned)(tv.tv_usec / 10000);  /* DH=sec DL=1/100s */
-    unsigned cx = (unsigned)(tm.tm_hour << 8) | (unsigned)tm.tm_min;           /* CH=hour CL=min  */
-    *seed = (*seed + dx + cx) & 0xffff;
+    unsigned cxreg = (unsigned)(tm.tm_hour << 8) | (unsigned)tm.tm_min;           /* CH=hour CL=min  */
+    *seed = (*seed + dx + cxreg) & 0xffff;
 }
 void randomize(void) { port_seed_time(&rng_seed); }
 

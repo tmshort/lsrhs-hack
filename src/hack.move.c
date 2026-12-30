@@ -409,7 +409,7 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
 int domove(void)   /* EXE fa665 */
 {
     pos_t oldpos, newpos;
-    struct monst *mon;
+    struct monst *mtarget;
     struct gen *trap, *g;
     unsigned from_type, to_type;
     int entering_door, leaving_door;
@@ -438,34 +438,34 @@ int domove(void)   /* EXE fa665 */
     }
 
     /* a monster in the way */
-    mon = mon_at(newpos);
-    if (mon != NULL) {
+    mtarget = mon_at(newpos);
+    if (mtarget != NULL) {
         if (run_mode < 4) {
             if (u_berserk == 0 || moved_flag != 0) {
                 multi = 0;
             } else {
                 run_mode = 5;
                 multi = 0x50;
-                fight_target = mon;
+                fight_target = mtarget;
             }
-        } else if (mon != fight_target) {
+        } else if (mtarget != fight_target) {
             fight_target_gone();
             return 0;
         }
         if (moved_flag != 0) {
             show_you();
-            if (cell_ch(mon->mpos) == mon->mdat.mlet) {
+            if (cell_ch(mtarget->mpos) == mtarget->mdat.mlet) {
                 move_flag = 0;
                 return 0;
             }
         }
-        if ((mon->mdat.mflags & 8) != 0) {
-            mtmp = mon;
-            call_special_attack(mon);
+        if ((mtarget->mdat.mflags & 8) != 0) {
+            mtmp = mtarget;
+            call_special_attack(mtarget);
             return 0;
         }
-        if (attmon_to_hit(mon, uwep, 0) != 0)
-            attack(mon, uwep);
+        if (attmon_to_hit(mtarget, uwep, 0) != 0)
+            attack(mtarget, uwep);
         return 0;
     }
 
