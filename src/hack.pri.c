@@ -119,24 +119,6 @@ static void scr_printf(const char *fmt, ...)
 }
 
 /* ------------------------------------------------------------------ list / room helpers */
-/* EXE f546 over fmon */
-static struct monst *find_mon_at(pos_t p)
-{
-    struct monst *m;
-    for (m = fmon; m; m = m->nmon)
-        if (m->mpos == p)
-            return m;
-    return NULL;
-}
-/* EXE f546 over ftrap */
-static struct gen *find_trap_at(pos_t p)
-{
-    struct gen *g;
-    for (g = ftrap; g; g = g->ngen)
-        if (g->gpos == p)
-            return g;
-    return NULL;
-}
 /* shop_room is the shop's room (hack.h types it as a monster pointer) */
 static struct bill *bill_head(void) { return (struct bill *)gv_477e; }
 static void set_bill_head(struct bill *b) { gv_477e = (struct obj *)b; }
@@ -557,7 +539,7 @@ void unsee_cell(pos_t p)
     struct monst *m;
 
     levl[p].fl &= (unsigned char)~CF_CANSEE;
-    m = find_mon_at(p);
+    m = mon_at(p);
     if (m != NULL && (m->mb4 & 0x40) == 0 && levl[p].scrsym == m->mdat.mlet) {
         show_background(p);
         return;
@@ -707,7 +689,7 @@ void search_cell(pos_t p)
         nomul(0);
         return;
     }
-    trap = find_trap_at(p);
+    trap = (struct gen *)find_by_pos(p, ftrap);
     if (trap == NULL)
         return;
     if (gv_48b2 != 0 && (trap->gflag & GFLAG_SEEN) != 0) {
