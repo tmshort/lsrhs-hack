@@ -174,7 +174,7 @@ void cancel_slow_poison(void)
 {
     int i;
     for (i = 0; i < NTIMER; i++) {
-        if (timers[i].when != 0 && (void *)timers[i].fn == (void *)losestr)
+        if (timers[i].when != 0 && timers[i].fn == timer_losestr)
             timers[i].when = 0;
     }
 }
