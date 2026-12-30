@@ -15,6 +15,8 @@
 #include "port.h"
 #include "cp437.h"
 
+static void port_beep(void);   /* used by port_putch below its definition */
+
 /* ------------------------------------------------------------------ rng
  * Bit-exact port of EXE f616 (rn2): 9 rounds of x = 2x + (parity_even(hi(x) & 0xb4)),
  * state kept in 16 bits (DS:4fa8); result = state % n (unsigned). */
@@ -66,7 +68,7 @@ int d(int n, int x)
     while (--n >= 0) rng_acc += rn2(x);
     return rng_acc;
 }
-void port_seed_time(unsigned *seed)
+static void port_seed_time(unsigned *seed)
 {
     struct timeval tv; struct tm tm;
     gettimeofday(&tv, 0); localtime_r(&tv.tv_sec, &tm);
@@ -94,7 +96,7 @@ void *alloc(unsigned n)
 }
 
 /* ------------------------------------------------------------------ paths */
-const char *port_path(const char *dosname)
+static const char *port_path(const char *dosname)
 {
     static char buf[512];
     const char *dir = getenv("HACKDIR");
@@ -170,7 +172,6 @@ void port_gotoxy(int x, int y)
     cur_x = x; cur_y = y;
     printf("\033[%d;%dH", y + 1, x + 1);
 }
-void port_getxy(int *x, int *y) { *x = cur_x; *y = cur_y; }
 void port_putch(int c)
 {
     switch (c) {
@@ -187,8 +188,8 @@ void port_putch(int c)
 void port_puts(const char *s) { while (*s) port_putch((unsigned char)*s++); }
 void port_cls(void) { fputs("\033[2J\033[H", stdout); cur_x = cur_y = 0; }
 void port_clreol(void) { fputs("\033[K", stdout); }
-void port_flush(void) { fflush(stdout); }
-void port_beep(void) { putchar('\a'); }
+static void port_flush(void) { fflush(stdout); }
+static void port_beep(void) { putchar('\a'); }
 
 /* ------------------------------------------------------------------ keyboard */
 static int rawc(void)
@@ -197,7 +198,7 @@ static int rawc(void)
     port_flush();
     return read(0, &c, 1) == 1 ? c : -1;
 }
-int port_keypending(void)
+static int port_keypending(void)
 {
     fd_set fds; struct timeval tv = {0, 0};
     FD_ZERO(&fds); FD_SET(0, &fds);

@@ -28,7 +28,6 @@
 
 /* converts DOS-style names: backslashes -> '/', strips a leading '/' (the \hack.lst case);
  * result valid until next call.  Environment variable HACKDIR, if set, is prepended. */
-const char *port_path(const char *dosname);
 
 /* ---- lifecycle ---- */
 void port_init(void);              /* raw tty, cursor addressing, 80x25 assumed */
@@ -36,13 +35,10 @@ void port_exit(int status);        /* restore tty and exit */
 
 /* ---- screen (0-based col,row) ---- */
 void port_gotoxy(int x, int y);
-void port_getxy(int *x, int *y);
 void port_putch(int c);            /* handles \b \r \n \t \a, wraps at column 80 */
 void port_puts(const char *s);
 void port_cls(void);
 void port_clreol(void);
-void port_flush(void);
-void port_beep(void);
 
 /* ---- keyboard ----
  * Returns an ASCII code 0..127 for ordinary keys.  Extended keys (arrows, keypad) are
@@ -50,7 +46,6 @@ void port_beep(void);
  * pgup=0x49 end=0x4f pgdn=0x51 ins=0x52 del=0x53) so the key-binding tables from the EXE
  * (cmdtab[].key 0xc8.. == 0x80|scan) can be matched with (code & 0xff) | 0x80. */
 int  port_getkey(void);
-int  port_keypending(void);        /* nonzero if a key is waiting (EXE: dirty_hx test) */
 
 /* ---- files: DOS-handle-style API (EXE read/write by handle) ---- */
 int  port_open(const char *name, int mode);   /* mode 'r','w','a'; returns fd or -1 */
@@ -62,6 +57,5 @@ int  port_unlink(const char *name);
 /* ---- misc ---- */
 const char *port_getenv(const char *name);
 int  port_shell(void);             /* run $SHELL; EXE ran \COMMAND.COM */
-void port_seed_time(unsigned *seed); /* adds clock words to *seed (EXE: DX+CX of int21h/2Ch) */
 
 #endif
