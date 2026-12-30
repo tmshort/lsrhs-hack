@@ -126,27 +126,6 @@ static int cell_typ(pos_t p)
     return (p >= 0 && p < NCELLS) ? (levl[p].fl & 7) : 0;
 }
 
-/* EXE f e63f (static in hack.pri.c too): a cell is no longer in sight */
-static void unsee_cell(pos_t p)
-{
-    struct monst *m;
-
-    levl[p].fl &= 0xdf;
-    m = find_by_pos(p, fmon);
-    if (m != NULL && (m->mb4 & 0x40) == 0 && levl[p].scrsym == m->mdat.mlet) {
-        show_background(p);
-        return;
-    }
-    if (levl[p].scrsym == 0xb0 && (levl[p].fl & 0x10) == 0 && gv_48a4 == 0) {
-        if ((levl[p].fl & 0x40) == 0 || (levl[p].fl & 8) != 0) {
-            if (levl[p].fl & 8)
-                set_glyph(p, ' ');
-        } else {
-            levl[p].fl &= 0xbf;
-        }
-    }
-}
-
 /* ------------------------------------------------------------------------------------
  * getdir  EXE fbbda
  * ---------------------------------------------------------------------------------- */

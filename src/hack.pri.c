@@ -552,7 +552,7 @@ static void light_cell(pos_t p)
 }
 
 /* EXE f e63f: a cell is no longer lit / in sight */
-static void unsee_cell(pos_t p)
+void unsee_cell(pos_t p)
 {
     struct monst *m;
 

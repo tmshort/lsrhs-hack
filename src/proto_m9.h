@@ -38,6 +38,7 @@ int  getprice(const struct obj *o);      /* 0xed22 was fn_ed22 */
 /* compatibility with the old placeholder names (other modules written against funcs.tsv) */
 #endif
 
+void unsee_cell(pos_t p);   /* EXE e63f: a cell is no longer in sight; erase what was shown only while visible */
 typedef void (*cellfn)(pos_t);   /* per-cell callback */
 void for_each_cell(pos_t p1, pos_t p2, cellfn fn);   /* EXE e41c: call fn for every cell of the rectangle p1..p2 */
 
