@@ -44,15 +44,6 @@
 /* functions used before their definition below */
 static int give_object_hook(int when);
 
-/* ------------------------------------------------------------------------ */
-/* local names for flag bits and for globals whose role is known here         */
-
-
-
-#define KIND_SHOPKEEPER  2
-
-
-
 /* globals used under descriptive names (offsets from names.tsv / decomp) */
 
 /* the weapon names printed by "Your %s corrodes!" -- DS:3108 pointer table,
