@@ -1510,7 +1510,7 @@ int dohelp(void)                                   /* EXE f2668 */
     int eof, lines, len = 0, pos = 0, n;
     unsigned char ch = '\n', text[16384];
 
-    fd = port_open(HACK_HELPFILE, 'r');
+    fd = port_open_data(HACK_HELPFILE);
     if (fd < 0) {
         pline("Can't open help file!");
         return 0;

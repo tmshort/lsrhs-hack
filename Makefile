@@ -13,7 +13,7 @@ CFLAGS  ?= -std=c99 -O2 -g -Wall -Wextra
 # definitions must use prototypes.  -Wmissing-variable-declarations is clang (and gcc 14+) only.
 STRICT  := -Wmissing-prototypes -Wstrict-prototypes -Wold-style-definition
 STRICT  += $(shell $(CC) -Wmissing-variable-declarations -fsyntax-only -x c /dev/null >/dev/null 2>&1 && echo -Wmissing-variable-declarations)
-override CFLAGS += -fno-common $(STRICT) -Isrc
+override CFLAGS += -fno-common $(STRICT) -Isrc -DHACK_DATADIR='"$(CURDIR)/data"'
 LDLIBS  ?=
 OBJDIR  ?= obj
 BIN     ?= hack

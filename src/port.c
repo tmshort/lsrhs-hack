@@ -315,6 +315,19 @@ int port_open(const char *name, int mode)
     }
     return -1;
 }
+
+/* A read-only data file: the same place as the game's other files ($HACKDIR, else the current directory) first, as
+ * in the DOS original; failing that, HACK_DATADIR, so that ./hack run from anywhere finds the help text. */
+int port_open_data(const char *name)
+{
+    int fd = port_open(name, 'r');
+    if (fd < 0) {
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s", HACK_DATADIR, name);
+        fd = open(find_ci(path), O_RDONLY);
+    }
+    return fd;
+}
 int port_close(int fd) { return close(fd); }
 int port_read(int fd, void *buf, unsigned n) { return (int)read(fd, buf, n); }
 int port_write(int fd, const void *buf, unsigned n) { return (int)write(fd, buf, n); }

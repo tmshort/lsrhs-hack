@@ -13,5 +13,7 @@ add_executable(hack
   src/globals.c src/port.c src/hack.cmd.c src/hack.obj.c src/hack.misc.c src/hack.lev.c
   src/hack.mon.c src/hack.mattk.c src/hack.move.c src/hack.inv.c src/hack.pri.c src/hack.save.c)
 target_include_directories(hack PRIVATE src)
+# The help text is found here when it is not in $HACKDIR or the current directory.
+target_compile_definitions(hack PRIVATE HACK_DATADIR="${CMAKE_SOURCE_DIR}/data")
 # Data files (help text, manual) next to the build: run with HACKDIR pointing at a writable copy.
 file(COPY data/ DESTINATION ${CMAKE_BINARY_DIR}/play)

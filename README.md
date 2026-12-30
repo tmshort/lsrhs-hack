@@ -12,7 +12,7 @@ but that has not been tried yet.
 
     make            # builds ./hack  (needs a C99 compiler; no curses, it drives the terminal with ANSI escapes)
     make play       # runs it in ./play, a scratch directory holding a copy of data/
-    HACKDIR=/some/dir ./hack      # score, save and level files live in $HACKDIR (default: the current directory)
+    HACKDIR=/some/dir ./hack      # score, save and level files live in $HACKDIR (default: the current directory); the help text is looked up there first, then in the source tree's `data/`
 
 The terminal must be at least 80x25.  Options come from the `HACK` environment variable, written as in the DOS
 `hack.bat`:
