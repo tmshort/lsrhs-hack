@@ -51,7 +51,10 @@ int rn2(int n)
     rng_trace(n, x);       /* logs n and the state after the step, like the EXE hook at f631 */
 #endif
     rng_seed = x;
-    return n > 0 ? (int)(x % (unsigned)n) : 0;   /* EXE: div by zero would trap; callers never pass 0 */
+    /* n == 0: the EXE executes `div cx` with cx = 0 and dies with a DOS divide error.  This happens in the original
+     * (e.g. the falling-boulder trap with armor class 0..3, rn2(u_ac >> 2)).  We deliberately return 0 instead of
+     * crashing; the generator state has already advanced, exactly as in the EXE up to the faulting instruction. */
+    return n > 0 ? (int)(x % (unsigned)n) : 0;
 }
 int rnd(int n)       { return rn2(n) + 1; }
 int rn1(int x, int y){ return rn2(x) + y; }

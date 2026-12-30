@@ -318,6 +318,13 @@ static void spring_trap(pos_t newpos, struct gen *trap)
         if (u_hp < 1) killer = "pit";
         break;
     case TR_ROCK:
+        /* Behaviour differs from HACK.EXE here (deliberately):
+         * The EXE (f65 domove, 0xb3c1) calls rn2(u_ac >> 2).  For an armor class of 0..3 -- decent armor -- that is
+         * rn2(0), i.e. an 8086 `div` by zero: DOS reports "Divide overflow" and the game dies on the spot.  Anyone
+         * wearing good armor who stepped on this trap crashed the original.  Here rn2(0) is defined to return 0, so
+         * the trap simply hits ("A boulder hits you on the head.") instead of crashing.  For AC >= 4 (and for
+         * negative AC, see rn2()) the behaviour is identical to the EXE.  Found by comparing screen-for-screen runs
+         * of the EXE and this code (see analysis/NOTES_integration.md). */
         if (rn2(u_ac >> 2) == 0) {
             pline("A boulder hits you on the head.");
             i = rn2(dlevel / 6 + 1);

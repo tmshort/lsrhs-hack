@@ -67,9 +67,10 @@ fuzz and level-generation tests listed at the end.
   exactly as in the EXE and level layouts match from level 2 on.
 - **Corridor goal quirk (kept):** `m_goal` (f842d) outside a room never advances its candidate list pointer, so the goal is
   always the player's position.
-- **Divide error in the original (NOT reproduced):** at f65c9/b3c1 `domove` calls `rn2(u_lev >> 2)`; for experience level < 4 this
-  is `rn2(0)` and the EXE dies with a DOS divide error (int 0 at f633). The reconstruction's `rn2(0)` returns 0 and play continues.
-  Triggered by the falling-boulder trap. Decide whether to keep this fix.
+- **Divide error in the original (deliberately NOT reproduced):** `domove` (EXE 0xb3c1) calls `rn2(u_ac >> 2)` in the
+  falling-boulder trap.  `u_ac` (DS:4878, the "Ac" on the status line) is the armor class; for AC 0..3 this is `rn2(0)` and the EXE
+  dies with a DOS divide error (int 0 at f633).  The reconstruction's `rn2(0)` returns 0, so the trap hits instead of crashing.
+  (An earlier version of this note wrongly said "experience level".)  Decision: keep the fix.
 - Argument evaluation order: Lattice C pushes arguments right to left; clang evaluates left to right. Calls with several
   `rn2()` arguments were checked against the EXE's RNG order with `tools/rngcmp.py`.
 
@@ -91,7 +92,7 @@ cursor, hunger/regeneration timers never armed, corridor goal quirk, out-of-rang
 screen redraw (ef39), crash from a monster that kills itself with its own ray (EXE use-after-free tolerated).
 
 Known differences that remain:
-- `rn2(0)`: the EXE dies with a divide error (falling-boulder trap below experience level 4, `rn2(u_lev >> 2)`); we continue.
+- `rn2(0)`: the EXE dies with a divide error (falling-boulder trap with armor class 0..3, `rn2(u_ac >> 2)`); we continue. Kept on purpose.
 - After the game ends the new build moves the cursor to the bottom line (a terminal courtesy); the EXE leaves it where it was.
 - Typing more than 79 characters into a prompt line: the EXE overwrites the last column; the new build (terminal autowrap) differs.
 - Sessions that push the character to a negative experience level (only reachable with the god-mode test hook) are not compared.
