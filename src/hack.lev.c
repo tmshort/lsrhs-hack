@@ -27,6 +27,10 @@
 #include "hack.save.h"
 #include "port.h"
 
+/* mklev: the room being built (croom) and a second room (troom); both point into rooms[] */
+static struct room *croom;
+static struct room *troom;
+
 /* functions used before their definition below */
 static void mkcorr_line(pos_t a, pos_t b, int step);
 

@@ -211,8 +211,6 @@ const char *const ring_app_init[NOBJ] = {"opal", "blackened", "ivory", "granite"
 /* ---- variables ---- */
 const char * plname = "J. Random Hacker";
 char * input_ptr;
-struct room * croom;
-struct room * troom;
 int room_free_area;
 int mkobj_class;
 struct monst * mtmp;

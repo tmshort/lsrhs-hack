@@ -216,8 +216,6 @@ extern unsigned char keymap[128];
 /* ---- globals (see analysis/names.tsv: offsets, evidence, confidence) ----------------- */
 extern const char * plname;  /* DS:1058 M player name pointer; default DS:0e2f 'J. Random Hacker'; set by name= option (f5012, f4871) */
 extern char * input_ptr;  /* DS:1660 read position in the canned input / line buffer */
-extern struct room * croom;  /* DS:1666 M mklev: current room pointer iterating rooms[] stride 0x18 */
-extern struct room * troom;  /* DS:1668 L mklev: copy of croom */
 extern int room_free_area;  /* DS:166a floor area of the room being stocked (mklev) */
 extern int mkobj_class;  /* DS:1748 object class for mkobj() when generating a pile */
 extern struct monst * mtmp;  /* DS:1770 M current monster (90+ refs; saved/restored around makemon init call) */
