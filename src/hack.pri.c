@@ -358,7 +358,7 @@ int ask_key(const char *accept)
     topl_state = 2;
     c = port_getkey();
     if (accept != NULL) {
-        while (c != 0x1b) {
+        while (c != KEY_ESC) {
             if (c >= 0 && strchr(accept, c) != NULL)
                 return c;
             port_putch(7);
@@ -388,7 +388,7 @@ int getlin(void)
 
     for (;;) {
         c = port_getkey();
-        if (c == -1 || c == '\r' || c == 0x1b || c == '\n') {
+        if (c == -1 || c == '\r' || c == KEY_ESC || c == '\n') {
             *p = '\0';
             if (overflow == 0)
                 *m = '\0';
@@ -396,7 +396,7 @@ int getlin(void)
             scr_lasty = topl_col;
             return c;
         }
-        if (c == 8 || c == 0x7f) {
+        if (c == KEY_BS || c == KEY_DEL) {
             if (p == linebuf) {
                 port_putch(7);
             } else {
@@ -933,7 +933,7 @@ int dopay(struct obj *unused_obj UNUSED)
                     SHK_SET_CALM(shk);
                 } else {
                     shop_markup += dlevel * 6;
-                    if (c == 0x1b)
+                    if (c == KEY_ESC)
                         return 0;
                 }
             }

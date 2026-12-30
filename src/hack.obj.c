@@ -11,6 +11,7 @@
  * globals used here are given in the macro block below.
  */
 #include "hack.h"
+#include "port.h"
 #include "hack.cmd.h"
 #include "hack.obj.h"
 #include "hack.misc.h"
@@ -518,7 +519,7 @@ void pickup(void)
                 c = ask_key("NnYy");
                 if (c == 'n' || c == 'N')
                     continue;
-                if (c == 0x1b)
+                if (c == KEY_ESC)
                     return;
             }
             /* split n items off into a new object that goes right after the original */
@@ -539,7 +540,7 @@ void pickup(void)
                 c = ask_key("NnYy");
                 if (c == 'n' || c == 'N')
                     continue;
-                if (c == 0x1b)
+                if (c == KEY_ESC)
                     return;
             }
         }

@@ -428,7 +428,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         do {
             pline("What monster (Letter)? ");
             c = ask_key(NULL);
-            if (c == 1) {                       /* ^A: genocide yourself (cheat key in the EXE) */
+            if (c == KEY_CTRL_A) {              /* ^A: genocide yourself (cheat key in the EXE) */
                 u_hp = -1;
                 u_another_chance = 0;
                 killer = "scroll of genocide";
@@ -443,7 +443,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
                     n++;
                 }
             }
-            if (c == 0x42) {                    /* 'B': the vampire bat template (DS:2632+2) */
+            if (c == 'B') {                     /* the vampire bat template (DS:2632+2) */
                 (&mon_extra[0])->mlet = 0;
                 n++;
             }
@@ -913,7 +913,7 @@ int doputon(struct obj *obj)                       /* EXE f1660 */
             int c;
             pline("Right or Left? ");
             c = ask_key("RrLl");
-            if (c == 0x1b)
+            if (c == KEY_ESC)
                 return 0;
             if (c == 'l' || c == 'L')
                 uleft = obj;
@@ -1123,7 +1123,7 @@ int dodescribe(struct obj *unused_obj UNUSED)                               /* E
 
     pline("Which? (!?/= or space)  ");
     c = ask_key("!?/= ");
-    if (c == 0x1b)
+    if (c == KEY_ESC)
         return 0;
     if (c == ' ' || c == '!')
         discover_class(18, ID_POTION, potion_name, called_potion, "potion");
@@ -1449,7 +1449,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
             prinv(obj);
             return;
         }
-        if (c == 0x1b) {
+        if (c == KEY_ESC) {
             move_flag = 0;
             multi = 0;
             return;

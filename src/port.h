@@ -50,6 +50,11 @@ void port_clreol(void);
  * pgup=0x49 end=0x4f pgdn=0x51 ins=0x52 del=0x53) so the key-binding tables from the EXE
  * (cmdtab[].key 0xc8.. == 0x80|scan) can be matched with (code & 0xff) | 0x80. */
 int  port_getkey(void);
+/* keys the game tests for (port_getkey returns the byte the terminal sent) */
+#define KEY_CTRL_A 0x01   /* the EXE's cheat key at the genocide prompt */
+#define KEY_BS     0x08   /* backspace */
+#define KEY_ESC    0x1b   /* escape: cancels a prompt */
+#define KEY_DEL    0x7f   /* delete, also erases a character */
 
 /* ---- files: DOS-handle-style API (EXE read/write by handle) ---- */
 int  port_open(const char *name, int mode);   /* mode 'r','w','a'; returns fd or -1 */

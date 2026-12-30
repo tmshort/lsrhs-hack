@@ -668,7 +668,7 @@ struct obj *getobj(const char *let, const char *word)   /* EXE fc6fc */
             for (;;) {
                 pline("%s what (space for list)?", word);
                 ch = ask_key(NULL) & 0xff;
-                if (ch == 0x1b) {
+                if (ch == KEY_ESC) {
                     if (shown != 0)
                         cornline(NULL, 0);
                     return NULL;
