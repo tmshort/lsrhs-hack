@@ -78,12 +78,12 @@ static struct obj *new_inv_obj(char olet, unsigned char otyp, unsigned short ofl
     return o;
 }
 
-static void random_enchant(struct obj *o)  /* ofl = (ofl & 0x3ff) | (rn2(7)-3) << 10 */
+static void random_enchant(struct obj *o)  /* ofl = (ofl & OF_NOSPE) | (rn2(7)-3) << OBJ_SPE_SHIFT */
 {
     int e;
-    o->ofl &= 0x3ff;
+    o->ofl &= OF_NOSPE;
     e = rn1(7, -3);
-    o->ofl = (unsigned short)(o->ofl | (((unsigned)e << 10) & 0xffff));
+    o->ofl = (unsigned short)(o->ofl | (((unsigned)e << OBJ_SPE_SHIFT) & 0xffff));
 }
 
 static void minvent_push(struct monst *m, struct obj *o)

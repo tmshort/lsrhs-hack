@@ -158,6 +158,15 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define OF_UNPAID   0x80        /* on the shop bill / shop property */
 #define OF_KNOWN    0x100       /* enchantment / charges known */
 #define OF_CURSED   0x200       /* cursed (the generator also gives cursed objects a negative enchantment) */
+#define OF_CLR(f)   ((unsigned short)~(f))   /* mask that clears the bits f of ofl */
+#define OF_NOSPE    0x03ff      /* everything except the enchantment field */
+#define OF_NOFUEL   0x00ff      /* everything except the fuel byte of a lamp */
+/* A lamp, torch or flask of oil keeps its fuel in the high byte of ofl, where other objects have the known and cursed
+ * bits and the enchantment. */
+#define FUEL_SHIFT  8
+#define TORCH_FUEL  30          /* a new torch (a flask of oil starts with 0 and is poured into a lantern) */
+#define SHIELD_NEW  30          /* a new shield: its quantity field holds the condition * 10 (see shield_cond) */
+#define LANTERN_MAX 50          /* a lantern takes oil while it holds no more than this; a flask adds this much */
 
 enum {                       /* object classes, in the order of class_chars[] (mkobj) */
     CL_WEAPON, CL_GEM, CL_ARMOR, CL_POTION, CL_SCROLL, CL_FOOD, CL_WAND, CL_RING, CL_TOOL, CL_KEY
@@ -354,7 +363,12 @@ static inline void set_spe(struct obj *o, int v)
 {
     o->ofl = (unsigned short)((o->ofl & 0x3ff) | (((unsigned)v & 0x3f) << OBJ_SPE_SHIFT));
 }
-#define OBJ_LOW6(o)  ((o)->ofl & 0x3f)
+#define OBJ_LOW6(o)  ((o)->ofl & OF_QUANMASK)
+static inline int obj_fuel(const struct obj *o) { return (o->ofl >> FUEL_SHIFT) & 0xff; }
+static inline void set_fuel(struct obj *o, int v)
+{
+    o->ofl = (unsigned short)((o->ofl & OF_NOFUEL) | ((unsigned)v << FUEL_SHIFT));
+}
 
 /* Function-pointer types.  The EXE stores near code pointers in tables (commands, timers, monster hooks); here each
  * table holds one exact type, so a call never goes through a cast.  Every function in a table has that signature. */

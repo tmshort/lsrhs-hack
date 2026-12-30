@@ -500,7 +500,7 @@ struct obj *splitobj(struct obj *o)
 {
     struct obj *n = alloc(sizeof *n);
     *n = *o;                                      /* EXE: memcpy of the 8-byte node */
-    n->ofl = (unsigned short)((n->ofl & 0xffc0u) | 1);
+    n->ofl = (unsigned short)((n->ofl & OF_CLR(OF_QUANMASK)) | 1);
     obj_add_count(o, -1);
     n->nobj = o->nobj;
     o->nobj = n;
@@ -513,14 +513,14 @@ int merged(const struct obj *a, const struct obj *b)
     char olet = a->olet;
     unsigned char otyp = a->otyp;
 
-    if ((a->ofl & 0x80) != 0 || (b->ofl & 0x80) != 0)
+    if ((a->ofl & OF_UNPAID) != 0 || (b->ofl & OF_UNPAID) != 0)
         return 0;
     if (olet == b->olet && otyp == b->otyp
-        && (unsigned)(a->ofl | 0x3f) == (unsigned)(b->ofl | 0x3f)
-        && (a->ofl & 0x3f) + (b->ofl & 0x3f) < 0x40
+        && (unsigned)(a->ofl | OF_QUANMASK) == (unsigned)(b->ofl | OF_QUANMASK)
+        && (a->ofl & OF_QUANMASK) + (b->ofl & OF_QUANMASK) < 0x40
         && (strchr("%?!*", olet) != NULL
             || (olet == ')' && otyp <= WP_DART)
-            || (olet == '"' && (a->ofl & 0x40) == 0 && otyp > TL_LANTERN && otyp <= TL_OIL)))
+            || (olet == '"' && (a->ofl & OF_LIT) == 0 && otyp > TL_LANTERN && otyp <= TL_OIL)))
         return 1;
     return 0;
 }
@@ -591,7 +591,7 @@ void done(const char *how)
         killer = how;
         for (o = invent; o; o = o->nobj) {
             if (o->olet == '*') {
-                unsigned v = ((o->ofl & 0x3f) * 20u * o->otyp) & 0xffffu;
+                unsigned v = ((o->ofl & OF_QUANMASK) * 20u * o->otyp) & 0xffffu;
                 score_add((long)(short)v);       /* 16-bit product sign-extended, as in the EXE */
             } else if (o->olet == '"' && o->otyp == TL_SPHERE) {
                 score_add(5000);
@@ -823,7 +823,7 @@ void lamp_tick(intptr_t arg)
     const char *what;
     int age;
 
-    if (obj->otyp == 6) {                        /* flask of oil explodes */
+    if (obj->otyp == TL_OIL) {                   /* flask of oil explodes */
         int dmg = d(2, 8);
         int hp = u_hp;
         redraw_flags |= 4;
@@ -835,14 +835,14 @@ void lamp_tick(intptr_t arg)
         pline("Your burning flask explodes!");
         return;
     }
-    what = (obj->otyp == 4) ? "lantern" : "torch";
-    age = ((short)obj->ofl >> 8 & 0xff) - 1;
+    what = (obj->otyp == TL_LANTERN) ? "lantern" : "torch";
+    age = obj_fuel(obj) - 1;
     if (age == 0) {
-        if (obj->otyp == 5) {
+        if (obj->otyp == TL_TORCH) {
             useup(obj);
         } else {
-            obj->ofl = (unsigned short)(obj->ofl & 0xffbf);
-            obj->ofl = (unsigned short)((obj->ofl & 0xff) | (age << 8));
+            obj->ofl = (unsigned short)(obj->ofl & OF_CLR(OF_LIT));
+            set_fuel(obj, age);
         }
         lamp_out();
         pline("Your %s goes out.", what);
@@ -850,7 +850,7 @@ void lamp_tick(intptr_t arg)
     }
     if (age < 4 && u_blind == 0)
         pline("Your %s flickers.", what);
-    obj->ofl = (unsigned short)((obj->ofl & 0xff) | (age << 8));
+    set_fuel(obj, age);
     start_timer(35, lamp_tick, (intptr_t)obj, NULL, NULL);
 }
 
@@ -1093,9 +1093,9 @@ void setup_you(void)
     u_dmgbonus = str_dmg_tab[s];
     u_wtmax = str_wt_tab[s];
     if (uleft != NULL && uleft->otyp == RG_GAIN_STRENGTH)
-        u_dmgbonus += (short)uleft->ofl >> 10;
+        u_dmgbonus += obj_spe(uleft);
     if (uright != NULL && uright->otyp == RG_GAIN_STRENGTH)
-        u_dmgbonus += (short)uright->ofl >> 10;
+        u_dmgbonus += obj_spe(uright);
 }
 
 /* EXE f5639: rust some armor.  Returns 1 if nothing could rust. */
@@ -1105,9 +1105,9 @@ int rust(void)
     struct obj *shield = uarms;
     struct obj *target;
 
-    if (arm == NULL || arm->otyp == AR_LEATHER || (int)arm->otyp + ((short)arm->ofl >> 10) < 2)
+    if (arm == NULL || arm->otyp == AR_LEATHER || (int)arm->otyp + obj_spe(arm) < 2)
         arm = NULL;
-    if (shield == NULL || ((short)shield->ofl >> 10) < 0)
+    if (shield == NULL || obj_spe(shield) < 0)
         shield = NULL;
     target = arm;
     if (target == NULL)
@@ -1393,51 +1393,51 @@ static void shop_give(const struct shopitem *it)
         obj->otyp = (unsigned char)t;
         objknown[t] |= ID_WAND;
         v = (t <= WA_WONDER) ? rn1(12, 20) : rn1(5, 4);
-        obj->ofl = (unsigned short)(((obj->ofl & 0x3ff) | ((unsigned)v << 10)) | 0x100);
+        obj->ofl = (unsigned short)(((obj->ofl & OF_NOSPE) | ((unsigned)v << OBJ_SPE_SHIFT)) | 0x100);
         break;
     }
     case '"':
         if (obj->otyp == TL_TORCH)
-            obj->ofl = (unsigned short)((obj->ofl & 0xff) | 0x1e00);
+            set_fuel(obj, TORCH_FUEL);
         break;
     case '=': {
         int t = rn2(NOBJ);
         obj->otyp = (unsigned char)t;
         objknown[t] |= ID_RING;
         if (t <= RG_BERZERKING) {
-            obj->ofl |= 0x200;
+            obj->ofl |= OF_CURSED;
         } else if (t > RG_ADORNMENT) {
             int v = (t == RG_INCREASE_HIT_POINTS) ? rn1(5, 3) : rnd(3);
-            obj->ofl |= 0x100;
+            obj->ofl |= OF_KNOWN;
             if (rn2(3) == 0) {
                 v = -v;
-                obj->ofl |= 0x200;
+                obj->ofl |= OF_CURSED;
             }
-            obj->ofl = (unsigned short)((obj->ofl & 0x3ff) | ((unsigned)v << 10));
+            obj->ofl = (unsigned short)((obj->ofl & OF_NOSPE) | ((unsigned)v << OBJ_SPE_SHIFT));
         }
         break;
     }
     case ')':
     case '[':
         if (rn2(25) == 0) {
-            obj->ofl &= 0x3ff;
-            obj->ofl |= (unsigned short)(rnd(3) << 10);
+            obj->ofl &= OF_NOSPE;
+            obj->ofl |= (unsigned short)(rnd(3) << OBJ_SPE_SHIFT);
         } else if (rn2(12) == 0) {
-            obj->ofl &= 0x3ff;
-            obj->ofl |= (unsigned short)((unsigned)(-rnd(3)) << 10);
-            obj->ofl |= 0x200;
+            obj->ofl &= OF_NOSPE;
+            obj->ofl |= (unsigned short)((unsigned)(-rnd(3)) << OBJ_SPE_SHIFT);
+            obj->ofl |= OF_CURSED;
         }
-        obj->ofl |= 0x100;
+        obj->ofl |= OF_KNOWN;
         if (obj->olet == ')') {
             if (uwep == NULL)
                 uwep = obj;
         } else if (obj->otyp != AR_SHIELD) {
             if (uarm == NULL) {
-                u_ac += obj->otyp + ((short)obj->ofl >> 10);
+                u_ac += obj->otyp + obj_spe(obj);
                 uarm = obj;
             }
         } else if (uarms == NULL) {
-            u_ac += ((short)obj->ofl >> 10) + 2;
+            u_ac += obj_spe(obj) + 2;
             uarms = obj;
         }
         break;
@@ -1455,7 +1455,7 @@ static void shop_give(const struct shopitem *it)
     prev = p = invent;
     for (;;) {
         if (merged(p, obj)) {
-            obj_add_count(p, obj->ofl & 0x3f);
+            obj_add_count(p, obj->ofl & OF_QUANMASK);
             free(obj);
             return;
         }

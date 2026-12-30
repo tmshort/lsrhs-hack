@@ -536,7 +536,7 @@ void steal(void)
     }
     if (o == uwep)
         uwep = NULL;
-    if (o->ofl & 0x40)
+    if (o->ofl & OF_LIT)
         unlight(o);
 
     /* unlink from invent (EXE f560) */

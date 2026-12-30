@@ -37,7 +37,7 @@ static const int weapon_dmg_large[14] = { 6, 6, 6, 2, 6, 4, 4, 12, 6, 3, 8, 6, 6
 static const int mon_tohit_base[17] = { 9, 10, 13, 14, 15, 16, 17, 17, 18, 19, 20, 20, 21, 21, 22, 22, 23 };
 static void obj_set_count(struct obj *o, int n)
 {
-    o->ofl = (unsigned short)((o->ofl & 0xffc0) | n);
+    o->ofl = (unsigned short)((o->ofl & OF_CLR(OF_QUANMASK)) | n);
 }
 
 /* put obj in a monster's pack (struct monst.minvent, EXE +0x1e) */
@@ -408,7 +408,7 @@ void obj_uncurse_plus(struct obj *obj)
     int spe;
 
     spe = obj_spe(obj);
-    obj->ofl &= 0xfdff;
+    obj->ofl &= OF_CLR(OF_CURSED);
     spe += 1;
     if (spe < 5)
         set_spe(obj, spe);

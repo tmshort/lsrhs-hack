@@ -239,9 +239,9 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
     /* callers always pass a spot inside linebuf (or a buffer of at least that size) */
     size_t cap = (buf >= linebuf && buf < linebuf + sizeof linebuf) ? sizeof linebuf - (size_t)(buf - linebuf) : 120;
     int otyp = obj->otyp;
-    int low6 = obj->ofl & 0x3f;           /* quantity */
+    int low6 = obj->ofl & OF_QUANMASK;           /* quantity */
     int known = (obj->ofl & OF_KNOWN) != 0;
-    int spe = (short)obj->ofl >> 10;
+    int spe = obj_spe(obj);
     char sign;
     int unseen;
     const char *a, *c, *d, *e;            /* the EXE's four scratch string slots (bp+0xa,0xc,8,0xe) */
@@ -294,7 +294,7 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
         else
             suffix = NULL;
         if (suffix != NULL) {
-            int parts = (short)obj->ofl >> 8 & 0xff;
+            int parts = obj_fuel(obj);
             char *end = eos(buf);
             snprintf(end, cap - (size_t)(end - buf), "  (%d part%s %s.)", parts, parts == 1 ? "" : "s", suffix);
         }
@@ -480,7 +480,7 @@ int obj_weight(const struct obj *obj)   /* EXE fcba4 */
     case '/': w = 30; break;
     default: return 400;
     }
-    return (obj->ofl & 0x3f) * w;
+    return (obj->ofl & OF_QUANMASK) * w;
 }
 
 /* Use up one of an inventory object (remove it entirely if it is the last).
@@ -494,7 +494,7 @@ void useup(struct obj *obj)   /* EXE fc5ab */
     unsigned per;
 
     u_wtcur -= obj_weight(obj);
-    n = obj->ofl & 0x3f;
+    n = obj->ofl & OF_QUANMASK;
     if (n == 1) {
         unlink_node(obj, &invent);
         if (obj == uwep)
@@ -502,11 +502,11 @@ void useup(struct obj *obj)   /* EXE fc5ab */
         if ((obj->ofl & OF_UNPAID) == 0)
             free(obj);
         else
-            obj->ofl &= 0xff7f;           /* stays alive on the bill list, now paid */
+            obj->ofl &= OF_CLR(OF_UNPAID);           /* stays alive on the bill list, now paid */
         return;
     }
     n--;
-    obj->ofl = (unsigned short)((obj->ofl & 0xffc0) | n);
+    obj->ofl = (unsigned short)((obj->ofl & OF_CLR(OF_QUANMASK)) | n);
     u_wtcur += obj_weight(obj);
     if ((obj->ofl & OF_UNPAID) == 0)
         return;
@@ -518,8 +518,8 @@ void useup(struct obj *obj)   /* EXE fc5ab */
         return;                           /* GUESS: EXE would dereference NULL */
     copy = alloc(sizeof(struct obj));
     *copy = *obj;
-    copy->ofl = (unsigned short)((copy->ofl & 0xffc0) | 1);
-    copy->ofl &= 0xff7f;
+    copy->ofl = (unsigned short)((copy->ofl & OF_CLR(OF_QUANMASK)) | 1);
+    copy->ofl &= OF_CLR(OF_UNPAID);
     per = b->price / (n + 1);
     if (per < 2)
         per = 2;
@@ -553,9 +553,9 @@ static int obj_matches(const char *let, const struct obj *obj, int flag)   /* EX
     case ':':
         return obj->olet == '"' && (obj->ofl & OF_LIT) == 0 &&
                obj->otyp >= TL_LANTERN && obj->otyp <= TL_OIL &&
-               (((short)obj->ofl >> 10) != 0 || obj->otyp == TL_OIL);
+               (obj_spe(obj) != 0 || obj->otyp == TL_OIL);
     case ';':
-        return obj->olet == '"' && obj->otyp == TL_LANTERN && (((short)obj->ofl >> 8) & 0xff) <= 0x32;
+        return obj->olet == '"' && obj->otyp == TL_LANTERN && obj_fuel(obj) <= LANTERN_MAX;
     case '+':
         return obj == uleft || obj == uright;
     case '-':
@@ -794,7 +794,7 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
         otyp = pick_by_prob(armor_prob);
         o->otyp = (unsigned char)otyp;
         if (otyp == AR_SHIELD)
-            o->ofl = 0x1e;
+            o->ofl = SHIELD_NEW;
         if (rn2(10) == 0) {
             t = rnd(3);
             if (rn2(3) == 0) {
@@ -850,8 +850,7 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
             o->ofl = (unsigned short)rn1(6, 2);
             o->otyp = (unsigned char)rn1(2, TL_TORCH);        /* torches or a flask of oil */
             if (o->otyp == TL_TORCH) {
-                o->ofl &= 0xff;
-                o->ofl |= 0x1e00;
+                set_fuel(o, TORCH_FUEL);
             }
         }
         break;

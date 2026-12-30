@@ -384,11 +384,11 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         break;
     case SC_REMOVE_CURSE:
         pline("You feel like someone is helping you.");
-        if (uleft != NULL)  uleft->ofl &= 0xfdff;
-        if (uright != NULL) uright->ofl &= 0xfdff;
-        if (uarm != NULL)   uarm->ofl &= 0xfdff;
-        if (uwep != NULL)   uwep->ofl &= 0xfdff;
-        if (uarms != NULL)  uarms->ofl &= 0xfdff;
+        if (uleft != NULL)  uleft->ofl &= OF_CLR(OF_CURSED);
+        if (uright != NULL) uright->ofl &= OF_CLR(OF_CURSED);
+        if (uarm != NULL)   uarm->ofl &= OF_CLR(OF_CURSED);
+        if (uwep != NULL)   uwep->ofl &= OF_CLR(OF_CURSED);
+        if (uarms != NULL)  uarms->ofl &= OF_CLR(OF_CURSED);
         break;
     case SC_ENCHANT_WEAPON:
         if (uwep == NULL || uwep->olet != ')') {
@@ -1493,8 +1493,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
                 move_flag = 0;
                 multi = 0;
             } else {
-                unsigned short f = o->ofl;
-                o->ofl = (unsigned short)((f & 0xff) | ((((f >> 8) & 0xff) + 0x32) << 8));
+                set_fuel(o, obj_fuel(o) + LANTERN_MAX);
                 useup(obj);
                 prinv(o);
             }
@@ -1631,7 +1630,7 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
             struct obj *part = alloc(sizeof(struct obj));
             *part = *obj;
             obj_add_count(obj, -n);
-            part->ofl = (unsigned short)((part->ofl & 0xffc0) | n);
+            part->ofl = (unsigned short)((part->ofl & OF_CLR(OF_QUANMASK)) | n);
             on_list = 0;
             obj = part;
         }

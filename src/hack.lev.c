@@ -159,7 +159,7 @@ void addobj(struct obj *o, struct obj **head, pos_t pos)
 void unlight(struct obj *o)
 {
     int i;
-    o->ofl &= 0xffbf;
+    o->ofl &= OF_CLR(OF_LIT);
     lamp_out();
     for (i = 0; i < NTIMER; i++) {
         if (timers[i].when != 0 && timers[i].arg == (intptr_t)o) {
@@ -797,8 +797,8 @@ static void makemaz(void)
     amulet->otyp = TL_SPHERE;                     /* the guard carries the sphere of power */
     amulet->olet = '"';
     amulet->ofl = 1;
-    amulet->ofl &= 0x3ff;
-    amulet->ofl |= (unsigned short)(rn1(3, 2) << 10);
+    amulet->ofl &= OF_NOSPE;
+    amulet->ofl |= (unsigned short)(rn1(3, 2) << OBJ_SPE_SHIFT);
 }
 
 /* ------------------------------------------------------------------------------------------- */
@@ -1102,9 +1102,9 @@ static int main_loop(void)
                     /* everything you carry is dropped here (or goes to what is holding you) */
                     for (o = invent; o != NULL; o = next) {
                         next = o->nobj;
-                        if ((o->ofl & 0x80) != 0)
+                        if ((o->ofl & OF_UNPAID) != 0)
                             subfrombill(o);
-                        if ((o->ofl & 0x40) != 0)
+                        if ((o->ofl & OF_LIT) != 0)
                             unlight(o);
                         if (u_swallowed == 0) {
                             addobj(o, &fobj, u_pos);

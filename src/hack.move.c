@@ -718,7 +718,7 @@ void room_explode(intptr_t arg)   /* EXE fb839 */
     if (u_room != room)
         return;
     for (o = invent; o != NULL; o = o->nobj)
-        if (o->olet == '"' && (o->ofl & 0x40) != 0)
+        if (o->olet == '"' && (o->ofl & OF_LIT) != 0)
             count++;
     if (count == 0)
         return;
