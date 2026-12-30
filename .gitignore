@@ -16,3 +16,13 @@ hack.lst
 hack.sav
 level.*
 play/
+
+# build outputs of the Makefile targets (see `make clean`)
+hack2
+hack_fuzz
+hack_asan
+levtest
+levtest.dSYM/
+obj2/
+obj_fuzz/
+obj_asan/
