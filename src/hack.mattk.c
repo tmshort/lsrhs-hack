@@ -63,7 +63,7 @@
 
 /* globals used under descriptive names (offsets from names.tsv / decomp) */
 
-/* NEEDS-GLOBAL: shk_pos pos_t DS:4778 (hack.h calls this "shk_pos"/monst*, but
+/* NEEDS-GLOBAL: shop_door pos_t DS:4778 (hack.h calls this "shop_door"/monst*, but
  * shopkeeper_hook uses it as a cell position: the shop-door cell). */
 
 /* Floor-object list: the EXE's object list is DS:4608 (hack.h names it `fgold`)
@@ -906,7 +906,7 @@ int shopkeeper_hook(int when)
     /* hook 5 */
     if (((mtmp->mb5 & MB5_KIND_MASK) >> 2) != KIND_SHOPKEEPER)
         return m_goal();
-    door = shk_pos;
+    door = shop_door;
     if (shop_bill != 0)
         return door;
     if (levl[door + 24].scrsym == DOOR_GLYPH) return door + 24;

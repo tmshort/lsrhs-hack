@@ -9,9 +9,6 @@
 
 typedef anyfn_t mattk_fn_t;      /* hook (int when) or effect (void); cast back before calling */
 
-/* NEEDS-GLOBAL: shk_pos pos_t DS:4778   (hack.h's `shkp`; used as a cell position by shopkeeper_hook) */
-extern pos_t shk_pos;
-
 mattk_fn_t mattk_fn_from_code(unsigned short code);  /* attk_tab word (EXE code offset) -> handler */
 mattk_fn_t mattk_hook_of(const struct monst *m);     /* handler stored just before m->mdat.attk */
 

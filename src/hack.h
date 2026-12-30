@@ -154,7 +154,7 @@ extern struct room rooms[MAXROOM];  /* DS:460a H 15 rooms x 0x18 bytes (written 
 extern int shop_markup;  /* DS:4772 price surcharge accumulated while shopping; -1 = you robbed the shop */
 extern struct room * shop_room;  /* DS:4774 room of the current shop (NULL if none) */
 extern struct monst * shopkeeper;  /* DS:4776 shopkeeper of the current shop */
-extern pos_t shk_pos;  /* DS:4778 shop door position (a cell, not a pointer) */
+extern pos_t shop_door;  /* DS:4778 the shop's door cell */
 extern const char * shk_name;  /* DS:477a M 'Welcome to %s's %s.' arg1 = shopkeeper name */
 extern const char * shk_type;  /* DS:477c M 'Welcome to %s's %s.' arg2 = shop type name */
 struct bill;

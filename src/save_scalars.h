@@ -7,7 +7,7 @@ static int *const save_scalars[] = {
     (int *)&xupstair,
     (int *)&xdnstair,
     (int *)&shop_markup,
-    (int *)&shk_pos,
+    (int *)&shop_door,
     (int *)&u_adornment,
     (int *)&redraw_flags,
     (int *)&maze_level,

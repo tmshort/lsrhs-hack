@@ -229,7 +229,7 @@ struct room rooms[MAXROOM];
 int shop_markup;
 struct room * shop_room;
 struct monst * shopkeeper;
-pos_t shk_pos;
+pos_t shop_door;
 const char * shk_name;
 const char * shk_type;
 struct bill *shop_bill;

@@ -45,7 +45,6 @@
 #define G_BR       0xd9
 
 /* ---- globals whose hack.h names/types are wrong for the uses in this module (see NOTES_m4.md) -- */
-#define shop_door   shk_pos         /* DS:4778 holds the shop door position (pos_t, stored in a pointer var) */
 
 /* ---- main-loop state flags (names are guesses from usage) ----------------------------------- */
 
