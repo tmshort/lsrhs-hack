@@ -1,9 +1,9 @@
 # Foundation notes: facts, decisions, and everything uncertain
 
-Regenerate all generated files with `python3 -I tools/gen_foundation.py` (reads ../HACK.EXE, analysis/*,
-tools/funcmap.py).  **Rename functions in tools/funcmap.py**, globals in the `g(...)` list in gen_foundation.py,
-then regenerate; do not hand-edit hack.h / globals.c / stubs.c / proto_*.h / funcs.tsv / names.tsv.
-(Exception once a module is under way: its owner may edit its own `proto_<m>.h` and stop regenerating it.)
+These are the notes from the first analysis pass (the foundation). They describe the EXE; the source has
+since been edited by hand and is no longer generated: `tools/first-pass/gen_foundation.py` is retired and must not be
+run (it would overwrite `src/hack.h`, `proto_m*.h` and `globals.c`).  Names in this file and in `names.tsv` / `funcs.tsv`
+are the original placeholders; the current names are in the source, where each function carries an `EXE fXXXX` comment.
 
 ## Address-name trap
 In analysis/functions2.txt, "FUN_1000_" was replaced by "f", so `ff616` is code offset 0xf616 and `f0127` is 0x0127.

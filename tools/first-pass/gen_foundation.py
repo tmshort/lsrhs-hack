@@ -1,7 +1,6 @@
 #!/usr/bin/env python3 -I
-"""Generate analysis/{funcs,names}.tsv, src/{hack.h,proto_*.h,globals.c,ds_image.c}.
-Run:  python3 -I tools/gen_foundation.py   (from /Users/tshort/git/hack/reconstruct)
-Everything is derived from HACK.EXE + analysis/*; edit tools/funcmap.py to rename."""
+"""RETIRED -- DO NOT RUN: this regenerates src/hack.h, proto_*.h, globals.c and stubs.c from the first analysis pass
+and would overwrite all later work.  See README.md in this directory."""
 import re, struct, sys, os, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import funcmap as FM
