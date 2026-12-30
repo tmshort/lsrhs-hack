@@ -86,8 +86,7 @@ static void obj_set_count(struct obj *o, int n)
     o->ofl = (unsigned short)((o->ofl & 0xffc0) | n);
 }
 
-/* A monster's carried-object list head is struct monst +0x1e in the EXE.  hack.h cannot hold
- * a pointer there, so m5 provides accessors (mon_loot_get/set, side table in hack.mon.c). */
+/* put obj in a monster's pack (struct monst.minvent, EXE +0x1e) */
 static void mon_give_obj(struct monst *m, struct obj *obj)
 {
     struct obj *head = (m)->minvent;
@@ -96,9 +95,9 @@ static void mon_give_obj(struct monst *m, struct obj *obj)
     (m)->minvent = head;
 }
 
-/* the ring-effect flag words DS:48a6.. indexed by ring otyp (0..13); only the ones
- * that exist in hack.h are reachable by name */
-static int *ring_effect_slot(int otyp)
+/* The effect slot of ring type otyp (0..13): the int holding its timer slot or -1 while worn, in the order of
+ * the EXE's ring table (the slots are consecutive words from DS:48a6).  NULL for ring types without a slot. */
+int *ring_slot(int otyp)
 {
     switch (otyp) {
     case 0:  return &u_teleportitis;
@@ -114,7 +113,8 @@ static int *ring_effect_slot(int otyp)
     case 10: return &u_poison_res;
     case 11: return &u_fire_cold_res;
     case 12: return &u_magic_prot;
-    default: return &u_adornment;   /* otyp 13: NEEDS-GLOBAL */
+    case 13: return &u_adornment;
+    default: return NULL;
     }
 }
 
@@ -130,7 +130,7 @@ void ringoff_effects(struct obj *ring)
         if (uleft != NULL && otyp == uleft->otyp)
             return;
         if (uright == NULL || otyp != uright->otyp)
-            *ring_effect_slot(otyp) = 0;
+            *ring_slot(otyp) = 0;
         return;
     }
     spe = obj_spe(ring);

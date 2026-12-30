@@ -6,6 +6,7 @@
 struct obj;
 struct monst;
 
+int *ring_slot(int otyp);   /* effect slot of ring type 0..13 (timer slot or -1 while worn), NULL otherwise */
 void ringoff_effects(struct obj *ring);                    /* 0x2aa8 was fn_2aa8: side effects of removing a ring */
 struct monst *bhit(int delta, int range, pos_t *endpos);   /* 0x2b8b was fn_2b8b: trace a missile from the player */
 void buzz(int type, pos_t pos, int delta, int range);      /* 0x2c11 was fn_2c11: fire a ray (bouncing) */

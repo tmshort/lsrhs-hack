@@ -73,28 +73,6 @@ static void fire_timer_next_turn(int slot)
         timers[slot].when = moves + 1;
 }
 
-/* ring effect slots: ring otyp 0..13 -> the int at DS:48a6 + 2*otyp (timer slot or -1 = worn ring) */
-static int *ring_slot(int otyp)
-{
-    switch (otyp) {
-    case 0:  return &u_teleportitis;
-    case 1:  return &u_aggravate;
-    case 2:  return &u_hunger_ring;
-    case 3:  return &u_monster_creation;
-    case 4:  return &u_berserk;
-    case 5:  return &u_regeneration;
-    case 6:  return &u_searching;
-    case 7:  return &u_see_invisible;
-    case 8:  return &u_stealth;
-    case 9:  return &u_another_chance;
-    case 10: return &u_poison_res;
-    case 11: return &u_fire_cold_res;
-    case 12: return &u_magic_prot;
-    case 13: return &u_adornment;
-    default: return NULL;
-    }
-}
-
 /* "You see ..." helpers: predicates used by dolook (EXE DS:762 / DS:764 hold their addresses) */
 static int pos_is_you(pos_t p)               /* EXE f188f */
 {
