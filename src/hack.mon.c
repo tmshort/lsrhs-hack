@@ -156,12 +156,6 @@ static int manhattan(pos_t a, pos_t b)            /* EXE f7c55 (inlined) */
 }
 
 
-static int obj_spe(const struct obj *o)          /* signed 6-bit enchantment (arith. shift in the EXE) */
-{
-    return (short)o->ofl >> 10;
-}
-
-
 static int is_fought(const struct monst *m)
 {
     return m == gv_1c56;

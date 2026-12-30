@@ -80,18 +80,6 @@
  * Small helpers shared by the handlers
  * --------------------------------------------------------------------------------------- */
 
-/* signed 6-bit enchantment/charge field (bits 10..15 of ofl) */
-static int spe_of(const struct obj *o)
-{
-    int v = (o->ofl >> 10) & 0x3f;
-    return v >= 32 ? v - 64 : v;
-}
-
-static void set_spe(struct obj *o, int v)
-{
-    o->ofl = (unsigned short)((o->ofl & 0x3ff) | (((unsigned)v & 0x3f) << 10));
-}
-
 /* floor-object list (DS:4608) and gold list (DS:4604): see the file comment */
 static struct obj **floor_objs_head(void) { return &fobj; }
 static struct obj *floor_objs(void) { return fobj; }
@@ -431,11 +419,11 @@ int doread(struct obj *obj)                        /* EXE f09ba */
             return 0;
         }
         pline("Your armor glows purple.");
-        if (spe_of(uarm) < 4) {
+        if (obj_spe(uarm) < 4) {
             obj_uncurse_plus(uarm);
         } else {
             struct obj *sh = uarms;
-            if (sh == NULL || spe_of(sh) > 2)
+            if (sh == NULL || obj_spe(sh) > 2)
                 break;
             obj_uncurse_plus(sh);
         }
@@ -586,7 +574,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
             o->ofl |= OF_KNOWN;
             break;
         case '=':
-            if (spe_of(o) != 0)
+            if (obj_spe(o) != 0)
                 o->ofl |= OF_KNOWN;
             objknown[o->otyp] |= ID_RING;
             break;
@@ -639,7 +627,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         if (w == NULL) {
             pline("Your hair stands on end for a moment.");
         } else {
-            int n = rn1(6, 2) + spe_of(w);
+            int n = rn1(6, 2) + obj_spe(w);
             if (n > 0x1f)
                 n = 0x1f;
             set_spe(w, n);
@@ -693,7 +681,7 @@ int dowear(struct obj *obj)                        /* EXE f106c */
         multi = -3;
         obj->ofl |= OF_KNOWN;
         u_ac += obj->otyp;
-        u_ac += spe_of(obj);
+        u_ac += obj_spe(obj);
         redraw_flags |= REDRAW_AC;
         uarm = obj;
         prinv(obj);
@@ -707,9 +695,9 @@ int dowear(struct obj *obj)                        /* EXE f106c */
             pline("Its cursed!  You can't.");
             return 0;
         }
-        u_ac -= spe_of(uarms);
+        u_ac -= obj_spe(uarms);
     }
-    u_ac += spe_of(obj);
+    u_ac += obj_spe(obj);
     redraw_flags |= REDRAW_AC;
     obj->ofl |= OF_KNOWN;
     uarms = obj;
@@ -891,7 +879,7 @@ int douse(struct obj *obj)                         /* EXE f1374 */
             if ((obj->ofl & OF_CURSED) != 0) {
                 pline("Its cursed!  You can't.");
             } else {
-                u_ac -= spe_of(obj) + 2;
+                u_ac -= obj_spe(obj) + 2;
                 redraw_flags |= REDRAW_AC;
                 uarms = NULL;
                 prinv(obj);
@@ -1026,21 +1014,21 @@ int doputon(struct obj *obj)                       /* EXE f1660 */
     } else {
         switch (otyp) {
         case 0xe:                                  /* gain strength */
-            u_str += spe_of(obj);
-            u_strmax += spe_of(obj);
+            u_str += obj_spe(obj);
+            u_strmax += obj_spe(obj);
             setup_you();
             break;
         case 0xf:                                  /* increase damage */
-            u_dmgbonus += spe_of(obj);
+            u_dmgbonus += obj_spe(obj);
             break;
         case 0x10:                                 /* protection */
-            u_ac += spe_of(obj);
+            u_ac += obj_spe(obj);
             redraw_flags |= REDRAW_AC;
             break;
         case 0x11: {                               /* increase hit points */
-            int v = spe_of(obj) + u_hp;
+            int v = obj_spe(obj) + u_hp;
             redraw_flags |= REDRAW_HP | REDRAW_HPMAX;
-            u_hpmax += spe_of(obj);
+            u_hpmax += obj_spe(obj);
             u_hp = v;
             if (v < 1)
                 killer = "cursed ring";
@@ -1064,7 +1052,7 @@ int doremove(void)                                 /* EXE f17f4: take off the bo
         movemon();
         movemon();
         nomul(-3);
-        u_ac -= a->otyp + spe_of(a);
+        u_ac -= a->otyp + obj_spe(a);
         redraw_flags |= REDRAW_AC;
         uarm = NULL;
         prinv_wearing(a);
@@ -1311,7 +1299,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
     struct monst *tgt = NULL;
     pos_t endpos;
 
-    if (u_inshop != 0 || (spe = spe_of(obj)) == 0) {
+    if (u_inshop != 0 || (spe = obj_spe(obj)) == 0) {
         pline("Nothing happens.");
         return 0;
     }
@@ -1485,7 +1473,7 @@ void douse_tool(struct obj *obj)                   /* EXE f233b (was fn_233b) */
 
     switch (obj->otyp) {
     case 0: {                                      /* sphere of power */
-        int charges = spe_of(obj);
+        int charges = obj_spe(obj);
         if (charges == 0) {
             pline("The sphere crumbles into dust!");
             useup(obj);

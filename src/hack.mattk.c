@@ -159,11 +159,6 @@ static void hurt_you(int dmg)
     redraw_flags |= REDRAW_HP;
 }
 
-static int obj_spe(const struct obj *o)    /* signed enchantment: ofl >> 10, arithmetic shift */
-{
-    return (int)((short)o->ofl) >> 10;
-}
-
 static struct obj *new_inv_obj(char olet, unsigned char otyp, unsigned short ofl)
 {
     struct obj *o = alloc(sizeof *o);       /* EXE: alloc(8) + copy of 8 template bytes */

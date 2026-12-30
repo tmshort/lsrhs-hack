@@ -85,6 +85,13 @@ struct obj {
                           * a separate field used as merge count; bits 0x80/0x40 are 'pending' flags */
 };
 #define OBJ_SPE(o)   ((o)->ofl >> 10)
+/* Enchantment / charges: the signed 6-bit field in bits 10..15 of ofl. */
+#define OBJ_SPE_SHIFT 10
+static inline int obj_spe(const struct obj *o) { return ((short)o->ofl) >> OBJ_SPE_SHIFT; }
+static inline void set_spe(struct obj *o, int v)
+{
+    o->ofl = (unsigned short)((o->ofl & 0x3ff) | (((unsigned)v & 0x3f) << OBJ_SPE_SHIFT));
+}
 #define OBJ_LOW6(o)  ((o)->ofl & 0x3f)
 
 /* Generic function-pointer types.  The EXE stores near code pointers in tables (commands, timers,

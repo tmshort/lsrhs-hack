@@ -123,9 +123,6 @@ static void scr_printf(const char *fmt, ...)
 static struct bill *bill_head(void) { return (struct bill *)gv_477e; }
 static void set_bill_head(struct bill *b) { gv_477e = (struct obj *)b; }
 
-/* signed 6-bit enchantment (arithmetic shift of the 16-bit word, as the EXE does) */
-static int obj_spe(const struct obj *o) { return ((short)o->ofl) >> 10; }
-
 /* ------------------------------------------------------------------ calls into m8 (display layer) */
 static void c_fix_new(pos_t p);
 

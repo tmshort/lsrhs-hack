@@ -766,13 +766,6 @@ int pick_by_prob(const unsigned char *tbl)   /* EXE fd163 */
     return (int)(p - tbl);
 }
 
-/* roll "+n/-n" enchantment into ofl: t = value (already negated if cursed) */
-static void set_spe(struct obj *o, int t)
-{
-    o->ofl &= 0x3ff;
-    o->ofl |= (unsigned short)((unsigned)t << 10);
-}
-
 /* Create a random object of class `cls` (0 = random class) and link it at the head of the
  * floor-object list.  The caller sets opos.  EXE fcdee */
 struct obj *mkobj(int cls)   /* EXE fcdee */

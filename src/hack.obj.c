@@ -42,8 +42,7 @@
 #define OBJ_LIT        0x0040   /* burning (lit lamp / oil flask) */
 #define OBJ_NOMERGE    0x0080   /* never merge with another stack */
 #define OBJ_CURSED     0x0200
-#define OBJ_SPE_SHIFT  10
-#define OBJ_SPE_S(o)   ((int)(short)(o)->ofl >> OBJ_SPE_SHIFT)       /* signed spe */
+#define obj_spe(o)   ((int)(short)(o)->ofl >> OBJ_SPE_SHIFT)       /* signed spe */
 #define OBJ_COUNT(o)   ((o)->ofl & OBJ_COUNT_MASK)
 
 /* monster state bytes: mb4 and mb5 */
@@ -120,14 +119,6 @@ static void obj_set_count(struct obj *o, int n)
     o->ofl = (unsigned short)((o->ofl & 0xffc0) | n);
 }
 
-static void obj_set_spe(struct obj *o, int spe)
-{
-    o->ofl = (unsigned short)((o->ofl & 0x3ff) | (spe * 0x400));
-}
-
-
-
-
 /* A monster's carried-object list head is struct monst +0x1e in the EXE.  hack.h cannot hold
  * a pointer there, so m5 provides accessors (mon_loot_get/set, side table in hack.mon.c). */
 static void mon_give_obj(struct monst *m, struct obj *obj)
@@ -175,7 +166,7 @@ void ringoff_effects(struct obj *ring)
             *ring_effect_slot(otyp) = 0;
         return;
     }
-    spe = OBJ_SPE_S(ring);
+    spe = obj_spe(ring);
     switch (otyp) {
     case 14:
         gv_488a -= spe;
@@ -483,17 +474,17 @@ void obj_uncurse_plus(struct obj *obj)
 {
     int spe;
 
-    spe = OBJ_SPE_S(obj);
+    spe = obj_spe(obj);
     obj->ofl &= 0xfdff;
     spe += 1;
     if (spe < 5)
-        obj_set_spe(obj, spe);
+        set_spe(obj, spe);
 }
 
 /* EXE f336c: lower an object's enchantment by one */
 void obj_enchant_minus(struct obj *obj)
 {
-    obj_set_spe(obj, OBJ_SPE_S(obj) - 1);
+    set_spe(obj, obj_spe(obj) - 1);
 }
 
 /* EXE f3396: the 'call' command: ask for a name and store it for the object's type
@@ -547,7 +538,7 @@ int cantdrop(struct obj *obj)
             pline("Its cursed!  You can't.");
             return 1;
         }
-        u_ac -= OBJ_SPE_S(obj) + 2;
+        u_ac -= obj_spe(obj) + 2;
         uarms = NULL;
         redraw_flags |= RD_AC;
     }
@@ -666,10 +657,10 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
 
     tmp += (u_tohit_bonus + 10) - (MON_DEFENSE(mp) + u_swallowed);
     if (weapon != NULL) {
-        if (weapon->olet == '/' && weapon->otyp == 3 && OBJ_SPE_S(weapon) != 0) {
+        if (weapon->olet == '/' && weapon->otyp == 3 && obj_spe(weapon) != 0) {
             tmp += 3;
         } else if (weapon->olet == ')') {
-            tmp += OBJ_SPE_S(weapon);
+            tmp += obj_spe(weapon);
             if (weapon->otyp == 8)
                 tmp -= 1;
             else if (weapon->otyp == 9)
@@ -711,9 +702,9 @@ void attack(struct monst *mp, struct obj *weapon)
 
     if (weapon == NULL) {
         dmg = rnd(2);
-    } else if (weapon->olet == '/' && weapon->otyp == 3 && OBJ_SPE_S(weapon) != 0) {
+    } else if (weapon->olet == '/' && weapon->otyp == 3 && obj_spe(weapon) != 0) {
         if (rn2(6) == 0)
-            obj_set_spe(weapon, OBJ_SPE_S(weapon) - 1);
+            set_spe(weapon, obj_spe(weapon) - 1);
         dmg = rn1(6, 4);
     } else if (weapon->olet == ')') {
         if ((MON_FLAGS(mp) & MF_LARGE) == 0) {
@@ -727,7 +718,7 @@ void attack(struct monst *mp, struct obj *weapon)
             else if (weapon->otyp == 6)
                 dmg += rnd(4);
         }
-        dmg += OBJ_SPE_S(weapon);
+        dmg += obj_spe(weapon);
     } else {
         dmg = rnd(2);
     }
@@ -881,7 +872,7 @@ int mhitu_roll(int mlev, int dmg, int count_hit)
         if (wear == 0) {
             struct obj *shield = uarms;
             pline("Your shield shatters.");
-            u_ac -= OBJ_SPE_S(shield) + 2;
+            u_ac -= obj_spe(shield) + 2;
             useup(shield);
             uarms = NULL;
             redraw_flags |= RD_AC;
@@ -918,7 +909,7 @@ int dothrow(struct obj *obj)
             if (uwep == NULL || uwep->otyp != obj->otyp + 11) {
                 range = 3;
             } else {
-                bonus = OBJ_SPE_S(uwep);
+                bonus = obj_spe(uwep);
                 range = 20;
             }
         } else {
