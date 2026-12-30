@@ -139,23 +139,6 @@ static pos_t somexy(const struct room *r)
     return XY2POS(x, y);
 }
 
-/* EXE fe41c (static in hack.pri.c too): call fn(p) for every cell of the rectangle whose opposite corners are
- * a and b, row by row */
-static void for_each_cell(pos_t a, pos_t b, void (*fn)(pos_t))
-{
-    int ncols = (b - a) / ROWNO + 1;
-    pos_t row = a, p;
-    do {
-        int i;
-        p = row;
-        for (i = ncols; i != 0; i--) {
-            fn(p);
-            p += ROWNO;
-        }
-        row++;
-    } while (p < b + ROWNO);
-}
-
 /* ------------------------------------------------------------------------------------------- */
 /* roomat / list helpers                                                                       */
 /* ------------------------------------------------------------------------------------------- */

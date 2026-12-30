@@ -145,23 +145,6 @@ static int *ring_slot(int otyp)
     }
 }
 
-/* EXE e41c: call fn on every cell of the rectangle spanned by corners a and b (index units):
- * columns of (b-a)/ROWNO+1 cells, advanced one row at a time until the last cell passes b+ROWNO. */
-static void for_each_cell_between(pos_t a, pos_t b, void (*fn)(pos_t))
-{
-    int ncol = (b - a) / ROWNO + 1;
-    pos_t last;
-    do {
-        int n;
-        last = a;
-        for (n = ncol; n != 0; n--) {
-            fn(last);
-            last += ROWNO;
-        }
-        a += 1;
-    } while (last < b + ROWNO);
-}
-
 /* "You see ..." helpers: predicates used by dolook (EXE DS:762 / DS:764 hold their addresses) */
 static int pos_is_you(pos_t p)               /* EXE f188f */
 {
@@ -691,7 +674,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
  * --------------------------------------------------------------------------------------- */
 int dosearch(void)                                 /* EXE f1049 */
 {
-    for_each_cell_between(u_pos - (ROWNO + 1), u_pos + (ROWNO + 1), search_cell);
+    for_each_cell(u_pos - (ROWNO + 1), u_pos + (ROWNO + 1), search_cell);
     return 0;
 }
 

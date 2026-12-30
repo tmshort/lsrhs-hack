@@ -126,26 +126,6 @@ static int cell_typ(pos_t p)
     return (p >= 0 && p < NCELLS) ? (levl[p].fl & 7) : 0;
 }
 
-/* EXE f e41c (static in hack.pri.c too): apply fn to the cells of the rectangle p1..p2 */
-static void for_each_cell(pos_t p1, pos_t p2, void (*fn)(pos_t))
-{
-    int ncols, i;
-    pos_t q;
-
-    if (p2 < p1)
-        return;
-    ncols = (p2 - p1) / ROWNO + 1;
-    do {
-        q = p1;
-        for (i = 0; i < ncols; i++) {
-            if (q >= 0 && q < NCELLS)
-                fn(q);
-            q += ROWNO;
-        }
-        p1 += 1;
-    } while (q < p2 + ROWNO);
-}
-
 /* EXE f e63f (static in hack.pri.c too): a cell is no longer in sight */
 static void unsee_cell(pos_t p)
 {

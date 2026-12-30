@@ -27,7 +27,6 @@
 #include <stdio.h>
 #include <string.h>
 
-typedef void (*cellfn)(pos_t);   /* per-cell callback used inside this module */
 
 /* ------------------------------------------------------------------ constants/tables */
 #define MSGLEN_MAX   0x45        /* messages are cut to 69 characters */
@@ -151,8 +150,11 @@ static void c_fix_new(pos_t p);
 /* =====================================================================================
  * EXE f e41c: apply fn to every cell of the rectangle whose corners are p1 (low x,low y) and
  * p2 (high x,high y).  Columns are stepped by ROWNO, rows by 1.
+ * Shared by all modules.  Differs from the EXE only in two safety checks: an empty rectangle (p2 < p1)
+ * returns at once (the EXE would loop through 64K cells of memory) and cells outside levl[] are skipped
+ * (the EXE would call fn on stray memory).
  * ===================================================================================== */
-static void for_each_cell(pos_t p1, pos_t p2, cellfn fn)
+void for_each_cell(pos_t p1, pos_t p2, cellfn fn)
 {
     int ncols, i;
     pos_t q;
