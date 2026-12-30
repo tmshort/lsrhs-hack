@@ -36,8 +36,6 @@ int  getprice(const struct obj *o);      /* 0xed22 was fn_ed22 */
  * unsee_cell (0xe63f), unsee_if_visible (0xe6e3), see_cell_or_self (0xe719), topl_overlay (0xdd8a) */
 
 /* compatibility with the old placeholder names (other modules written against funcs.tsv) */
-#endif
-
 void unsee_cell(pos_t p);   /* EXE e63f: a cell is no longer in sight; erase what was shown only while visible */
 typedef void (*cellfn)(pos_t);   /* per-cell callback */
 void for_each_cell(pos_t p1, pos_t p2, cellfn fn);   /* EXE e41c: call fn for every cell of the rectangle p1..p2 */
@@ -48,3 +46,5 @@ void scr_home(void);            /* EXE ef73: cursor to (0,0) */
 void scr_clreol(void);          /* EXE ef86: blank to the end of the line; on row 0 remember the column in scr_lasty */
 void wait_for_space(void);      /* EXE f34e: wait for space, return or newline (used after --More--) */
 void scr_clear(void);           /* EXE ef39: clear the screen and reset the message-line state */
+
+#endif
