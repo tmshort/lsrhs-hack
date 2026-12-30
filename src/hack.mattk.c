@@ -33,6 +33,9 @@
 #include "hack.h"
 #include "port.h"
 
+/* functions used before their definition below */
+static int give_object_hook(int when);
+
 /* ------------------------------------------------------------------------ */
 /* local names for flag bits and for globals whose role is known here         */
 
@@ -120,7 +123,7 @@ static void place_hidden_mimic(int force_door);
 /* ======================================================================== */
 
 /* EXE f9049: pickpocket creation hook -- amount of gold carried */
-int pickpocket_init(int when)
+static int pickpocket_init(int when)
 {
     (void)when;
     mtmp->mw1c = d(dlevel, 35) + 1;
@@ -128,7 +131,7 @@ int pickpocket_init(int when)
 }
 
 /* EXE f9069: attack effect -- steal some gold, then teleport away */
-int steal_gold_effect(void)
+static int steal_gold_effect(void)
 {
     unsigned amount;
 
@@ -154,7 +157,7 @@ int steal_gold_effect(void)
 }
 
 /* EXE f9112: acid blob -- passive acid when you hit it (hook 1) */
-int acid_blob_hook(int when)
+static int acid_blob_hook(int when)
 {
     int dmg;
     (void)when;
@@ -186,7 +189,7 @@ int acid_blob_hook(int when)
 }
 
 /* EXE f9200: evil eye -- gaze paralyses you (hook 0); reflects on itself (hook 4) */
-int evil_eye_hook(int when)
+static int evil_eye_hook(int when)
 {
     if (when == 4) {
         if (rn2(3) != 0 || (mtmp->mb5 & MB5_MSTAT_MASK) == MSTAT_FROZ)
@@ -205,7 +208,7 @@ int evil_eye_hook(int when)
 }
 
 /* EXE f92bf: attack effect -- purr paralyses you */
-int purr_paralyze_effect(void)
+static int purr_paralyze_effect(void)
 {
     if (multi >= 0) {
         if (rn2(3) == 0) {
@@ -217,7 +220,7 @@ int purr_paralyze_effect(void)
 }
 
 /* EXE f9305: orc -- archer (hooks 0, 2; hook 5 = goal position) */
-int orc_archer_hook(int when)
+static int orc_archer_hook(int when)
 {
     if (when == 5)
         return gold_goal();
@@ -229,7 +232,7 @@ int orc_archer_hook(int when)
 }
 
 /* EXE f933d: yellow light explodes and blinds you */
-int yellow_light_effect(void)
+static int yellow_light_effect(void)
 {
     if ((LEVL(mtmp->mpos).fl & CF_CANSEE) == 0) {
         pline("You hear a funny popping noise.");
@@ -243,7 +246,7 @@ int yellow_light_effect(void)
 }
 
 /* EXE f938f: attack effect -- temporary strength loss */
-int weaken_effect(void)
+static int weaken_effect(void)
 {
     if (u_poison_res == 0) {
         if (rn2(2) == 0) {
@@ -256,7 +259,7 @@ int weaken_effect(void)
 }
 
 /* EXE f93da: attack effect -- steal an object, then teleport away */
-int steal_object_effect(void)
+static int steal_object_effect(void)
 {
     if (invent != NULL) {
         if (rn2(3) != 0) {
@@ -269,7 +272,7 @@ int steal_object_effect(void)
 }
 
 /* EXE f9421: stalactoid -- hides on the ceiling (hook 2), drops on you (hook 1) */
-int stalactoid_hook(int when)
+static int stalactoid_hook(int when)
 {
     int ac, dmg;
 
@@ -297,7 +300,7 @@ int stalactoid_hook(int when)
 }
 
 /* EXE f94fc: attack effect -- electric shock */
-int shock_effect(void)
+static int shock_effect(void)
 {
     int dmg;
     if (rn2(2) == 0) {
@@ -310,7 +313,7 @@ int shock_effect(void)
 }
 
 /* EXE f953d: quivering blob -- splits in two when hit (hook 1) */
-int blob_split_hook(int when)
+static int blob_split_hook(int when)
 {
     struct monst *clone;
     int hd;
@@ -332,28 +335,28 @@ int blob_split_hook(int when)
 }
 
 /* EXE f959c: attack effect -- digest you (damage 5, dies at 6th turn) */
-int digest_effect(void)
+static int digest_effect(void)
 {
     youswld("%s%s digests you!", 5, 6);   /* EXE f89e5: engulfed-damage step */
     return 0;
 }
 
 /* EXE f95b2: attack effect -- swallow you */
-int swallow_effect(void)
+static int swallow_effect(void)
 {
     justswld("%s%s swallows you!");        /* EXE f8995: engulf you */
     return 0;
 }
 
 /* EXE f95c0: centaur -- archer hook */
-int centaur_hook(int when)
+static int centaur_hook(int when)
 {
     archer_hook(when);
     return 0;
 }
 
 /* EXE f95cd: cockatrice -- turns itself to stone (hook 4) */
-int cockatrice_self_stone(int when)
+static int cockatrice_self_stone(int when)
 {
     (void)when;
     if (rn2(2) == 0) {
@@ -364,7 +367,7 @@ int cockatrice_self_stone(int when)
 }
 
 /* EXE f9600: attack effect -- touch of stoning / "drugged out" effects */
-int cockatrice_touch_effect(void)
+static int cockatrice_touch_effect(void)
 {
     if (u_magic_prot == 0) {
         if (rn2(4) != 0) {
@@ -392,7 +395,7 @@ int cockatrice_touch_effect(void)
 }
 
 /* EXE f96c1: ghost -- fades in/out (hook 0), moans paralyse you when close */
-int ghost_hook(int when)
+static int ghost_hook(int when)
 {
     pos_t p;
     (void)when;
@@ -423,7 +426,7 @@ int ghost_hook(int when)
 }
 
 /* EXE f979f: attack effect -- touch paralyses you */
-int touch_paralyze_effect(void)
+static int touch_paralyze_effect(void)
 {
     if (rn2(6) == 0 && u_magic_prot == 0 && multi >= 0) {
         monnam("%s%s's touch has paralyzed you!", mtmp);
@@ -434,7 +437,7 @@ int touch_paralyze_effect(void)
 }
 
 /* EXE f97ec: killer bee sting */
-int bee_sting_effect(void)
+static int bee_sting_effect(void)
 {
     if (rn2(6) == 0)
         poisoned("bee's sting");
@@ -442,7 +445,7 @@ int bee_sting_effect(void)
 }
 
 /* EXE f980d: viper bite */
-int viper_bite_effect(void)
+static int viper_bite_effect(void)
 {
     if (rn2(7) == 0)
         poisoned("viper's bite");
@@ -450,7 +453,7 @@ int viper_bite_effect(void)
 }
 
 /* EXE f982e: ice ball explodes (cold damage) */
-int ice_ball_explode_effect(void)
+static int ice_ball_explode_effect(void)
 {
     unsigned lev;
     int dice, dmg;
@@ -476,7 +479,7 @@ int ice_ball_explode_effect(void)
 }
 
 /* EXE f98b9: attack effect -- bear hug */
-int crush_effect(void)
+static int crush_effect(void)
 {
     int dmg = d(2, 8);
     u_hp -= dmg;
@@ -486,7 +489,7 @@ int crush_effect(void)
 }
 
 /* EXE f98e4: attack effect -- grab you */
-int grab_effect(void)
+static int grab_effect(void)
 {
     int dmg;
     if (u_stuck == NULL) {
@@ -500,7 +503,7 @@ int grab_effect(void)
 }
 
 /* EXE f9925: attack effect -- rust your armor */
-int rust_effect(void)
+static int rust_effect(void)
 {
     if (u_magic_prot == 0) {
         if (rn2(5) == 0)
@@ -510,7 +513,7 @@ int rust_effect(void)
 }
 
 /* EXE f9947: teleporter -- teleports itself or hops next to you (hook 0) */
-int teleporter_hook(int when)
+static int teleporter_hook(int when)
 {
     pos_t oldpos;
     (void)when;
@@ -529,7 +532,7 @@ int teleporter_hook(int when)
 }
 
 /* EXE f99a9: attack effect -- 1 in 5 chance of changing level */
-int level_change_effect(void)
+static int level_change_effect(void)
 {
     if (rn2(5) == 0)
         losexp();
@@ -537,7 +540,7 @@ int level_change_effect(void)
 }
 
 /* EXE f99c4: faker (mimic) -- hides (hook 2), revealed when you touch it (hook 1) */
-int mimic_hook(int when)
+static int mimic_hook(int when)
 {
     if (when == 2) {
         mtmp->mb4 |= (MB4_SINV | MB4_INVIS);
@@ -554,7 +557,7 @@ int mimic_hook(int when)
 }
 
 /* EXE f9a46: xerp -- 2 in 3 chance each turn of using its ranged attack type 0 */
-int xerp_hook(int when)
+static int xerp_hook(int when)
 {
     (void)when;
     if (rn2(3) != 0)
@@ -563,7 +566,7 @@ int xerp_hook(int when)
 }
 
 /* EXE f9a66: phase shifter -- flickers in and out of sight (hook 0), starts invisible (hook 2) */
-int phase_shifter_hook(int when)
+static int phase_shifter_hook(int when)
 {
     pos_t p;
     unsigned char b4;
@@ -588,7 +591,7 @@ int phase_shifter_hook(int when)
 }
 
 /* EXE f9b16: vampire -- gets a random object (hook 2), turns into a vampire bat (hook 0) */
-int vampire_hook(int when)
+static int vampire_hook(int when)
 {
     if (when == 2) {
         give_random_object();
@@ -603,7 +606,7 @@ int vampire_hook(int when)
 }
 
 /* EXE f9b6f: attack effect -- lose 4 hp, 1 in 3 chance of changing level */
-int drain_level_effect(void)
+static int drain_level_effect(void)
 {
     u_hp -= 4;                            /* note: EXE does not set the redraw flag here */
     if (rn2(3) == 0)
@@ -612,7 +615,7 @@ int drain_level_effect(void)
 }
 
 /* EXE f9b8f: chameleon -- becomes a random monster (hook 2) */
-int chameleon_hook(int when)
+static int chameleon_hook(int when)
 {
     int lev, idx;
     (void)when;
@@ -625,7 +628,7 @@ int chameleon_hook(int when)
 }
 
 /* EXE f9bdd: dragon -- 80 hp at creation (hook 2), breath (hook 0), goal (hook 5) */
-int dragon_hook(int when)
+static int dragon_hook(int when)
 {
     if (when == 5)
         return gold_goal();
@@ -640,7 +643,7 @@ int dragon_hook(int when)
 }
 
 /* EXE f9c2d: energar -- electrifies a metal weapon you hit it with (hook 1), breath (hook 0) */
-int energar_hook(int when)
+static int energar_hook(int when)
 {
     int dmg;
 
@@ -662,7 +665,7 @@ int energar_hook(int when)
 }
 
 /* EXE f9cb5: attack effect -- shocks paralyse you */
-int shock_paralyze_effect(void)
+static int shock_paralyze_effect(void)
 {
     if (rn2(3) != 0) {
         monnam("%s%s's shocks have paralyzed you!", mtmp);
@@ -672,7 +675,7 @@ int shock_paralyze_effect(void)
 }
 
 /* EXE f9cef: floor fiend -- hooks 3 (crush while swallowed), 2 (hides), 1 (engulfs you) */
-int floor_fiend_hook(int when)
+static int floor_fiend_hook(int when)
 {
     if (when == 3) {
         youswld("%s%s crushes you!", 20 - u_ac, 5);
@@ -686,14 +689,14 @@ int floor_fiend_hook(int when)
 }
 
 /* EXE f9d49: landshark -- attack effect: engulfs you */
-int engulf_effect(void)
+static int engulf_effect(void)
 {
     engulf_you();
     return 0;
 }
 
 /* EXE f9d51: argus -- flute (hook 0), carries a gem (hook 2) */
-int argus_hook(int when)
+static int argus_hook(int when)
 {
     struct obj *first;
 
@@ -730,7 +733,7 @@ int argus_hook(int when)
 }
 
 /* EXE f9e42: mega-worm -- digests you while swallowed (hook 3), swallows (hook 1) */
-int worm_hook(int when)
+static int worm_hook(int when)
 {
     if (when == 3)
         youswld("%s%s digests you!", d(2, 4), 12);
@@ -740,14 +743,14 @@ int worm_hook(int when)
 }
 
 /* EXE f9e84: attack effect -- swallow you */
-int swallow_effect2(void)
+static int swallow_effect2(void)
 {
     justswld("%s%s swallows you!");
     return 0;
 }
 
 /* EXE f9e92: demon -- gets an object (hook 2), summons a fellow demon (hook 0) */
-int demon_hook(int when)
+static int demon_hook(int when)
 {
     if (when == 2) {
         give_random_object();
@@ -759,7 +762,7 @@ int demon_hook(int when)
 }
 
 /* EXE f9ec3: vampire bat -- drains blood while swallowing (hook 3), reverts to vampire (hook 0) */
-int vampire_bat_hook(int when)
+static int vampire_bat_hook(int when)
 {
     int dmg;
 
@@ -779,7 +782,7 @@ int vampire_bat_hook(int when)
 }
 
 /* EXE f9f46: attack effect -- bite and hold */
-int bite_hold_effect(void)
+static int bite_hold_effect(void)
 {
     int dmg;
     if (rn2(2) == 0) {
@@ -794,7 +797,7 @@ int bite_hold_effect(void)
 
 /* EXE f9f8d: shopkeeper -- gold + pack at creation (hook 2), behaviour (hook 0),
  * where to stand (hook 5).  Hook 5 returns a cell. */
-int shopkeeper_hook(int when)
+static int shopkeeper_hook(int when)
 {
     pos_t door, p;
 
@@ -835,7 +838,7 @@ int shopkeeper_hook(int when)
 }
 
 /* EXE fa15b: shop guard -- hooks 2 (creation) and 0 (turn) */
-int guard_hook(int when)
+static int guard_hook(int when)
 {
     if (when == 2) {
         if (rn2(4) == 0)
@@ -851,7 +854,7 @@ int guard_hook(int when)
 }
 
 /* EXE fa1b0: attack effect -- entangle you */
-int entangle_effect(void)
+static int entangle_effect(void)
 {
     if (u_stuck == NULL) {
         monnam("%s%s has entangled you!", mtmp);
@@ -1075,7 +1078,7 @@ mattk_fn_t mattk_hook_of(const struct monst *m)
 }
 
 /* EXE fa478 as a table entry (robber, troll: gets a random object at creation) */
-int give_object_hook(int when)
+static int give_object_hook(int when)
 {
     (void)when;
     give_random_object();
