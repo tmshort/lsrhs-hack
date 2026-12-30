@@ -18,6 +18,9 @@
 #include "hack.h"
 #include "port.h"
 
+/* functions used before their definition below */
+static void mkcorr_line(pos_t a, pos_t b, int step);
+
 /* ---- cell types (levl[p].fl & 7) ---------------------------------------------------------- */
 
 /* ---- cell flag bits (levl[p].fl & ~7) ------------------------------------------------------ */
@@ -225,7 +228,7 @@ void movemon(void)
 
 /* EXE f729f: add a trap at cell p.  Trap type: rnd(9) once the bottom level has been made (no trapdoor),
  * otherwise rn2(10). */
-void mktrap(pos_t p)
+static void mktrap(pos_t p)
 {
     int type;
     struct gen *t;
@@ -242,7 +245,7 @@ void mktrap(pos_t p)
 }
 
 /* EXE f72ef: add a pile of gold at cell p (amount rnd(dlevel+1)*rnd(20)+1) */
-void mkgold(pos_t p)
+static void mkgold(pos_t p)
 {
     struct gen *g;
     int a, b;
@@ -263,7 +266,7 @@ void mkgold(pos_t p)
 
 /* EXE f7521: draw one wall column: cell 'first' gets glyph c_first, cells first+1..last_mid get c_mid,
  * and the cell after last_mid gets c_last.  End cells get type t_end, the middle ones t_mid. */
-void draw_wall_line(pos_t first, pos_t last_mid, int c_first, int c_last,
+static void draw_wall_line(pos_t first, pos_t last_mid, int c_first, int c_last,
                     int t_end, int t_mid, int c_mid)
 {
     pos_t p = first, q;
@@ -285,7 +288,7 @@ void draw_wall_line(pos_t first, pos_t last_mid, int c_first, int c_last,
 /* EXE f734d: try to build a room whose floor is x lowx..hix, y lowy..hiy (clamped to the map).  Succeeds only
  * if the area plus a 2-cell margin is still solid rock.  Lights the room with probability based on dlevel.
  * Appends to rooms[] via croom, bumps nroom.  Returns 1 on success, 0 if the area is occupied. */
-int create_room(int lowx, int hix, int lowy, int hiy)
+static int create_room(int lowx, int hix, int lowy, int hiy)
 {
     int height, x, y, n;
     pos_t p;
@@ -387,7 +390,7 @@ pos_t dodoor(pos_t p)
 }
 
 /* EXE f66f7: lay corridor cells from a to b (inclusive) in steps of 'step' cells */
-void mkcorr_line(pos_t a, pos_t b, int step)
+static void mkcorr_line(pos_t a, pos_t b, int step)
 {
     for (; a <= b; a += step)
         make_corr(a);
@@ -396,7 +399,7 @@ void mkcorr_line(pos_t a, pos_t b, int step)
 /* EXE f6730: dig a corridor from room a to room b.  Start on a wall of a facing b, end at a wall of b.
  * Returns the cell where digging stopped (a wall/door of some room, a room cell, ...) or -1 on failure
  * (1/50 chance per step, or running off the map). */
-pos_t dig_corridor(struct room *a, struct room *b)
+static pos_t dig_corridor(struct room *a, struct room *b)
 {
     int sx, sy, tx, ty, dx, dy, first = 1;
     pos_t p;
@@ -507,7 +510,7 @@ pos_t dig_corridor(struct room *a, struct room *b)
 }
 
 /* EXE f6c74: pick a random member (room index) of the room set given as a bit mask */
-int pick_set_member(unsigned long mask)
+static int pick_set_member(unsigned long mask)
 {
     int n = 0, k, bit;
 
@@ -527,7 +530,7 @@ int pick_set_member(unsigned long mask)
 
 /* EXE f6d05: follow corridors from cell p (coming from 'from') until a door leads into a room other than
  * 'avoid'; returns that room or NULL.  CF_MARK marks cells on the current search path. */
-struct room *find_room_via_corridor(pos_t p, struct room *avoid, pos_t from)
+static struct room *find_room_via_corridor(pos_t p, struct room *avoid, pos_t from)
 {
     pos_t doors[5], corrs[5];
     int nd, nc;
@@ -573,7 +576,7 @@ struct room *find_room_via_corridor(pos_t p, struct room *avoid, pos_t from)
 /* EXE f6abc: connect all rooms.  Each room starts in its own set (bit mask); repeatedly dig a corridor between
  * two random rooms of two different sets and merge the sets of the rooms actually reached, until one set
  * remains. */
-void join_rooms(void)
+static void join_rooms(void)
 {
     unsigned long set[MAXROOM + 2];
     int nsets = nroom, i;
@@ -618,7 +621,7 @@ void join_rooms(void)
 
 /* EXE f758c: turn a random single-door room (not the one with stairs) into a shop with a shopkeeper at the
  * door, stocked with objects of the shop's class on every cell except the entrance row/column. */
-void mkshop(void)
+static void mkshop(void)
 {
     struct room *up_room = roomat(xupstair);
     struct room *dn_room = roomat(xdnstair);
@@ -694,7 +697,7 @@ static int maze_unvisited(pos_t p, int *offs)
 
 /* EXE f6e3a: the bottom level: a maze of corridors (no rooms) with objects, monsters, gold, traps, an up
  * staircase, and a guard carrying the Amulet */
-void makemaz(void)
+static void makemaz(void)
 {
     enum { STKMAX = 200 };
     pos_t stack[STKMAX];
@@ -955,7 +958,7 @@ rooms_done:
 /* ------------------------------------------------------------------------------------------- */
 
 /* EXE f76f6 -- the original main(): parse HACK=, start or restore a game, then run the turn loop forever */
-int main_loop(void)
+static int main_loop(void)
 {
     char optbuf[256];
     const char *env;
