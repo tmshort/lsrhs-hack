@@ -64,7 +64,7 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
 
 ## Layout
 
-`src/` the game, `data/` help text, `analysis/` notes and name tables (see `analysis/README.md`), `tools/` analysis, test and comparison tools,
+`src/` the game, `data/` help text (`moves` is UTF-8; the game also reads the original CP437 `MOVES`), `analysis/` notes and name tables (see `analysis/README.md`), `tools/` analysis, test and comparison tools,
 `PLAN.md` status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`.
 
 ## License
