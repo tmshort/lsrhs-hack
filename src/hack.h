@@ -406,10 +406,27 @@ struct timer {           /* 10 bytes at DS:4780 + 10*i; main_loop scans for when
 #define TIMER_HUNGER (timers[0])    /* DS:4780: next hunger step (starts at turn 1000) */
 #define TIMER_REGEN  (timers[1])    /* DS:478a: next hit point regeneration */
 
-struct cmd {             /* 6 bytes at DS:286e; keymap[] maps an ASCII code to an index */
+/* Command words: what a command does before it runs (rhack decodes them). */
+#define CW_CLASS_MASK   0x000f   /* with CW_ASKOBJ: the objects getobj offers (a GO_* index into getobj_classes) */
+#define CW_CLASS(c)     (c)
+#define CW_RUN_MASK     0x0070   /* the run mode (RUN_*) shifted up by CW_RUN_SHIFT */
+#define CW_RUN_SHIFT    4
+#define CW_RUN(m)       ((m) << CW_RUN_SHIFT)
+#define CW_DIRPROMPT    0x0080   /* passed to getdir: ask for the direction with a prompt */
+#define CW_FIXDIR_MASK  0x0700   /* with CW_FIXDIR: the direction, a DIDX_* index into dirs[], shifted up */
+#define CW_FIXDIR_SHIFT 8
+#define CW_FIXDIR       0x0800   /* a fixed direction (the movement keys) */
+#define CW_DIR(d)       (CW_FIXDIR | ((d) << CW_FIXDIR_SHIFT))
+#define CW_ASKDIR       0x1000   /* ask for a direction */
+#define CW_ASKOBJ       0x2000   /* ask for an object */
+#define CW_KEEPCOUNT    0x4000   /* keep the repeat count (multi) */
+#define CW_TURN         0x8000   /* the command takes a turn (move_flag) */
+enum { GO_ANY, GO_PUTON, GO_TAKEOFF, GO_WEAR, GO_FOOD, GO_POTION, GO_SCROLL, GO_WEAPON, GO_WAND, GO_CALL };   /* getobj_classes[] */
+enum { RUN_NONE, RUN_MOVE, RUN_RUN, RUN_WALK, RUN_FIGHT, RUN_KILL };   /* run_mode: how the hero is moving */
+enum { DIDX_N, DIDX_NE, DIDX_E, DIDX_SE, DIDX_S, DIDX_SW, DIDX_W, DIDX_NW };   /* index into dirs[] */
+struct cmd {             /* keymap[] maps a key to an entry of cmdtab[] */
     const char *name;
-    unsigned char arg;   /* 0x10 move, 0x20 run, 0x30 walk, 0x40 fight, 0x50 kill, or object-class arg (1..9) */
-    unsigned char key;   /* scan-code (0xc8..0xcf arrows, 0xd0 = ?) / argument-kind flags (0x80,0x60,0xe0..) */
+    unsigned short flags;    /* CW_*: what to ask for and whether it takes a turn */
     cmdfn_t fn;          /* the handler; gets the chosen object, or NULL if the command takes none */
 };
 extern struct cmd cmdtab[74];

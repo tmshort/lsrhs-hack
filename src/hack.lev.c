@@ -1159,7 +1159,7 @@ static int main_loop(void)
                 pline("You can move again.");
                 move_flag = 0;
             }
-        } else if (run_mode == 0 || multi < MULTI_RUN) {
+        } else if (run_mode == RUN_NONE || multi < MULTI_RUN) {
             multi--;
             if (multi == 0)
                 move_flag = 0;

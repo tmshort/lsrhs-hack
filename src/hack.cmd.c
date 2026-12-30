@@ -1022,7 +1022,7 @@ int dofight(struct obj *unused_obj UNUSED)                                  /* E
     }
     fight_target = m;
     if (u_berserk != 0)
-        run_mode = 5;
+        run_mode = RUN_KILL;
     domove(NULL);
     return 0;
 }

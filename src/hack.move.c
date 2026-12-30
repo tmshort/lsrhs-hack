@@ -52,7 +52,8 @@ static const int corner_dir[16] = { 0, DIR_W, DIR_E, 0, DIR_S, 0, 0, 0, DIR_N, 0
 
 /* DS:2698 -- object classes accepted by getobj() for command argument 1..9 */
 static const char *const getobj_classes[10] = {
-    0, "-", "+", "]", "%", "!", "?", "(", "/", "=/?!"
+    [GO_ANY] = 0, [GO_PUTON] = "-", [GO_TAKEOFF] = "+", [GO_WEAR] = "]", [GO_FOOD] = "%", [GO_POTION] = "!",
+    [GO_SCROLL] = "?", [GO_WEAPON] = "(", [GO_WAND] = "/", [GO_CALL] = "=/?!"
 };
 
 
@@ -93,7 +94,7 @@ static struct monst *fight_target_mon(void)
 static void fight_target_gone(void)
 {
     move_flag = 0;
-    if (run_mode == 5 && u_confused == 0) {
+    if (run_mode == RUN_KILL && u_confused == 0) {
         struct monst *target = fight_target_mon();
         if (target != NULL) {   /* GUESS: the EXE used the (possibly dangling) pointer unchecked */
             mtmp = target;
@@ -363,7 +364,7 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
     for (k = 0; k < 4; k++)
         if (side[k].dir == adir) { perp = side[k].perp; diag = side[k].diag; break; }
 
-    if (run_mode == 3) {
+    if (run_mode == RUN_WALK) {
         if ((cell_fl(newpos + u_dir) & CF_OBJ) == 0 && (cell_fl(newpos + perp) & CF_OBJ) == 0 &&
             (cell_fl(newpos - perp) & CF_OBJ) == 0) {
             unsigned char c[5];
@@ -441,11 +442,11 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     /* a monster in the way */
     mtarget = mon_at(newpos);
     if (mtarget != NULL) {
-        if (run_mode < 4) {
+        if (run_mode < RUN_FIGHT) {
             if (u_berserk == 0 || moved_flag != 0) {
                 multi = 0;
             } else {
-                run_mode = 5;
+                run_mode = RUN_KILL;
                 multi = MULTI_RUN;
                 fight_target = mtarget;
             }
@@ -471,7 +472,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     }
 
     /* fighting a monster that has since moved away */
-    if (run_mode > 3) {
+    if (run_mode >= RUN_FIGHT) {
         fight_target_gone();
         return 0;
     }
@@ -479,7 +480,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     /* running stops in front of a known trap */
     trap = trap_at(newpos);
     if (trap != NULL && (trap->ttype & TRAP_SEEN) != 0 && moved_flag != 0) {
-        run_mode = 0;
+        run_mode = RUN_NONE;
         multi = 0;
         show_you();
         if (u_confused == 0) move_flag = 0;
@@ -504,7 +505,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
                 return 0;
             }
         }
-        run_mode = 0;
+        run_mode = RUN_NONE;
         multi = 0;
         if (moved_flag != 0) show_you();
         if (u_confused == 0) move_flag = 0;
@@ -528,7 +529,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     u_oldy = cy;
     moved_flag = 1;
 
-    if (run_mode > 1)
+    if (run_mode > RUN_MOVE)
         run_stop_checks(newpos, to_type, entering_door);
 
     /* redraw: where you were and where you are */
@@ -796,7 +797,7 @@ int rhack(void)   /* EXE fba8a */
 
     if (multi == 0 || (last_cmd != NULL && last_cmd->fn == donumber)) {
         int key;
-        run_mode = 0;
+        run_mode = RUN_NONE;
         moved_flag = 0;
         scr_x = u_oldx;                    /* EXE ef22: also updates the shadow cursor DS:48c2/48c4 */
         scr_y = u_oldy + 1;
@@ -808,7 +809,7 @@ int rhack(void)   /* EXE fba8a */
         else if (key >= KEYMAP_SIZE) key = KEYMAP_SIZE - 1;
         cmd = &cmdtab[keymap[key]];
     } else {
-        if (run_mode != 0) {
+        if (run_mode != RUN_NONE) {
             domove(NULL);
             return 0;
         }
@@ -817,7 +818,7 @@ int rhack(void)   /* EXE fba8a */
             return 0;
     }
 
-    w = CMDWORD(cmd);
+    w = cmd->flags;
     if ((w & CW_ASKOBJ) != 0) {
         obj = getobj(getobj_classes[w & CW_CLASS_MASK], cmd->name);
         if (obj == NULL) {
@@ -838,7 +839,7 @@ int rhack(void)   /* EXE fba8a */
     }
     if ((w & CW_RUN_MASK) != 0) {
         run_mode = (int)((w & CW_RUN_MASK) >> CW_RUN_SHIFT);
-        if (run_mode > 1)
+        if (run_mode > RUN_MOVE)
             multi += MULTI_RUN;
     }
     if ((w & CW_KEEPCOUNT) == 0)

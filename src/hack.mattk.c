@@ -162,7 +162,7 @@ static int acid_blob_hook(int when UNUSED)
         killed(mtmp);
         return 0;
     }
-    if (run_mode < 4)
+    if (run_mode < RUN_FIGHT)
         monnam("You hit %s%s!", mtmp);
     if (rn2(2) != 0) {
         dmg = rnd(6);
@@ -171,7 +171,7 @@ static int acid_blob_hook(int when UNUSED)
         if (u_hp < 1)
             killer = mtmp->mdat.mname;
         monnam("You are splashed by %s%s's acid!", mtmp);
-        if (run_mode == 4 && u_hp < (u_hpmax >> 2)) {
+        if (run_mode == RUN_FIGHT && u_hp < (u_hpmax >> 2)) {
             pline("You are losing!");
             nomul(0);
         }

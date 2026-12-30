@@ -326,7 +326,7 @@ static void mhit(void)
 {
     static const char *const numword[] = { "three", "four", "five", "six", "seven", "eight" };
 
-    if (run_mode > 3 && is_fought(mtmp))
+    if (run_mode >= RUN_FIGHT && is_fought(mtmp))
         return;
     if (hit_count == 2)
         monnam("%s%s hits twice!", mtmp);
@@ -422,7 +422,7 @@ void dochug(void)
 
         hit_flag = 0;
         hit_count = 0;
-        if (u_berserk == 0 && (run_mode < 4 || !fought))
+        if (u_berserk == 0 && (run_mode < RUN_FIGHT || !fought))
             nomul(0);
 
         do {
@@ -452,7 +452,7 @@ void dochug(void)
         } while (more != 0);
 
         if (hit_count == 0) {
-            if (run_mode < 4 || !is_fought(mtmp))
+            if (run_mode < RUN_FIGHT || !is_fought(mtmp))
                 monnam("%s%s misses", mtmp);
         } else {
             mhit();
@@ -461,7 +461,7 @@ void dochug(void)
             if (u_hp < 1)
                 killer = mtmp->mdat.mname;
         }
-        if (run_mode == 4 && u_hp < (u_hpmax >> 2)) {
+        if (run_mode == RUN_FIGHT && u_hp < (u_hpmax >> 2)) {
             pline("You are losing!");
             nomul(0);
         }

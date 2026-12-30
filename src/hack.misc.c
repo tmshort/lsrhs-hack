@@ -683,7 +683,7 @@ void nomul(int nval)
 {
     if (multi < 0)
         return;
-    if (run_mode != 0) {
+    if (run_mode != RUN_NONE) {
         if (nval == 0 && multi > MULTI_RUN) {
             multi--;
             return;
@@ -691,7 +691,7 @@ void nomul(int nval)
         if (moved_flag != 0)
             show_you();
     }
-    run_mode = 0;
+    run_mode = RUN_NONE;
     multi = nval;
 }
 

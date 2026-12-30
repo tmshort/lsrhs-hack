@@ -618,7 +618,7 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
     }
     if (rnd(20) <= tmp)
         return 1;
-    if (run_mode < 4) {
+    if (run_mode < RUN_FIGHT) {
         if (weapon == NULL || weapon == uwep || weapon->olet != ')')
             monnam("You miss %s%s", mp);
         else
@@ -664,7 +664,7 @@ void attack(struct monst *mp, struct obj *weapon)
         return;
     }
     mp->mhp -= dmg;
-    if (run_mode < 4) {
+    if (run_mode < RUN_FIGHT) {
         if (weapon == NULL || weapon == uwep || weapon->olet != ')')
             monnam("You hit %s%s!", mp);
         else
@@ -687,7 +687,7 @@ void killed(struct monst *mp)
     unsigned short need;
     int gain;
 
-    if (run_mode > 3)
+    if (run_mode >= RUN_FIGHT)
         nomul(0);                                  /* nomul(0) */
     if (mp->mattr & MATTR_CHAM)
         mp->data = &mon[6][6];                       /* DS:25a6, the chameleon template */

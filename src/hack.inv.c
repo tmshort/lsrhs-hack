@@ -112,7 +112,7 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
 
 /* Read a direction key (asking "What direction?" if `prompt` != 0) and return the cell-index
  * delta; also stored in u_dir.  Returns 0 and "Cancelled." for a non-direction key.
- * keymap[k] -> cmdtab entry; cmd.key bit 3 = "is a direction", low 3 bits = index into dirs[]. */
+ * keymap[k] -> cmdtab entry; a movement key has CW_FIXDIR and its direction in the command word. */
 int getdir(int prompt)   /* EXE fbbda */
 {
     int c;
@@ -130,11 +130,11 @@ int getdir(int prompt)   /* EXE fbbda */
         c = KEYMAP_SIZE - 1;
 
     cmd = &cmdtab[keymap[c]];
-    if ((cmd->key & 0x08) == 0) {
+    if ((cmd->flags & CW_FIXDIR) == 0) {
         u_dir = 0;
         pline("Cancelled.");
     } else {
-        u_dir = dirs[cmd->key & 0x07];
+        u_dir = dirs[(cmd->flags & CW_FIXDIR_MASK) >> CW_FIXDIR_SHIFT];
     }
     return u_dir;
 }
