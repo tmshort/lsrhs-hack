@@ -19,6 +19,13 @@
 #include "hack.h"
 #include "port.h"
 
+/* functions used before their definition below */
+static int dolock(struct obj *key);
+static void dolook(int (*pred)(pos_t), int wait);
+static void dodescribe_under(pos_t p);
+static void douse_tool(struct obj *obj);
+static void prinv_wearing(struct obj *obj);
+
 /* ---------------------------------------------------------------------------------------
  * Local aliases for globals that hack.h only knows by DS offset
  * --------------------------------------------------------------------------------------- */
@@ -96,7 +103,7 @@ int dosave(void)                                   /* EXE f043c */
 /* ---------------------------------------------------------------------------------------
  * 0x08ef  healing effect shared by the two healing potions
  * --------------------------------------------------------------------------------------- */
-void potion_heal(int extra)                        /* EXE f08ef */
+static void potion_heal(int extra)                        /* EXE f08ef */
 {
     int heal;
 
@@ -812,7 +819,7 @@ int douse(struct obj *obj)                         /* EXE f1374 */
 /* ---------------------------------------------------------------------------------------
  * 0x14cf  lock/unlock a door with a key
  * --------------------------------------------------------------------------------------- */
-int dolock(struct obj *key)                        /* EXE f14cf */
+static int dolock(struct obj *key)                        /* EXE f14cf */
 {
     pos_t door;
     struct room *r;
@@ -1007,7 +1014,7 @@ int dofight(void)                                  /* EXE f18d1 */
 /* ---------------------------------------------------------------------------------------
  * 0x193e  look at everything satisfying pred (positions); wait != 0: reset the message line after
  * --------------------------------------------------------------------------------------- */
-void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
+static void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
 {
     struct gen *tr, *g;
     struct monst *m;
@@ -1079,7 +1086,7 @@ void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
 }
 
 /* 0x1b82  after a "You see ..." line: park the cursor on the thing and wait */
-void dodescribe_under(pos_t p)                     /* EXE f1b82 */
+static void dodescribe_under(pos_t p)                     /* EXE f1b82 */
 {
     if (last_key == 'V')
         return;
@@ -1371,7 +1378,7 @@ static void call_gaze_hook(struct monst *m, int when)
     }
 }
 
-void douse_tool(struct obj *obj)                   /* EXE f233b */
+static void douse_tool(struct obj *obj)                   /* EXE f233b */
 {
     struct obj *o;
     struct monst *m, *next;
@@ -1674,7 +1681,7 @@ void losestr(int n)                                /* EXE f29d3 (was losestr) */
 /* ---------------------------------------------------------------------------------------
  * 0x2a15  "You were wearing (x) <object>." -- letter of obj in the inventory list
  * --------------------------------------------------------------------------------------- */
-void prinv_wearing(struct obj *obj)                /* EXE f2a15 (was prinv_wearing) */
+static void prinv_wearing(struct obj *obj)                /* EXE f2a15 (was prinv_wearing) */
 {
     int letter = 'a';
     int wraps = 0;
