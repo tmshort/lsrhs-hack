@@ -523,13 +523,6 @@ void score_add(long n)
     u_score_hi = (int)(short)((v >> 16) & 0xffff);
 }
 
-#define REC_SIZE   66                            /* 0x42 */
-#define REC_COUNT  10                            /* 0x294 bytes in hack.lst */
-#define REC_LEVEL  0                             /* word */
-#define REC_POINTS 2                             /* long (low word, high word) */
-#define REC_NAME   6                             /* char[40] */
-#define REC_KILLER 0x2e                          /* char[20] */
-
 static long rec_points(const unsigned char *r)
 {
     unsigned long v = (unsigned long)r[REC_POINTS] | ((unsigned long)r[REC_POINTS + 1] << 8)
@@ -1206,14 +1199,6 @@ void tele(void)
 /* ------------------------------------------------------------------------------------------
  * Start-of-game shop
  * ---------------------------------------------------------------------------------------- */
-
-struct shopitem {                                /* 8 bytes at DS:14c8, a..z then A..F */
-    const char *name;
-    char olet;
-    unsigned char otyp;
-    unsigned short price;
-    unsigned short ofl;
-};
 
 static const struct shopitem shoptab[32] = {
     { "splint mail      ", '[', 6, 80, 0x1 },  /* DS:14c8 */

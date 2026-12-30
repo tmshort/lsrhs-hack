@@ -5,6 +5,23 @@
 
 #include "hack.h"
 
+/* hack.lst, the high score file: 10 records of 66 bytes */
+#define REC_SIZE   66                            /* 0x42 */
+#define REC_COUNT  10                            /* 0x294 bytes in hack.lst */
+#define REC_LEVEL  0                             /* word */
+#define REC_POINTS 2                             /* long (low word, high word) */
+#define REC_NAME   6                             /* char[40] */
+#define REC_KILLER 0x2e                          /* char[20] */
+
+/* a line of the start-of-game shop (the table is at DS:14c8) */
+struct shopitem {                                /* 8 bytes at DS:14c8, a..z then A..F */
+    const char *name;
+    char olet;
+    unsigned char otyp;
+    unsigned short price;
+    unsigned short ofl;
+};
+
 long score_get(void);        /* the score: a 32-bit value kept as two 16-bit words (DS:4886 low, DS:4888 high) */
 void score_add(long n);      /* add n (may be negative) to the score */
 struct obj; struct monst;
