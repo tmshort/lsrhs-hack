@@ -3,15 +3,6 @@
 #ifndef HACK_PRI_H
 #define HACK_PRI_H
 
-typedef void (*cellfn)(pos_t);   /* per-cell callback (for_each_cell, prl1) */
-#include "hack.h"   /* (re-entrant: HACK_H guard) */
-
-/* shop bill entry (shop_bill list): 3 words in the EXE (alloc(6)) */
-struct bill {
-    struct bill *next;       /* +0 */
-    struct obj *obj;         /* +2 */
-    unsigned short price;    /* +4 */
-};
 
 void bot(void);                          /* 0xd8b5 status line (redraw_flags bits) */
 void clear_dirty_rect(void);             /* 0xdab9 */

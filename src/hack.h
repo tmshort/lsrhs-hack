@@ -169,6 +169,8 @@ static inline void set_spe(struct obj *o, int v)
 /* Generic function-pointer types.  The EXE stores near code pointers in tables (commands, timers,
  * monster hooks).  Tables hold `anyfn_t`; callers cast back to the real type before calling. */
 typedef void (*anyfn_t)(void);
+typedef anyfn_t mattk_fn_t;      /* monster hook (int when) or attack effect (void); cast back before calling */
+typedef void (*cellfn)(pos_t);   /* per-cell callback (for_each_cell, prl1) */
 typedef void (*timer_fn_t)(intptr_t);
 #define TIMER_FN(f)  ((timer_fn_t)(anyfn_t)(f))   /* timer callback taking one int-or-pointer arg */
 typedef int (*cmdfn_t)(struct obj *);             /* command handler: dispatcher passes the chosen object */
@@ -229,9 +231,18 @@ extern struct monst * shopkeeper;  /* DS:4776 shopkeeper of the current shop */
 extern pos_t shop_door;  /* DS:4778 the shop's door cell */
 extern const char * shk_name;  /* DS:477a M 'Welcome to %s's %s.' arg1 = shopkeeper name */
 extern const char * shk_type;  /* DS:477c M 'Welcome to %s's %s.' arg2 = shop type name */
-struct bill;
+/* shop bill entry (shop_bill list): 3 words in the EXE (alloc(6)) */
+struct bill {
+    struct bill *next;       /* +0 */
+    struct obj *obj;         /* +2 */
+    unsigned short price;    /* +4 */
+};
 extern struct bill *shop_bill;  /* DS:477e list of the items you owe for */
 extern struct timer timers[NTIMER];  /* DS:4780 H 20 timer slots x 10 bytes, scanned each turn by main_loop */
+extern const char *const potion_name[18];   /* DS:2d22  the real names of the 18 potion types ... */
+extern const char *const scroll_name[18];   /* DS:2df8  ... scroll types */
+extern const char *const wand_name[18];     /* DS:2ebc  ... wand types */
+extern const char *const ring_name[18];     /* DS:2fcc  ... ring types, e.g. "regeneration" */
 extern unsigned char objknown[20];  /* DS:4de8 1 potion, 2 scroll, 4 wand, 8 ring identified */
 extern char *called_potion[18], *called_scroll[18], *called_wand[18], *called_ring[18];  /* DS:4b50,4c6e,4d10,4dc4 names given with 'call' */
 extern int u_adornment;  /* DS:48c0 ring-effect slot for ring type 13 */

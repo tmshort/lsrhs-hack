@@ -34,9 +34,5 @@ void maybe_unsee(pos_t p);                       /* 0xd791 */
 void flush_dirty(void);                          /* 0xd7cb  write dirty cells to screen */
 
 /* Tables read by callers of discover_class (globals.c / hack.inv.c) */
-extern const char *const potion_name[18];   /* DS:2d22 */
-extern const char *const scroll_name[18];   /* DS:2df8 */
-extern const char *const wand_name[18];     /* DS:2ebc */
-extern const char *const ring_name[18];     /* DS:2fcc */
 
 #endif
