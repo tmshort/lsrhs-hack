@@ -264,21 +264,21 @@ int port_getkey(void)
 #endif
     int c = rawc();
     if (c < 0) port_exit(0);
-    if (c != 033) return c & 0x7f;
-    if (!port_keypending()) return 033;
+    if (c != KEY_ESC) return c & 0x7f;
+    if (!port_keypending()) return KEY_ESC;
     int c2 = rawc();
-    if (c2 != '[' && c2 != 'O') return 033;
+    if (c2 != '[' && c2 != 'O') return KEY_ESC;
     int c3 = rawc();
     switch (c3) {
-    case 'A': return 0x148; case 'B': return 0x150; case 'C': return 0x14d; case 'D': return 0x14b;
-    case 'H': return 0x147; case 'F': return 0x14f;
+    case 'A': return SCAN_UP; case 'B': return SCAN_DOWN; case 'C': return SCAN_RIGHT; case 'D': return SCAN_LEFT;
+    case 'H': return SCAN_HOME; case 'F': return SCAN_END;
     case '1': case '2': case '3': case '4': case '5': case '6': {
         int c4 = rawc();                      /* ESC [ n ~ */
-        if (c4 != '~') return 033;
-        static const int m[] = {0, 0x147, 0x152, 0x153, 0x14f, 0x149, 0x151};
+        if (c4 != '~') return KEY_ESC;
+        static const int m[] = {0, SCAN_HOME, SCAN_INS, SCAN_DEL, SCAN_END, SCAN_PGUP, SCAN_PGDN};
         return m[c3 - '0'];
     }
-    default: return 033;
+    default: return KEY_ESC;
     }
 }
 

@@ -254,7 +254,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         break;
     case PO_GAIN_STRENGTH:
         pline("You feel stronger!");
-        if (u_str < 26) {
+        if (u_str < STR_MAX) {
             u_str++;
             if (u_strmax < u_str)
                 u_strmax = u_str;
@@ -284,7 +284,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         if ((unsigned)u_exp < newexp)
             u_exp = (int)newexp;
         u_tohit++;
-        redraw_flags |= 0xcc;
+        redraw_flags |= REDRAW_HP | REDRAW_HPMAX | REDRAW_LEVEL | REDRAW_EXP;
         u_lev++;
         pline("Welcome to level %d.", u_lev);
         break;
@@ -1292,7 +1292,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
             if (left == 0 || !(p >= 0 && p < NCELLS - 1))
                 break;
             pos2xy(p);
-            if (cy == 0x16 || cx == 0x4f)
+            if (cy == ROWNO - 1 || cx == COLNO - 1)
                 break;
             fl = levl[p].fl;
             switch (fl & CF_TYPE) {
@@ -1540,7 +1540,7 @@ int dohelp(struct obj *unused_obj UNUSED)                                   /* E
             port_putch(ch);
         } while (ch != '\n');
         lines++;
-        if (lines == 0x18) {
+        if (lines == SCR_ROWS - 1) {
             int k;
             port_puts("Type q to quit or anything else to continue: ");
             k = port_getkey();

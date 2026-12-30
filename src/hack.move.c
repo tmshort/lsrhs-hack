@@ -139,7 +139,7 @@ static void spring_trap(pos_t newpos, struct gen *trap)
             levl[xupstair].scrsym = 0x3c;   /* '<' */
             if (xdnstair == 0) break;
         } while (rn2(4) == 0);
-        redraw_flags |= 4;
+        redraw_flags |= REDRAW_HP;
         if (u_hp < 1) u_hp = 1;
         teleds_random();
         doredraw(NULL);
@@ -189,7 +189,7 @@ static void spring_trap(pos_t newpos, struct gen *trap)
         u_trap_is_pit = 1;
         u_trap_turns = i + 1 + n;
         n = d(tri[i], 6);
-        redraw_flags |= 4;
+        redraw_flags |= REDRAW_HP;
         u_hp -= n;
         if (u_hp < 1) killer = "pit";
         break;
@@ -205,7 +205,7 @@ static void spring_trap(pos_t newpos, struct gen *trap)
             pline("A boulder hits you on the head.");
             i = rn2(dlevel / 6 + 1);
             n = d(tri[i], 8);
-            redraw_flags |= 4;
+            redraw_flags |= REDRAW_HP;
             u_hp -= n;
             if (u_hp < 1) killer = "rock";
         } else {
@@ -445,7 +445,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
                 multi = 0;
             } else {
                 run_mode = 5;
-                multi = 0x50;
+                multi = MULTI_RUN;
                 fight_target = mtarget;
             }
         } else if (mtarget != fight_target) {
@@ -499,7 +499,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
             u_dir = corner_dir[mask];
             if (u_dir != 0) {
                 move_flag = 0;
-                if (multi < 0x50) multi++;
+                if (multi < MULTI_RUN) multi++;
                 return 0;
             }
         }
@@ -574,7 +574,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
         pline("%u gold pieces.", amt);
         score_add((long)amt);
         u_gold = (u_gold + amt) & 0xffff;
-        redraw_flags |= 2;
+        redraw_flags |= REDRAW_GOLD;
         list_unlink_free(&fgold, g);
         nomul(0);
         if (u_invisible != 0)
@@ -736,7 +736,7 @@ void room_explode(intptr_t arg)   /* EXE fb839 */
         }
     }
     dmg = d(u_fire_cold_res == 0 ? 8 : 2, 8);
-    redraw_flags |= 4;
+    redraw_flags |= REDRAW_HP;
     u_hp -= dmg;
     if (u_hp < 1)
         killer = "explosion";
@@ -802,8 +802,8 @@ int rhack(void)   /* EXE fba8a */
         key = port_getkey();
         if (key >= 0x100) key &= 0xff;     /* GUESS: DOS getch returned 0 then the scan code */
         last_key = key;
-        if (key < 0) key = 0x20;
-        else if (key > 0x7f) key = 0x7f;
+        if (key < 0) key = ' ';
+        else if (key >= KEYMAP_SIZE) key = KEYMAP_SIZE - 1;
         cmd = &cmdtab[keymap[key]];
     } else {
         if (run_mode != 0) {
@@ -816,30 +816,30 @@ int rhack(void)   /* EXE fba8a */
     }
 
     w = CMDWORD(cmd);
-    if ((w & 0x2000) != 0) {
-        obj = getobj(getobj_classes[w & 0xf], cmd->name);
+    if ((w & CW_ASKOBJ) != 0) {
+        obj = getobj(getobj_classes[w & CW_CLASS_MASK], cmd->name);
         if (obj == NULL) {
             move_flag = 0;
             return 0;
         }
     }
-    move_flag = (w & 0x8000) != 0;
-    if ((w & 0x800) == 0) {
-        if ((w & 0x1000) == 0) {
+    move_flag = (w & CW_TURN) != 0;
+    if ((w & CW_FIXDIR) == 0) {
+        if ((w & CW_ASKDIR) == 0) {
             u_dir = 0;
-        } else if (getdir(w & 0x80) == 0) {
+        } else if (getdir(w & CW_DIRPROMPT) == 0) {
             move_flag = 0;
             return 0;
         }
     } else {
-        u_dir = dirs[(w & 0x700) >> 8];
+        u_dir = dirs[(w & CW_FIXDIR_MASK) >> CW_FIXDIR_SHIFT];
     }
-    if ((w & 0x70) != 0) {
-        run_mode = (int)((w & 0x70) >> 4);
+    if ((w & CW_RUN_MASK) != 0) {
+        run_mode = (int)((w & CW_RUN_MASK) >> CW_RUN_SHIFT);
         if (run_mode > 1)
-            multi += 0x50;
+            multi += MULTI_RUN;
     }
-    if ((w & 0x4000) == 0)
+    if ((w & CW_KEEPCOUNT) == 0)
         multi = 0;
     last_cmd = cmd;
     return cmd->fn(obj);

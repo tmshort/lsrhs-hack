@@ -682,7 +682,7 @@ void nomul(int nval)
     if (multi < 0)
         return;
     if (run_mode != 0) {
-        if (nval == 0 && multi > 0x50) {
+        if (nval == 0 && multi > MULTI_RUN) {
             multi--;
             return;
         }
@@ -826,7 +826,7 @@ void lamp_tick(intptr_t arg)
     if (obj->otyp == TL_OIL) {                   /* flask of oil explodes */
         int dmg = d(2, 8);
         int hp = u_hp;
-        redraw_flags |= 4;
+        redraw_flags |= REDRAW_HP;
         u_hp = hp - dmg;
         if (hp - dmg < 1)
             killer = "exploding flask";
@@ -898,7 +898,7 @@ void poisoned(const char *what)
     case 2: {
         int n = rn1(15, 6);
         u_hp -= n;
-        redraw_flags |= 4;
+        redraw_flags |= REDRAW_HP;
         break;
     }
     case 3:
@@ -1028,7 +1028,7 @@ void gethungry(intptr_t unused_arg UNUSED)
     }
     if (u_hunger_state < HS_FAINTING) {
         u_hunger_state++;
-        redraw_flags |= 0x100;
+        redraw_flags |= REDRAW_HUNGER;
     } else if (rn2(25) == 0) {
         u_hp = -1;
         pline("You die of starvation.");
@@ -1050,7 +1050,7 @@ void regen_hp(intptr_t unused_arg UNUSED)
     if (u_hp < 1)
         return;
     if (u_hp < u_hpmax) {
-        redraw_flags |= 4;
+        redraw_flags |= REDRAW_HP;
         if ((unsigned)u_lev < 10) {
             u_hp = u_hp + 1;
         } else {
@@ -1076,16 +1076,16 @@ void setup_you(void)
     int lev = u_lev;
     int s;
 
-    redraw_flags |= 0x10;
+    redraw_flags |= REDRAW_STR;
     if (u_str < 1)
         u_str = 1;
-    else if (u_str > 0x1a)
-        u_str = 0x1a;
-    if (u_strmax < 0x1b) {
+    else if (u_str > STR_MAX)
+        u_str = STR_MAX;
+    if (u_strmax <= STR_MAX) {
         if (u_strmax < 1)
             u_strmax = 1;
     } else {
-        u_strmax = 0x1a;
+        u_strmax = STR_MAX;
     }
     s = u_str;
     u_tohit = lev - 1;
@@ -1121,7 +1121,7 @@ int rust(void)
     pline("Your %s rusts!", target == uarm ? "armor" : "shield");
     obj_enchant_minus(target);                             /* enchantment -1 */
     u_ac -= 1;
-    redraw_flags |= 0x20;
+    redraw_flags |= REDRAW_AC;
     return 0;
 }
 
@@ -1142,7 +1142,7 @@ void losexp(void)
         u_exp = 5;
     else
         u_exp = (short)((1u << (((unsigned)oldlev - 3u) & 0x1f)) * 15u);   /* 16-bit wrap as in the EXE */
-    redraw_flags |= 0xcc;
+    redraw_flags |= REDRAW_HP | REDRAW_HPMAX | REDRAW_LEVEL | REDRAW_EXP;
     pline("Goodbye level %d.", u_lev + 1);
 }
 

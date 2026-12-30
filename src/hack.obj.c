@@ -741,7 +741,7 @@ void killed(struct monst *mp)
     u_hpmax += gain;
     if (u_hp > 0)
         u_hp += gain;
-    redraw_flags |= REDRAW_HP | REDRAW_HPMAX | 0x40;
+    redraw_flags |= REDRAW_HP | REDRAW_HPMAX | REDRAW_LEVEL;
     u_tohit++;
     u_lev++;
     pline("Welcome to level %d.", u_lev);

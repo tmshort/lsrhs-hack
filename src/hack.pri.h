@@ -11,6 +11,17 @@
 #define MSGLEN_MAX   0x45        /* messages are cut to 69 characters */
 #define MSG_COLS     0x46        /* a message fits if col + len < 70 */
 #define STATUS_ROW   0x18
+/* the columns of the fields on the status line, and where the line ends (without / with the hunger word) */
+#define STATUS_COL_GOLD    0x0f
+#define STATUS_COL_HP      0x19
+#define STATUS_COL_HPMAX   0x1d
+#define STATUS_COL_AC      0x26
+#define STATUS_COL_STR     0x2e
+#define STATUS_COL_LEVEL   0x36
+#define STATUS_COL_EXP     0x39
+#define STATUS_COL_HUNGER  0x42
+#define STATUS_COL_END         0x3e
+#define STATUS_COL_END_HUNGRY  0x4a
 
 /* shopkeeper "mood": 2-bit field at bits 2..3 of monst byte +5 (mb5).  0 = angry (charges +1/3,
  * must be calmed with gold), 2 = calm.  GUESS for the name; behaviour is exact. */

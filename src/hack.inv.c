@@ -125,9 +125,9 @@ int getdir(int prompt)   /* EXE fbbda */
         c = ask_key(NULL);
     }
     if (c < 0)
-        c = 0x20;
-    else if (c > 0x7f)
-        c = 0x7f;
+        c = ' ';
+    else if (c >= KEYMAP_SIZE)
+        c = KEYMAP_SIZE - 1;
 
     cmd = &cmdtab[keymap[c]];
     if ((cmd->key & 0x08) == 0) {
@@ -183,7 +183,7 @@ int dosavekeys(struct obj *unused_obj UNUSED)   /* EXE fbd02 */
         pline("Can't open %s.", linebuf);
         return 0;
     }
-    for (k = 0; k < 128; k++) {
+    for (k = 0; k < KEYMAP_SIZE; k++) {
         unsigned char w[2];
         w[0] = keymap[k];             /* index = (cmd entry - 0x286e) / 6, little endian word */
         w[1] = 0;
@@ -214,7 +214,7 @@ void loadkeys(const char *name)   /* EXE fbdb9 */
         pline("Can't open %s.", name);
         return;
     }
-    for (k = 0; k < 128; k++) {
+    for (k = 0; k < KEYMAP_SIZE; k++) {
         unsigned char w[2];
         int idx;
         if (port_read(fd, w, 2) != 2)
@@ -974,7 +974,7 @@ int doredraw(struct obj *unused_obj UNUSED)   /* EXE fd32b */
     }
     dirty_lx = COLNO;
     dirty_ly = ROWNO;
-    redraw_flags = 1;
+    redraw_flags = REDRAW_ALL;
     dirty_hx = -1;
     dirty_hy = -1;
     bot();

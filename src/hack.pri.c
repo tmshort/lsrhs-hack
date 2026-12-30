@@ -130,7 +130,7 @@ static void for_each_room_cell(const struct room *r, cellfn fn)
  * ===================================================================================== */
 void bot(void)
 {
-    if (redraw_flags & 1) {
+    if (redraw_flags & REDRAW_ALL) {
         int hpdigits = (u_hpmax < 10) ? 0 : (u_hpmax < 100) ? 1 : 2;
 
         scr_gotoxy(0, STATUS_ROW);
@@ -138,54 +138,54 @@ void bot(void)
         scr_printf("Level %-2d  Gold %-5u  Hp %3d(%d)%sAc %-2d  Str %-2d  Exp %2d/%-5u",
                    dlevel, u_gold, u_hp, u_hpmax, &"    "[hpdigits], u_ac, u_str, u_lev, (unsigned)u_exp);
         if (u_hunger_state == HS_OK) {
-            scr_x = 0x3e;
+            scr_x = STATUS_COL_END;
         } else {
             port_puts("    ");
             port_puts(hunger_text[u_hunger_state]);
-            scr_x = 0x4a;
+            scr_x = STATUS_COL_END_HUNGRY;
         }
         redraw_flags = 0;
         return;
     }
-    if (redraw_flags & 2) {
-        scr_gotoxy(0xf, STATUS_ROW);
+    if (redraw_flags & REDRAW_GOLD) {
+        scr_gotoxy(STATUS_COL_GOLD, STATUS_ROW);
         scr_printf("%-5u", u_gold);
         scr_x += 5;
     }
-    if (redraw_flags & 4) {
-        scr_gotoxy(0x19, STATUS_ROW);
+    if (redraw_flags & REDRAW_HP) {
+        scr_gotoxy(STATUS_COL_HP, STATUS_ROW);
         scr_printf("%3d", u_hp);
         scr_x += 3;
     }
-    if (redraw_flags & 8) {
-        scr_gotoxy(0x1d, STATUS_ROW);
+    if (redraw_flags & REDRAW_HPMAX) {
+        scr_gotoxy(STATUS_COL_HPMAX, STATUS_ROW);
         scr_printf("%d)", u_hpmax);
         if (u_hpmax < 100)
             port_putch(' ');
         scr_x += (u_hpmax < 10) ? 3 : 4;
     }
-    if (redraw_flags & 0x20) {
-        scr_gotoxy(0x26, STATUS_ROW);
+    if (redraw_flags & REDRAW_AC) {
+        scr_gotoxy(STATUS_COL_AC, STATUS_ROW);
         scr_printf("%-2d", u_ac);
         scr_x += 2;
     }
-    if (redraw_flags & 0x10) {
-        scr_gotoxy(0x2e, STATUS_ROW);
+    if (redraw_flags & REDRAW_STR) {
+        scr_gotoxy(STATUS_COL_STR, STATUS_ROW);
         scr_printf("%-2d", u_str);
         scr_x += 2;
     }
-    if (redraw_flags & 0x40) {
-        scr_gotoxy(0x36, STATUS_ROW);
+    if (redraw_flags & REDRAW_LEVEL) {
+        scr_gotoxy(STATUS_COL_LEVEL, STATUS_ROW);
         scr_printf("%2d", u_lev);
         scr_x += 2;
     }
-    if (redraw_flags & 0x80) {
-        scr_gotoxy(0x39, STATUS_ROW);
+    if (redraw_flags & REDRAW_EXP) {
+        scr_gotoxy(STATUS_COL_EXP, STATUS_ROW);
         scr_printf("%-5u", (unsigned)u_exp);
         scr_x += 5;
     }
-    if (redraw_flags & 0x100) {
-        scr_gotoxy(0x42, STATUS_ROW);
+    if (redraw_flags & REDRAW_HUNGER) {
+        scr_gotoxy(STATUS_COL_HUNGER, STATUS_ROW);
         port_puts(hunger_text[u_hunger_state]);
         scr_x += 8;
     }
@@ -197,8 +197,8 @@ void bot(void)
 void clear_dirty_rect(void)
 {
     for_each_cell(XY2POS(dirty_lx, dirty_ly), XY2POS(dirty_hx, dirty_hy), c_fix_new);
-    dirty_lx = 0x50;
-    dirty_ly = 0x17;
+    dirty_lx = COLNO;
+    dirty_ly = ROWNO;
     dirty_hx = 0;
     dirty_hy = 0;
 }
@@ -447,7 +447,7 @@ void swallowed_screen(void)
     scr_gotoxy(u_oldx - 1, u_oldy + 2);
     port_puts("\\\xc4/");
     scr_x += 3;
-    redraw_flags = 1;
+    redraw_flags = REDRAW_ALL;
     bot();
 }
 
@@ -865,7 +865,7 @@ void sellobj(struct obj *o)
         }
         SHK_GOLD(shk) -= offer;
         u_gold += offer;
-        redraw_flags |= 2;
+        redraw_flags |= REDRAW_GOLD;
     } else {
         o->ofl |= OF_UNPAID;
         shop_markup += dlevel * 6;
@@ -929,7 +929,7 @@ int dopay(struct obj *unused_obj UNUSED)
                     subfrombill(o);
                     u_gold -= price;
                     SHK_GOLD(shk) += price;
-                    redraw_flags |= 2;
+                    redraw_flags |= REDRAW_GOLD;
                     SHK_SET_CALM(shk);
                 } else {
                     shop_markup += dlevel * 6;
@@ -962,7 +962,7 @@ int dopay(struct obj *unused_obj UNUSED)
             SHK_GOLD(shk) += 1000;
             what = "1000";
         }
-        redraw_flags |= 2;
+        redraw_flags |= REDRAW_GOLD;
         pline("To calm %s down, you give him %s gp.", shk_name, what);
     }
     if (rn2(3) == 0 || shop_markup == -1) {
@@ -1001,7 +1001,7 @@ void cornline(const char *fmt, ...)
         int len;
 
         if (corner_lines == CORN_MAXLINES && fmt != corner_more) {   /* screen full: --More-- and wrap */
-            scr_gotoxy(0, 0x17);
+            scr_gotoxy(0, ROWNO);
             port_puts(more_str);
             wait_for_space();
             port_putch('\r');
@@ -1038,7 +1038,7 @@ void cornline(const char *fmt, ...)
             }
         } else {
             scr_clreol();
-            corner_ext[corner_lines] = 0x50;
+            corner_ext[corner_lines] = SCR_COLS;
         }
         corner_lines++;
         return;
@@ -1055,7 +1055,7 @@ void cornline(const char *fmt, ...)
         }
         corner_lines = 0;
         if (u_swallowed != 0 || (corner_overlay != 0 && opt_clear != 0)) {
-            for (row = 0; row < 0x18; row++)
+            for (row = 0; row < STATUS_ROW; row++)
                 corner_ext[row] = 0;
             doredraw(NULL);
             return;
@@ -1073,7 +1073,7 @@ void cornline(const char *fmt, ...)
                 scr_gotoxy(0, row + 1);
                 scr_clreol();
                 x0 = 0;
-                x1 = 0x50;
+                x1 = SCR_COLS;
             }
             blanks = 0;
             for (x = x0; x < x1; x++) {
@@ -1092,7 +1092,7 @@ void cornline(const char *fmt, ...)
                 }
             }
             if (blanks != 0) {
-                if (opt_clear == 0 && blanks + scr_x != 0x50) {
+                if (opt_clear == 0 && blanks + scr_x != SCR_COLS) {
                     while (blanks-- != 0) {
                         port_putch(' ');
                         scr_x++;

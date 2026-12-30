@@ -88,7 +88,7 @@ struct cmd cmdtab[74] = {
     {"unpaid", 0x00, 0x00, dounpaid},
 };
 
-unsigned char keymap[128] = {
+unsigned char keymap[KEYMAP_SIZE] = {
     0,0,22,35,35,0,0,0,23,73,21,17,19,39,20,0,
     36,0,37,0,0,18,38,0,0,24,0,39,0,0,0,0,
     39,65,0,0,25,40,0,0,0,26,0,0,0,0,41,0,

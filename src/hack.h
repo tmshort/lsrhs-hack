@@ -403,7 +403,8 @@ struct cmd {             /* 6 bytes at DS:286e; keymap[] maps an ASCII code to a
     cmdfn_t fn;          /* the handler; gets the chosen object, or NULL if the command takes none */
 };
 extern struct cmd cmdtab[74];
-extern unsigned char keymap[128];
+#define KEYMAP_SIZE 128
+extern unsigned char keymap[KEYMAP_SIZE];
 
 /* ---- globals (see analysis/names.tsv: offsets, evidence, confidence) ----------------- */
 extern const char * plname;  /* DS:1058 M player name pointer; default DS:0e2f 'J. Random Hacker'; set by name= option (f5012, f4871) */
@@ -495,6 +496,7 @@ extern int u_dmgbonus;  /* DS:488e damage bonus */
 extern int u_tohit;  /* DS:4890 to-hit bonus */
 extern int u_inshop;  /* DS:4892 nonzero while you are inside a shop */
 extern int u_confuse_touch;  /* DS:4894 hands glow: next hit confuses the monster */
+#define STR_MAX 26            /* the highest strength */
 enum { HS_OK, HS_HUNGRY, HS_WEAK, HS_FAINTING };   /* values of u_hunger_state */
 extern int u_hunger_state;  /* DS:4896 hunger state (not hungry .. fainting) */
 extern int u_trap_turns;  /* DS:4898 turns left stuck in a trap */
@@ -529,6 +531,7 @@ extern int cx;  /* DS:48d2 H scratch x from pos2xy */
 extern int cy;  /* DS:48d4 H scratch y from pos2xy */
 extern int u_dir;  /* DS:48d6 direction delta chosen by getdir() */
 extern unsigned moves;  /* DS:48d8 H game turn counter (score line, timers) */
+#define MULTI_RUN 0x50       /* a run adds this to multi; a multi above it is a run still going */
 extern int multi;  /* DS:48da H <0 helpless countdown ('You can move again.'), >0 repeat count */
 extern char linebuf[512];  /* DS:48fa M formatted message / object-name buffer (to 0x4972) */
 extern int dirs[9];  /* DS:4972 H 9-int direction deltas in cell index units: n,ne,e,se,s,sw,w,nw,0 */

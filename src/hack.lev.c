@@ -1024,7 +1024,7 @@ static int main_loop(void)
         u_oldx = cx;                /* roomat() left the coordinates of u_pos in cx,cy */
         u_oldy = cy;
         vision_on();
-        redraw_flags = 1;
+        redraw_flags = REDRAW_ALL;
         startshop();
         scr_clear();
     }
@@ -1115,7 +1115,7 @@ static int main_loop(void)
                         }
                     }
                     u_wtcur = 0;
-                    redraw_flags |= 0x24;
+                    redraw_flags |= REDRAW_HP | REDRAW_AC;
                     invent = NULL;
                     uarms = NULL;
                     uarm = NULL;
@@ -1159,7 +1159,7 @@ static int main_loop(void)
                 pline("You can move again.");
                 move_flag = 0;
             }
-        } else if (run_mode == 0 || multi < 0x50) {
+        } else if (run_mode == 0 || multi < MULTI_RUN) {
             multi--;
             if (multi == 0)
                 move_flag = 0;

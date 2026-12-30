@@ -75,7 +75,7 @@ void youswld(const char *msg, int dmg, int limit)
     u_swallowed++;
     if (old == limit)
         u_hp = -1;
-    redraw_flags |= 4;
+    redraw_flags |= REDRAW_HP;
     monnam(msg, mtmp);
 }
 
@@ -522,11 +522,11 @@ void steal(void)
     if (o == uarms) {
         u_ac -= obj_spe(o) + 2;
         uarms = NULL;
-        redraw_flags |= 0x20;
+        redraw_flags |= REDRAW_AC;
     } else if (o == uarm) {
         u_ac -= uarm->otyp + obj_spe(o);
         uarm = NULL;
-        redraw_flags |= 0x20;
+        redraw_flags |= REDRAW_AC;
     } else if (o == uleft) {
         uleft = NULL;
         ringoff_effects(o);

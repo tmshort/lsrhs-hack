@@ -55,6 +55,17 @@ int  port_getkey(void);
 #define KEY_BS     0x08   /* backspace */
 #define KEY_ESC    0x1b   /* escape: cancels a prompt */
 #define KEY_DEL    0x7f   /* delete, also erases a character */
+/* what port_getkey returns for a key that sends the DOS scan code (0x100 + scan code) */
+#define SCAN_HOME  0x147
+#define SCAN_UP    0x148
+#define SCAN_PGUP  0x149
+#define SCAN_LEFT  0x14b
+#define SCAN_RIGHT 0x14d
+#define SCAN_END   0x14f
+#define SCAN_DOWN  0x150
+#define SCAN_PGDN  0x151
+#define SCAN_INS   0x152
+#define SCAN_DEL   0x153
 
 /* ---- files: DOS-handle-style API (EXE read/write by handle) ---- */
 int  port_open(const char *name, int mode);   /* mode 'r','w','a'; returns fd or -1 */
