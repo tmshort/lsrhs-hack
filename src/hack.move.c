@@ -22,35 +22,6 @@
 #include "port.h"
 #include <stdint.h>
 
-/* ------------------------------------------------------------------------------------------------
- * Role names for hack.h globals (the generated names are placeholders).
- * ------------------------------------------------------------------------------------------------ */
-
-
-/* ------------------------------------------------------------------------------------------------
- * Names for functions of other modules (current names in proto_mN.h; change here if renamed).
- * ------------------------------------------------------------------------------------------------ */
-#define nomul(n)             nomul(n)           /* EXE f4bf9: stop running / set multi (m3) */
-#define dir_to_mon(n)        mon_line_to_you(n)           /* EXE f4d75: dirs[] entry that leads from mtmp to you (m3) */
-#define teleport_you()       tele()              /* EXE f582b (m3, mis-named tele): random teleport */
-#define place_you_random()   teleds_random()            /* EXE f5881 (m3): put you on a random free floor cell */
-#define thitu(lev, dam)      mhitu_roll(lev, dam, 1) /* EXE f3d9e (m2); the EXE passed a DS address (!= 0) as count_hit */
-#define launch_ray(a,b,c,d)  buzz(a, b, c, d)     /* EXE f2c11 (m2): (kind, from, delta, range) */
-#define place_monster(m)     mnexto(m)            /* EXE f8aca (m5) */
-#define mon_moved_cell(m)    mon_display(m)       /* EXE f8e54 (m5) */
-#define mon_crushed(m)       rloc(m)              /* EXE f8a26 (m5) */
-#define mon_killed(m)        delmon(m)            /* EXE f8ef6 (m5) */
-#define cell_set_glyph(p, g) set_glyph(p, g)      /* EXE fd278 (m8) */
-#define cell_mark_dirty(p)   mark_cell_dirty(p)   /* EXE fd28b (m8) */
-#define show_cell_lit(p)     newsym(p)            /* EXE fd4cf (m8) */
-#define cell_redraw(p)       show_background(p)   /* EXE fd748 (m8) */
-#define cell_glyph(p)        back_to_glyph(p)     /* EXE fd5eb (m8) */
-#define apply_line(p, d, cb) prl1(p, d, cb)       /* EXE fe051 (m9) */
-#define unlight_room(p, f)   vision_off(p, f)     /* EXE fe207 (m9) */
-#define light_room_you()     vision_on()          /* EXE fe353 (m9) */
-#define shop_forget_debt()   shop_walk_out()      /* EXE fe73a (m9) */
-#define clear_msg_area()     clear_dirty_rect()   /* EXE fdab9 (m9) */
-
 /* room special types (struct room.fl) */
 enum {
     ROOM_ORDINARY = 0,
@@ -113,7 +84,7 @@ static void make_random_monster(void)
     do {
         makemon(0);
     } while (fmon->mpos != 0);
-    place_monster(fmon);
+    mnexto(fmon);
 }
 
 /* Monsters with mflags&8 have a "bump" hook: the EXE did `(*(code*)DS[attk-2])(1)` with mtmp = monster.
@@ -144,7 +115,7 @@ static void fight_target_gone(void)
         struct monst *target = fight_target_mon();
         if (target != NULL) {   /* GUESS: the EXE used the (possibly dangling) pointer unchecked */
             mtmp = target;
-            u_dir = -dir_to_mon(1);
+            u_dir = -mon_line_to_you(1);
             if (u_dir != 0)
                 return;
         } else {
@@ -171,13 +142,13 @@ static void spring_trap(pos_t newpos, struct gen *trap)
     }
     trap->gflag |= TRAP_SEEN;
     if (u_invisible != 0)
-        cell_redraw(newpos);
+        show_background(newpos);
 
     switch (type) {
     case TR_TRAPDOOR:
         pline("You fall through a trap door!");
-        unlight_room(u_pos, 1);
-        clear_msg_area();
+        vision_off(u_pos, 1);
+        clear_dirty_rect();
         do {
             savelev();
             dlevel++;
@@ -188,7 +159,7 @@ static void spring_trap(pos_t newpos, struct gen *trap)
         } while (rn2(4) == 0);
         redraw_flags |= 4;
         if (u_hp < 1) u_hp = 1;
-        place_you_random();
+        teleds_random();
         doredraw();
         pline("You fell through a trap door!");
         break;
@@ -208,7 +179,8 @@ static void spring_trap(pos_t newpos, struct gen *trap)
         break;
     case TR_ARROW:
         n = d(tri[dlevel / 6], 6);
-        if (thitu(16, n) == 0) {
+        /* mhitu_roll(level, damage, 1): the third argument is a count flag; the EXE passed a data-segment address (nonzero) */
+        if (mhitu_roll(16, n, 1) == 0) {
             pline("You duck an arrow!");
         } else {
             pline("An arrow shot you!");
@@ -217,7 +189,7 @@ static void spring_trap(pos_t newpos, struct gen *trap)
         break;
     case TR_DART:
         n = d(dlevel / 5 + 1, 3);
-        if (thitu(16, n) == 0) {
+        if (mhitu_roll(16, n, 1) == 0) {
             pline("A dart wizzes by you and vanishes!");
         } else {
             pline("You get hit by a dart!");
@@ -226,7 +198,7 @@ static void spring_trap(pos_t newpos, struct gen *trap)
         }
         break;
     case TR_TELEP:
-        teleport_you();
+        tele();
         break;
     case TR_PIT:
         i = rn2(dlevel / 7 + 1);
@@ -361,7 +333,7 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
             if (shop_bill != 0) {
                 pline("You escaped without paying!");
                 shop_markup = -1;
-                shop_forget_debt();
+                shop_walk_out();
             }
         }
         u_room = NULL;
@@ -375,9 +347,9 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
                 if ((fl & 7) == 4) {
                     levl[dp].fl = (unsigned char)((fl & 0xf8) | 3);
                     if ((fl & 8) == 0)
-                        levl[dp].scrsym = (unsigned char)cell_glyph(dp);
+                        levl[dp].scrsym = (unsigned char)back_to_glyph(dp);
                     else
-                        cell_redraw(dp);
+                        show_background(dp);
                 }
             }
         }
@@ -578,29 +550,29 @@ int domove(void)   /* EXE fa665 */
 
     /* redraw: where you were and where you are */
     if (cell_ch(oldpos) == 1)
-        cell_redraw(oldpos);
+        show_background(oldpos);
 
     if (u_blind == 0) {
         if (u_lamps != 0) {
-            apply_line(newpos + u_dir, u_dir, newsym);
-            apply_line(oldpos - u_dir, -u_dir, maybe_unsee);
+            prl1(newpos + u_dir, u_dir, newsym);
+            prl1(oldpos - u_dir, -u_dir, maybe_unsee);
         }
         if ((cell_fl(oldpos) & 0x10) == 0) {
             if ((cell_fl(newpos) & 0x10) == 0) {
                 if (u_lamps != 0 && entering_door) {
-                    show_cell_lit(newpos - 23);
-                    show_cell_lit(newpos + 23);
-                    show_cell_lit(newpos - 1);
-                    show_cell_lit(newpos + 1);
+                    newsym(newpos - 23);
+                    newsym(newpos + 23);
+                    newsym(newpos - 1);
+                    newsym(newpos + 1);
                 }
             } else {
-                light_room_you();
+                vision_on();
             }
         } else if ((cell_fl(newpos) & 0x10) == 0) {
-            unlight_room(oldpos, 1);
+            vision_off(oldpos, 1);
             if (u_lamps != 0) {
-                apply_line(newpos - u_dir, -u_dir, newsym);
-                apply_line(newpos + u_dir, u_dir, newsym);
+                prl1(newpos - u_dir, -u_dir, newsym);
+                prl1(newpos + u_dir, u_dir, newsym);
             }
         }
     }
@@ -608,7 +580,7 @@ int domove(void)   /* EXE fa665 */
         unsigned fl = levl[oldpos].fl;
         levl[oldpos].fl = (unsigned char)(fl & 0xdf);
         if ((fl & 8) == 0)
-            cell_mark_dirty(oldpos);
+            mark_cell_dirty(oldpos);
     }
     if (multi < 2)
         show_you();
@@ -627,7 +599,7 @@ int domove(void)   /* EXE fa665 */
         list_unlink_free(&fgold, g);
         nomul(0);
         if (u_invisible != 0)
-            cell_redraw(newpos);
+            show_background(newpos);
     }
     /* objects on the floor */
     if (obj_at(newpos) != NULL) {
@@ -700,7 +672,7 @@ void room_slide_walls(int ri)   /* EXE fb492 */
         if ((fl & 0x20) == 0)
             levl[start].fl |= 0x80;
         else
-            cell_set_glyph(start, wallch);
+            set_glyph(start, wallch);
 
         /* objects are pushed ahead of the wall; those crushed against the far wall vanish */
         o = obj_at(start);
@@ -713,15 +685,15 @@ void room_slide_walls(int ri)   /* EXE fb492 */
             if ((cell_fl(np) & 0x20) == 0)
                 levl[np].fl |= 0x80;
             else
-                cell_set_glyph(np, glyph);
+                set_glyph(np, glyph);
         }
         m = mon_at(start);
         if (m != NULL) {
             m->mpos += adv;
             if (CTYPE(m->mpos) == 7)
-                mon_moved_cell(m);
+                mon_display(m);
             else
-                mon_crushed(m);
+                rloc(m);
         }
         g = gen_at(fgold, start);
         if (g != NULL)
@@ -734,13 +706,13 @@ void room_slide_walls(int ri)   /* EXE fb492 */
             unsigned fl2;
             m = mon_at(start + adv);
             if (m != NULL)
-                mon_crushed(m);
+                rloc(m);
             if ((cell_fl(u_pos) & 0x10) == 0)
-                apply_line(u_pos - adv, -adv, maybe_unsee);
+                prl1(u_pos - adv, -adv, maybe_unsee);
             u_pos += adv;
             fl2 = cell_fl(u_pos);
             if ((fl2 & 0x10) == 0 || (fl2 & 7) == 5)
-                apply_line(u_pos + adv, adv, newsym);
+                prl1(u_pos + adv, adv, newsym);
             if ((cell_fl(u_pos) & 7) < 5) {
                 u_hp = -1;
                 killer = "sliding wall";
@@ -779,7 +751,7 @@ void room_explode(int ri)   /* EXE fb839 */
             if ((m->mdat.mflags & 0x1000) != 0)
                 m->mhp -= d(4, 8);
             if (m->mhp < 1)
-                mon_killed(m);
+                delmon(m);
         }
     }
     dmg = d(u_fire_cold_res == 0 ? 8 : 2, 8);
@@ -805,7 +777,7 @@ void room_boulder(int ri)   /* EXE fb93c */
     case 3: from = XY2POS(room->hx, room->hy); dirn = -24; break;
     }
     if (u_swallowed == 0)
-        launch_ray(rn2(5), from, dirn, 0x1e);
+        buzz(rn2(5), from, dirn, 0x1e);
     start_timer(rn1(10, 10), TIMER_FN(room_boulder), ri, 0, 0);
 }
 
