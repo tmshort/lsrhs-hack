@@ -4,7 +4,7 @@
 #define HACK_MON_H
 struct monst; struct permonst; struct obj;
 void dochug(void);                 /* EXE f7d0e: mtmp (DS:1770) takes its turn */
-pos_t m_goal(void);                /* EXE f842d: movement goal of mtmp (called from m6 f9305 etc.) */
+pos_t m_goal(void);                /* EXE f842d: movement goal of mtmp (also called by the attack hooks in hack.mattk.c) */
 void steal(void);                  /* EXE f8777: mtmp steals an inventory item */
 void m_throw(int raytype);         /* EXE f88de: ray attack along a line (0 missile,1 fire,2 sleep,3 cold,4 death,5 lightning) */
 pos_t gold_goal(void);             /* EXE f8939: goal = gold pile in mtmp's room (special fn(5) helper) */
@@ -16,6 +16,5 @@ void newcham(struct monst *m, const struct permonst *t); /* EXE f8bfc: change mo
 struct monst *makemon(const struct permonst *pm); /* EXE f8cdb: create monster (NULL = random); mpos left 0 */
 void mon_display(struct monst *m); /* EXE f8e54: draw monster at its cell */
 void delmon(struct monst *m);      /* EXE f8ef6: unlink+free monster, drop its gold/loot */
+void free_dead_monsters(void);     /* frees the records delmon() kept alive for the rest of the turn */
 #endif
-
-void free_dead_monsters(void);   /* frees records delmon() kept alive for the rest of the turn */
