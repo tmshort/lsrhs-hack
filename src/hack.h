@@ -129,7 +129,10 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define MB5_PEACE_MASK 0x0c     /* GUESS: nonzero = does not attack (shopkeeper mood: 0 angry, 2 calm) */
 
 /* permonst.mflags (monster template +12) */
-#define MF_ITEMLIKE     0x0003  /* what kind of thrown object it likes to catch (0..3) */
+#define MF_ITEMLIKE     0x0003  /* mask: what kind of thrown object it likes to catch: */
+#define MF_LIKES_FOOD   0x0001  /*   food ('%') */
+#define MF_LIKES_MAGIC  0x0002  /*   potions, scrolls, gems, rings and wands ("!?*=/") */
+#define MF_LIKES_ARMOR  0x0003  /*   armour ('[', except type 2) */
 #define MF_HOOK_TURN    0x0004  /* special function called with 0 every turn (unless cancelled) */
 #define MF_HOOK_BUMP    0x0008  /* special function called with 1 when you bump or hit it */
 #define MF_HOOK_CREATE  0x0010  /* special function called with 2 when it is created (and 0 after it changes shape) */

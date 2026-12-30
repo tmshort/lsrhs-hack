@@ -895,15 +895,15 @@ int dothrow(struct obj *obj)
         switch (MON_FLAGS(mp) & MF_ITEMLIKE) {
         case 0:
             return 0;
-        case 1:
+        case MF_LIKES_FOOD:
             if (obj->olet != '%')
                 return 0;
             break;
-        case 2:
+        case MF_LIKES_MAGIC:
             if (strchr("!?*=/", obj->olet) == NULL)
                 return 0;
             break;
-        case 3:
+        case MF_LIKES_ARMOR:
             if (obj->olet != '[' || obj->otyp == 2)
                 return 0;
             break;
