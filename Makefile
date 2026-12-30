@@ -6,7 +6,7 @@
 #   make OBJDIR=obj2 BIN=hack2   build into a separate place (does not touch ./hack)
 CC      ?= cc
 CFLAGS  ?= -std=c99 -O2 -g -Wall -Wextra
-CFLAGS  += -Isrc
+override CFLAGS += -fno-common -Isrc
 LDLIBS  ?=
 OBJDIR  ?= obj
 BIN     ?= hack
