@@ -258,6 +258,7 @@ struct bill {
 };
 extern struct bill *shop_bill;  /* DS:477e list of the items you owe for */
 extern struct timer timers[NTIMER];  /* DS:4780 H 20 timer slots x 10 bytes, scanned each turn by main_loop */
+#define ARRAY_LEN(a) (sizeof (a) / sizeof (a)[0])   /* number of elements of an array */
 #define NOBJ 18             /* object types per class (potions, scrolls, wands, rings) */
 extern const char *const potion_name[NOBJ];   /* DS:2d22  the real names of the 18 potion types ... */
 extern const char *const scroll_name[NOBJ];   /* DS:2df8  ... scroll types */

@@ -22,9 +22,6 @@
 
 #include "save_scalars.h"
 
-#define SAVE_MAGIC 0x4b434148u          /* "HACK" */
-#define SAVE_VERSION 1
-
 static int sfd;
 static int save_failed;
 
@@ -71,7 +68,6 @@ static const anyfn_t timer_fns[] = {
     NULL, (anyfn_t)vision_on, (anyfn_t)lamp_tick, (anyfn_t)losestr, (anyfn_t)show_you,
     (anyfn_t)room_explode, (anyfn_t)room_boulder, (anyfn_t)room_summon, (anyfn_t)room_slide_walls,
 };
-#define N_TIMER_FNS (sizeof timer_fns / sizeof timer_fns[0])
 
 static int obj_index(const struct obj *list, const struct obj *o)   /* 1-based, 0 = not found */
 {
@@ -181,7 +177,7 @@ int port_savegame(void)
             w32(0);
             continue;
         }
-        for (k = 0; k < N_TIMER_FNS; k++)
+        for (k = 0; k < ARRAY_LEN(timer_fns); k++)
             if ((anyfn_t)t->fn == timer_fns[k]) { fnid = (int)k; break; }
         if (fnid == 2) {                         /* lamp_tick: arg is a lit lamp in the inventory */
             arg = obj_index(invent, (const struct obj *)t->arg);
@@ -281,7 +277,7 @@ int lib_check_savefile(void)
             continue;
         fnid = r32(); argkind = r32(); arg = r32();
         timers[i].when = when;
-        timers[i].fn = (fnid >= 0 && (size_t)fnid < N_TIMER_FNS) ? (timer_fn_t)timer_fns[fnid] : NULL;
+        timers[i].fn = (fnid >= 0 && (size_t)fnid < ARRAY_LEN(timer_fns)) ? (timer_fn_t)timer_fns[fnid] : NULL;
         timers[i].arg = argkind == 1 ? (intptr_t)obj_at_index(invent, (int)arg) : arg;
         timers[i].msg = rstr();
         if (timers[i].msg != NULL && timers[i].msg[0] == '\0')
