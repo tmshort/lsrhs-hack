@@ -161,7 +161,6 @@ struct bill;
 extern struct bill *shop_bill;  /* DS:477e list of the items you owe for */
 extern struct timer timers[NTIMER];  /* DS:4780 H 20 timer slots x 10 bytes, scanned each turn by main_loop */
 extern unsigned char objknown[20];  /* DS:4de8 1 potion, 2 scroll, 4 wand, 8 ring identified */
-#define objdisc objknown
 extern char *called_potion[18], *called_scroll[18], *called_wand[18], *called_ring[18];  /* DS:4b50,4c6e,4d10,4dc4 names given with 'call' */
 extern int u_adornment;  /* DS:48c0 ring-effect slot for ring type 13 */
 extern unsigned redraw_flags;  /* DS:4848 M bit flags OR'd by almost every command: 4,8,0x20,0x24,0xcc etc.; d8b5 (bot) runs when nonzero */

@@ -30,9 +30,6 @@
 
 /* cell flag bits (CELL_FL_20 = remembered/displayed) come from hack.h */
 
-/* otyp-indexed "discovered/seen" byte table, DS:4de8 (18 entries).
- * NEEDS-GLOBAL: unsigned char objdisc[18] DS:4de8   (declared in proto_m3.h) */
-
 /* ------------------------------------------------------------------------------------------
  * Small output helpers standing in for the Lattice runtime (EXE f0127 printf, f6d3 puts)
  * ---------------------------------------------------------------------------------------- */
@@ -1384,20 +1381,20 @@ static void shop_give(const struct shopitem *it)
     case '!': {
         int t = rn2(18);
         obj->otyp = (unsigned char)t;
-        objdisc[t] |= 1;
+        objknown[t] |= 1;
         break;
     }
     case '?': {
         int t = rn2(18);
         obj->otyp = (unsigned char)t;
-        objdisc[t] |= 2;
+        objknown[t] |= 2;
         break;
     }
     case '/': {
         int t = rn2(18);
         int v;
         obj->otyp = (unsigned char)t;
-        objdisc[t] |= 4;
+        objknown[t] |= 4;
         v = (t < 4) ? rn1(12, 20) : rn1(5, 4);
         obj->ofl = (unsigned short)(((obj->ofl & 0x3ff) | ((unsigned)v << 10)) | 0x100);
         break;
@@ -1409,7 +1406,7 @@ static void shop_give(const struct shopitem *it)
     case '=': {
         int t = rn2(18);
         obj->otyp = (unsigned char)t;
-        objdisc[t] |= 8;
+        objknown[t] |= 8;
         if (t <= 4) {
             obj->ofl |= 0x200;
         } else if (t > 13) {
