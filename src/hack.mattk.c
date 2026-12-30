@@ -39,7 +39,6 @@
 #include "hack.mattk.h"
 #include "hack.inv.h"
 #include "hack.pri.h"
-#include "port.h"
 
 /* functions used before their definition below */
 static int give_object_hook(int when);

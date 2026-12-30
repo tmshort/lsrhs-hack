@@ -25,7 +25,6 @@
 #include "hack.move.h"
 #include "hack.inv.h"
 #include "hack.pri.h"
-#include "port.h"
 
 /* ------------------------------------------------------------------------------------
  * Special-function dispatch (replaces the EXE's near-pointer calls)

@@ -15,7 +15,6 @@
 #include "hack.mon.h"
 #include "hack.inv.h"
 #include "hack.pri.h"
-#include "port.h"
 
 /* ---- tables from the data segment ---------------------------------------------- */
 /* DS:0ac8: names of the six ray types (zap type 0..5) */
