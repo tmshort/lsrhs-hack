@@ -79,7 +79,7 @@ void scr_clear(void)
     topl_end0 = topl_end1 = 0;
 }
 /* EXE f0127: formatted write at the cursor (does not move the shadow cursor) */
-static void scr_printf(const char *fmt, ...)
+PRINTF_LIKE(1, 2) static void scr_printf(const char *fmt, ...)
 {
     char buf[160];
     va_list ap;
@@ -901,7 +901,7 @@ void dopay(void)
                 objnam(o, linebuf + 17);
                 if (saved & OF_UNPAID)
                     o->ofl |= OF_UNPAID;
-                pline(linebuf);
+                pline("%s", linebuf);
                 if (b->price > 10) {
                     shop_markup++;
                     b->price = (unsigned short)(b->price - 10);
@@ -916,7 +916,7 @@ void dopay(void)
                 if (saved & OF_UNPAID)
                     o->ofl |= OF_UNPAID;
                 strcat(linebuf, "  Pay it?");
-                pline(linebuf);
+                pline("%s", linebuf);
                 c = ask_key(yn_keys);
                 if (c == 'y' || c == 'Y') {
                     if (shop_markup > 10)

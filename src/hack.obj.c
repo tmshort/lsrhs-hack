@@ -494,14 +494,14 @@ void pickup(void)
             if (n < 1) {
                 strcpy(linebuf, "You can't lift ");
                 objnam(obj, linebuf + 15);
-                pline(linebuf);
+                pline("%s", linebuf);
                 continue;
             }
             if (opt_takeask != 0) {
                 snprintf(linebuf, sizeof linebuf, "Take %d of ", n);
                 objnam(obj, linebuf + strlen(linebuf));
                 strcat(linebuf, "  ?");
-                pline(linebuf);
+                pline("%s", linebuf);
                 c = ask_key("NnYy");
                 if (c == 'n' || c == 'N')
                     continue;
@@ -522,7 +522,7 @@ void pickup(void)
                 strcpy(linebuf, "Take ");
                 objnam(obj, linebuf + 5);
                 strcat(linebuf, "  ?");
-                pline(linebuf);
+                pline("%s", linebuf);
                 c = ask_key("NnYy");
                 if (c == 'n' || c == 'N')
                     continue;

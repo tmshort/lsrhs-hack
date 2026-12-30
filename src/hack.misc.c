@@ -39,7 +39,7 @@ static char *input_ptr;
 /* ------------------------------------------------------------------------------------------
  * Small output helpers standing in for the Lattice runtime (EXE f0127 printf, f6d3 puts)
  * ---------------------------------------------------------------------------------------- */
-static void con_printf(const char *fmt, ...)       /* EXE f0127 lib_printf */
+PRINTF_LIKE(1, 2) static void con_printf(const char *fmt, ...)       /* EXE f0127 lib_printf */
 {
     char buf[512];
     va_list ap;
@@ -708,11 +708,19 @@ void shuffle(const char **tab, int n)
  * Unseen monsters print as "it". */
 void monnam(const char *fmt, const struct monst *m)
 {
+    /* fmt is a literal chosen by the caller, always with two %s conversions; the compiler cannot see that here */
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
     if ((levl[m->mpos].fl & CF_CANSEE) == 0) {
         pline(fmt, "", (*fmt == '%') ? "It" : "it");
     } else {
         pline(fmt, (*fmt == '%') ? "The " : "the ", m->mdat.mname);
     }
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 }
 
 /* EXE f4d75 (was mon_line_to_you): if you are within n steps of the current monster (mtmp) along one

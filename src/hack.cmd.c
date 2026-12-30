@@ -1067,10 +1067,10 @@ static void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
             objnam(o, linebuf + 8);
             end = linebuf + strlen(linebuf);
             if (o->olet == '%')
-                strcpy(end, "  (%%).");
+                strcpy(end, "  (%).");
             else
                 snprintf(end, sizeof linebuf - (size_t)(end - linebuf), "  (%c).", o->olet);
-            pline(linebuf);
+            pline("%s", linebuf);
             dodescribe_under(o->opos);
             found++;
         }
@@ -1635,7 +1635,7 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
         unlink_node(obj, &invent);
     strcpy(linebuf, "You dropped ");
     objnam(obj, linebuf + 12);
-    pline(linebuf);
+    pline("%s", linebuf);
     if (u_inshop != 0)
         sellobj(obj);
     wt = obj_weight(obj);
@@ -1719,5 +1719,5 @@ static void prinv_wearing(struct obj *obj)                /* EXE f2a15 (was prin
         snprintf(linebuf, sizeof linebuf, "You were wearing (%d%c) ", wraps, letter);
     end = eos(linebuf);
     objnam(obj, end);
-    pline(linebuf);
+    pline("%s", linebuf);
 }

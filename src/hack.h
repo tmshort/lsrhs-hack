@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include "attrs.h"
 
 /* ---- level geometry --------------------------------------------------------------- */
 #define COLNO 80
@@ -376,7 +377,7 @@ void randomize(void);
 void pos2xy(pos_t p);     /* sets cx, cy */
 #define POS_X(p) ((p) / ROWNO)
 #define POS_Y(p) ((p) % ROWNO)
-void *alloc(unsigned n);
+MALLOC_LIKE void *alloc(unsigned n);
 
 #define LEVL(p) (levl[p])
 

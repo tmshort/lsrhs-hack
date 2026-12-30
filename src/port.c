@@ -90,7 +90,13 @@ void randomize(void) { port_seed_time(&rng_seed); }
 /* EXE f58c: idx = (pos - 0x379e) >> 1; cx = idx / 23; cy = idx % 23.  Here pos is already idx. */
 void pos2xy(pos_t p) { cx = p / ROWNO; cy = p % ROWNO; }
 
-void *alloc(unsigned n)
+/* Apple clang's -Wallocator-wrappers goes by the name (anything called "alloc") and ignores the attribute. */
+#ifdef __has_warning
+#if __has_warning("-Wallocator-wrappers")
+#pragma clang diagnostic ignored "-Wallocator-wrappers"
+#endif
+#endif
+MALLOC_LIKE void *alloc(unsigned n)
 {
     void *p = malloc(n);
     if (!p) { fprintf(stderr, "%u too big\n", n); port_exit(1); }   /* EXE f4cae: "%d too big\n" */

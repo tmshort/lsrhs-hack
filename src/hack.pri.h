@@ -25,7 +25,7 @@
 
 void bot(void);                          /* 0xd8b5 status line (redraw_flags bits) */
 void clear_dirty_rect(void);             /* 0xdab9 */
-void pline(const char *fmt, ...);        /* 0xdb10 top-line message; pline(NULL) repeats previous */
+PRINTF_LIKE(1, 2) void pline(const char *fmt, ...);        /* 0xdb10 top-line message; pline(NULL) repeats previous */
 int  ask_key(const char *accept);        /* 0xde64: read key, only chars of accept (or ESC) */
 int  getlin(void);                       /* 0xdeb9: read line into linebuf, returns end key */
 void swallowed_screen(void);             /* 0xdfe1 */
@@ -58,6 +58,6 @@ void scr_clear(void);           /* EXE ef39: clear the screen and reset the mess
 /* EXE f063 "cornline" -- the corner text list used for inventories, menus and help.
  * cornline(fmt, ...) appends a formatted line to the list; cornline(NULL, wait) ends it
  * (wait != 0: --More-- first) and restores the screen. */
-void cornline(const char *fmt, ...);
+PRINTF_LIKE(1, 2) void cornline(const char *fmt, ...);
 
 #endif

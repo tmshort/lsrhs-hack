@@ -18,6 +18,7 @@
 #ifndef PORT_H
 #define PORT_H
 #include <stddef.h>
+#include "attrs.h"
 
 #define SCR_COLS 80
 #define SCR_ROWS 25      /* EXE uses 80x25 text mode; row 0 = message line, status at bottom */
@@ -34,7 +35,7 @@
 
 /* ---- lifecycle ---- */
 void port_init(void);              /* raw tty, cursor addressing, 80x25 assumed */
-void port_exit(int status);        /* restore tty and exit */
+NORETURN void port_exit(int status);        /* restore tty and exit */
 
 /* ---- screen (0-based col,row) ---- */
 void port_gotoxy(int x, int y);

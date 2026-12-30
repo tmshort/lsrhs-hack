@@ -33,7 +33,7 @@ void savelev(void);                               /* 0x4209 write level.N and fr
 void getlev(void);                                /* 0x44bb read level.N (or mklev() if missing) */
 void delete_levelfiles(void);                     /* 0x481f remove level.1 .. level.N */
 void obj_add_count(struct obj *o, int n);         /* 0x4849 add n to the stack count (low 6 bits of ofl) */
-void done(const char *how);                       /* 0x4871 game over: "died", "quit" or "escaped"; score list; exits */
+NORETURN void done(const char *how);                       /* 0x4871 game over: "died", "quit" or "escaped"; score list; exits */
 void doquit(void);                                /* 0x4bc0 'quit' command */
 void nomul(int nval);                             /* 0x4bf9 set multi (stop running) */
 const char *an(const char *s);                    /* 0x4c43 "an" or "a" */

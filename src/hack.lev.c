@@ -1058,7 +1058,7 @@ static int main_loop(void)
                             (*t->fn)(t->arg);
                         if (t->msg != NULL) {
                             nomul(0);
-                            pline(t->msg);
+                            pline("%s", t->msg);
                         }
                     }
                 }
