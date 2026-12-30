@@ -155,14 +155,6 @@ static int manhattan(pos_t a, pos_t b)            /* EXE f7c55 (inlined) */
     return abs(dx) + abs(dy);
 }
 
-static struct monst *monst_at(pos_t p)            /* EXE f546 on fmon */
-{
-    struct monst *m;
-    for (m = fmon; m; m = m->nmon)
-        if (m->mpos == p)
-            return m;
-    return NULL;
-}
 
 static int obj_spe(const struct obj *o)          /* signed 6-bit enchantment (arith. shift in the EXE) */
 {
@@ -249,7 +241,7 @@ static int m_cellcheck(pos_t p)
     if (p < 0 || p >= NCELLS)
         return 1;
     if (CF_TYPE(p) > 3) {
-        if (monst_at(p) == NULL && p != u_pos) {
+        if (mon_at(p) == NULL && p != u_pos) {
             if (CF_TYPE(p) != CT_DOOR)
                 return 0;
             room = roomat(p);

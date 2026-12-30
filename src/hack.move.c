@@ -135,52 +135,10 @@ static unsigned cell_ch(pos_t p)
 }
 #define CTYPE(p) (cell_fl(p) & 7)
 
-/* EXE f546 (lib_find_by_pos) specialised per list type */
-static struct monst *mon_at(pos_t p)
-{
-    struct monst *m;
-    for (m = fmon; m; m = m->nmon)
-        if (m->mpos == p) return m;
-    return NULL;
-}
-static struct obj *obj_at(pos_t p)   /* floor objects (DS:4608 list) */
-{
-    struct obj *o;
-    for (o = (struct obj *)floor_list; o; o = o->nobj)
-        if (o->opos == p) return o;
-    return NULL;
-}
-static struct gen *gen_at(struct gen *head, pos_t p)
-{
-    struct gen *g;
-    for (g = head; g; g = g->ngen)
-        if (g->gpos == p) return g;
-    return NULL;
-}
-
-/* EXE f560 + f514: unlink a singly linked node (first member = next pointer) and free it.
- * headaddr is the address of the list-head pointer; memcpy keeps this independent of the node type. */
-static void list_unlink_free(void *headaddr, void *node)
-{
-    void *cur, *next;
-    memcpy(&cur, headaddr, sizeof cur);
-    memcpy(&next, node, sizeof next);
-    if (cur == node) {
-        memcpy(headaddr, &next, sizeof next);
-    } else {
-        while (cur) {
-            void *nx;
-            memcpy(&nx, cur, sizeof nx);
-            if (nx == node) {
-                memcpy(cur, &next, sizeof next);
-                break;
-            }
-            cur = nx;
-        }
-    }
-    free(node);
-}
-
+#define obj_at(p)       ((struct obj *)find_by_pos((p), floor_list))        /* floor objects (DS:4608 list) */
+#define gen_at(head, p) ((struct gen *)find_by_pos((p), (head)))
+/* unlink a list node (EXE f560) and free it (EXE f514); `head` is the list-head variable */
+#define list_unlink_free(headp, node) do { unlink_node((node), (headp)); free(node); } while (0)
 
 /* index of room r in rooms[] (timer callbacks carry an int, not a pointer) */
 static int room_index(const struct room *r) { return (int)(r - rooms); }

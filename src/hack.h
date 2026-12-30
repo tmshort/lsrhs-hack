@@ -69,6 +69,12 @@ struct gen {             /* gold piles and traps: next,pos,... */
     unsigned gamt;       /* +6 */
 };
 
+/* The lists of objects, monsters, gold and traps all start {next, pos}; the EXE's two list routines work on
+ * that common prefix: f546 (find the node at a position) and f560 (unlink a node). */
+struct link { struct link *next; pos_t pos; };
+void *find_by_pos(pos_t p, void *list);       /* EXE f546: first node of `list` whose pos == p, or NULL */
+int unlink_node(void *node, void *headp);     /* EXE f560: remove node from the list *headp; 0 if found */
+
 struct obj {
     struct obj *nobj;    /* +0 */
     pos_t opos;          /* +2 */
@@ -283,6 +289,7 @@ void *alloc(unsigned n);
 #include "proto_m4.h"
 #include "proto_m5.h"
 #include "proto_m6.h"
+#define mon_at(p) ((struct monst *)find_by_pos((p), fmon))   /* monster standing on cell p */
 #include "proto_m7.h"
 #include "proto_m8.h"
 #include "proto_m9.h"

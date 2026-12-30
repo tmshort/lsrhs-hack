@@ -145,33 +145,6 @@ static int *ring_slot(int otyp)
     }
 }
 
-/* EXE f546: first node of a list whose +2 word (position) equals p */
-static struct monst *mon_at(pos_t p)
-{
-    struct monst *m;
-    for (m = fmon; m != NULL; m = m->nmon)
-        if (m->mpos == p)
-            return m;
-    return NULL;
-}
-
-/* EXE f560: unlink obj from the list *head; returns 0 when found */
-static int unlink_obj(struct obj *o, struct obj **head)
-{
-    struct obj *p;
-    if (o == *head) {
-        *head = o->nobj;
-        return 0;
-    }
-    for (p = *head; p != NULL; p = p->nobj) {
-        if (p->nobj == o) {
-            p->nobj = o->nobj;
-            return 0;
-        }
-    }
-    return 1;
-}
-
 /* EXE e41c: call fn on every cell of the rectangle spanned by corners a and b (index units):
  * columns of (b-a)/ROWNO+1 cells, advanced one row at a time until the last cell passes b+ROWNO. */
 static void for_each_cell_between(pos_t a, pos_t b, void (*fn)(pos_t))
@@ -1762,7 +1735,7 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
     if (cantdrop(obj) != 0)
         return 0;
     if (on_list)
-        unlink_obj(obj, &invent);
+        unlink_node(obj, &invent);
     strcpy(linebuf, "You dropped ");
     objnam(obj, linebuf + 12);
     pline(linebuf);

@@ -106,7 +106,6 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
 #define BILL_HEAD() ((struct bill *)gv_477e)
 
 /* generic list node: every list in the game starts {next, pos} (EXE f546 walks them) */
-struct link { struct link *next; pos_t pos; };
 
 /* The EXE's floor-object list (DS:4608) is called fgold in hack.h; see header comment. */
 #define floor_objs() (fobj)
@@ -114,30 +113,6 @@ struct link { struct link *next; pos_t pos; };
 /* ------------------------------------------------------------------------------------
  * Small local helpers (EXE library routines)
  * ---------------------------------------------------------------------------------- */
-
-/* EXE f546: walk a {next,pos,...} list until node->pos == p */
-static void *find_by_pos(pos_t p, void *head)
-{
-    struct link *l = head;
-    while (l != NULL && l->pos != p)
-        l = l->next;
-    return l;
-}
-
-/* EXE f560: remove `node` from the singly linked list whose head pointer is *head */
-static void unlink_node(void *node, void *headp)
-{
-    struct link **head = headp;
-    struct link *l = *head;
-    if (l == node) {
-        *head = l->next;
-        return;
-    }
-    while (l != NULL && l->next != node)
-        l = l->next;
-    if (l != NULL)
-        l->next = l->next->next;
-}
 
 /* EXE m3 an() @4c43: "an" before a vowel, else "a" */
 static const char *a_an(const char *s)

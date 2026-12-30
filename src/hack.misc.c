@@ -774,6 +774,31 @@ int mon_line_to_you(int n)
     return 0;
 }
 
+/* EXE f546: first node of the list whose position equals p (nodes start {next, pos}) */
+void *find_by_pos(pos_t p, void *list)
+{
+    struct link *l = list;
+    while (l != NULL && l->pos != p)
+        l = l->next;
+    return l;
+}
+
+/* EXE f560: remove `node` from the singly linked list whose head pointer is *headp; 0 if it was found */
+int unlink_node(void *node, void *headp)
+{
+    struct link **head = headp, *l;
+    if (*head == node) {
+        *head = ((struct link *)node)->next;
+        return 0;
+    }
+    for (l = *head; l != NULL; l = l->next)
+        if (l->next == node) {
+            l->next = ((struct link *)node)->next;
+            return 0;
+        }
+    return 1;
+}
+
 /* EXE f4ff7 (was eos): pointer to the terminating NUL of s. */
 char *eos(char *s)
 {

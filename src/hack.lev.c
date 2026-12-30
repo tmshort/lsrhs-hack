@@ -130,15 +130,6 @@ static void make_corr(pos_t p)
     levl[p].scrsym = G_CORR;
 }
 
-/* EXE ff546: first node of a singly linked list (next at +0, pos at +2) whose position is p */
-static void *find_by_pos(pos_t p, void *list)
-{
-    struct gen *g = (struct gen *)list;
-    while (g != NULL && g->gpos != p)
-        g = g->ngen;
-    return g;
-}
-
 /* random cell strictly inside room r (EXE open-coded: x first, then y) */
 static pos_t somexy(const struct room *r)
 {

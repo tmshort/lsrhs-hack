@@ -108,35 +108,6 @@ static const unsigned char scroll_vanish_tab[18] = { 7, 9, 1, 1, 6, 9, 6, 6, 6, 
 #define RAY_VERT  0xb3
 #define RAY_HORIZ 0xc4
 
-/* ---- list helpers (EXE library code f546 / f560 / f514) --------------------------- */
-struct link { struct link *next; pos_t pos; };   /* common prefix of obj, monst, gen */
-
-/* EXE f546: first node of the list starting at `list` whose position equals `pos` */
-static void *find_at(pos_t pos, void *list)
-{
-    struct link *p = (struct link *)list;
-    while (p != NULL && p->pos != pos)
-        p = p->next;
-    return p;
-}
-
-/* EXE f560: remove `node` from the singly linked list whose head is *headp */
-static int unlink_node(void *node, void *headp)
-{
-    struct link **head = (struct link **)headp;
-    struct link *p;
-    if ((struct link *)node == *head) {
-        *head = ((struct link *)node)->next;
-        return 0;
-    }
-    for (p = *head; p != NULL; p = p->next)
-        if (p->next == (struct link *)node) {
-            p->next = ((struct link *)node)->next;
-            return 0;
-        }
-    return 1;
-}
-
 static int cell_flags(pos_t p)
 {
     if (p < 0 || p >= NCELLS)   /* the EXE would read neighbouring memory */
@@ -248,7 +219,7 @@ struct monst *bhit(int delta, int range, pos_t *endpos)
             return NULL;
         }
         pos += delta;
-        mp = (struct monst *)find_at(pos, fmon);
+        mp = (struct monst *)find_by_pos(pos, fmon);
         if (mp != NULL)
             break;
         range--;
@@ -333,7 +304,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                 return;
             }
             pos += delta;
-            mp = (struct monst *)find_at(pos, fmon);
+            mp = (struct monst *)find_by_pos(pos, fmon);
             if (mp == NULL) {
                 if (pos == u_pos) {
                     if (rn2(20) < 21 - u_ac) {
@@ -595,7 +566,7 @@ void pickup(void)
     int wt, count, n, c;
 
     for (;;) {
-        obj = (struct obj *)find_at(u_pos, scan);
+        obj = (struct obj *)find_by_pos(u_pos, scan);
         if (obj == NULL)
             return;
         scan = obj->nobj;
