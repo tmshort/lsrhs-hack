@@ -210,7 +210,6 @@ const char *const ring_app_init[NOBJ] = {"opal", "blackened", "ivory", "granite"
 
 /* ---- variables ---- */
 const char * plname = "J. Random Hacker";
-char * input_ptr;
 int room_free_area;
 int mkobj_class;
 struct monst * mtmp;
@@ -314,7 +313,6 @@ int cy;
 int u_dir;
 unsigned moves;
 int multi;
-char levelname[30] = "level.";
 char linebuf[512];
 int dirs[9] = {-1,22,23,24,1,-22,-23,-24,0};
 int nroom;

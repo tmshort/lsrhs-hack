@@ -27,6 +27,11 @@
 #include "hack.pri.h"
 #include "port.h"
 
+/* the level file name: "level." followed by the level number (set_levelname) */
+static char levelname[30] = "level.";
+/* read position in the canned input / line buffer (shop_getchar) */
+static char *input_ptr;
+
 
 /* ------------------------------------------------------------------------------------------
  * Small output helpers standing in for the Lattice runtime (EXE f0127 printf, f6d3 puts)

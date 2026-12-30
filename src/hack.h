@@ -215,7 +215,6 @@ extern unsigned char keymap[128];
 
 /* ---- globals (see analysis/names.tsv: offsets, evidence, confidence) ----------------- */
 extern const char * plname;  /* DS:1058 M player name pointer; default DS:0e2f 'J. Random Hacker'; set by name= option (f5012, f4871) */
-extern char * input_ptr;  /* DS:1660 read position in the canned input / line buffer */
 extern int room_free_area;  /* DS:166a floor area of the room being stocked (mklev) */
 extern int mkobj_class;  /* DS:1748 object class for mkobj() when generating a pile */
 extern struct monst * mtmp;  /* DS:1770 M current monster (90+ refs; saved/restored around makemon init call) */
@@ -338,7 +337,6 @@ extern int cy;  /* DS:48d4 H scratch y from pos2xy */
 extern int u_dir;  /* DS:48d6 direction delta chosen by getdir() */
 extern unsigned moves;  /* DS:48d8 H game turn counter (score line, timers) */
 extern int multi;  /* DS:48da H <0 helpless countdown ('You can move again.'), >0 repeat count */
-extern char levelname[30];  /* DS:48dc H buffer starting 'level.' (file name; 'level.N') */
 extern char linebuf[512];  /* DS:48fa M formatted message / object-name buffer (to 0x4972) */
 extern int dirs[9];  /* DS:4972 H 9-int direction deltas in cell index units: n,ne,e,se,s,sw,w,nw,0 */
 extern const char * potion_app_p[NOBJ];  /* DS:4b2c H 18 pointers: unidentified potion appearances (shuffled at start) */
