@@ -88,11 +88,11 @@ static int *topl_end(int which) { return which ? &gv_48cc : &gv_48ca; }
 
 /* ------------------------------------------------------------------ screen shadow-cursor helpers */
 /* EXE f ef22 scr_gotoxy */
-static void scr_gotoxy(int x, int y) { scr_x = x; scr_y = y; port_gotoxy(x, y); }
+void scr_gotoxy(int x, int y) { scr_x = x; scr_y = y; port_gotoxy(x, y); }
 /* EXE f ef73 scr_home */
-static void scr_home(void) { scr_x = 0; scr_y = 0; port_gotoxy(0, 0); }
+void scr_home(void) { scr_x = 0; scr_y = 0; port_gotoxy(0, 0); }
 /* EXE f ef86: blank to end of line; remembers the longest row-0 text */
-static void scr_clreol(void)
+void scr_clreol(void)
 {
     if (80 - scr_x != 0) {
         port_clreol();

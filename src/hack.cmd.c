@@ -145,43 +145,6 @@ static int *ring_slot(int otyp)
     }
 }
 
-/* EXE f58c-based screen helpers (scr layer): EXE keeps the cursor in scr_x/scr_y */
-static void scr_goto(int x, int y)          /* EXE ef22 */
-{
-    scr_x = x;
-    scr_y = y;
-    port_gotoxy(x, y);
-}
-
-static void scr_home(void)                  /* EXE ef73 */
-{
-    scr_x = 0;
-    scr_y = 0;
-    port_gotoxy(0, 0);
-}
-
-/* EXE ef86: blank from the cursor to the end of the line (int10h AH=0Ah, 80-col spaces) and,
- * on row 0, remember the column as the end of the message text. */
-static void scr_sync(void)
-{
-    if (scr_x != 80) {
-        port_clreol();
-        if (scr_y == 0)
-            scr_lasty = scr_x;
-    }
-}
-
-static void scr_reset(void)                 /* EXE ef39: clear screen, forget message state */
-{
-    port_cls();
-    scr_x = 0;
-    scr_y = 0;
-    scr_lasty = 0;
-    msgstate = 0;
-    gv_48ca = 0;
-    gv_48cc = 0;
-}
-
 static void wait_for_space(void)            /* EXE f34e */
 {
     int c;
@@ -282,7 +245,7 @@ int dosave(void)                                   /* EXE f043c */
 {
     pline("Save begins...");
     if (port_savegame() == 0) {
-        scr_reset();
+        scr_clear();
         port_exit(0);
     } else {
         pline("Save lost!");
@@ -1268,7 +1231,7 @@ void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
         pline("You don't see anything.");
     } else if (wait != 0) {
         scr_home();
-        scr_sync();
+        scr_clreol();
         gv_48ca = 0;
         gv_48cc = 0;
         msgstate = 0;
@@ -1283,9 +1246,9 @@ void dodescribe_under(pos_t p)                     /* EXE f1b82 */
     if (p == u_pos)
         pline("(Under you)");
     pline("--More--");
-    scr_sync();
+    scr_clreol();
     pos2xy(p);
-    scr_goto(cx, cy + 1);
+    scr_gotoxy(cx, cy + 1);
     wait_for_space();
     msgstate = 2;
 }
@@ -1697,7 +1660,7 @@ int dohelp(void)                                   /* EXE f2668 */
         pline("Can't open help file!");
         return 0;
     }
-    scr_reset();
+    scr_clear();
     eof = 0;
     lines = 0;
     while (eof == 0) {
@@ -1718,7 +1681,7 @@ int dohelp(void)                                   /* EXE f2668 */
             if (k == 'q')
                 break;
             lines = 0;
-            scr_reset();
+            scr_clear();
         }
     }
     port_close(fd);

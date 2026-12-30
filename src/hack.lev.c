@@ -165,45 +165,6 @@ static void for_each_cell(pos_t a, pos_t b, void (*fn)(pos_t))
     } while (p < b + ROWNO);
 }
 
-/* EXE ef39: video (re)initialisation */
-static void scr_init(void)
-{
-    port_cls();
-    scr_x = 0;
-    scr_y = 0;
-    scr_lasty = 0;
-    gv_484a = 0;
-    gv_48ca = 0;
-    gv_48cc = 0;
-}
-
-/* EXE ef73: cursor home */
-static void scr_home(void)
-{
-    scr_x = 0;
-    scr_y = 0;
-    port_gotoxy(0, 0);
-}
-
-/* EXE ef22: cursor to (x,y) */
-static void scr_goto(int x, int y)
-{
-    scr_x = x;
-    scr_y = y;
-    port_gotoxy(x, y);
-}
-
-/* EXE ef86: blank from the cursor to the end of the line (int10h AH=0Ah, 80-col spaces) and,
- * on row 0, remember the column as the end of the message text. */
-static void scr_sync(void)
-{
-    if (scr_x != 80) {
-        port_clreol();
-        if (scr_y == 0)
-            scr_lasty = scr_x;
-    }
-}
-
 /* EXE f34e: wait until space / CR / LF is typed (used after --More--) */
 static void wait_for_space(void)
 {
@@ -1130,7 +1091,7 @@ int main_loop(void)
         vision_on();
         redraw_flags = 1;
         startshop();
-        scr_init();
+        scr_clear();
     }
 
     for (;;) {
@@ -1175,7 +1136,7 @@ int main_loop(void)
                     pline("You die...");
                     if (msg_state != 2) {
                         pline("--More--");
-                        scr_sync();
+                        scr_clreol();
                         wait_for_space();
                         msg_state = 2;
                     }
@@ -1240,7 +1201,7 @@ int main_loop(void)
             if (msg_state != 0) {
                 if (msg_state == 1) {
                     scr_home();
-                    scr_sync();
+                    scr_clreol();
                     gv_48cc = 0;
                     gv_48ca = 0;
                     msg_state = 0;
@@ -1249,8 +1210,8 @@ int main_loop(void)
                     gv_48c8 = (gv_48c8 == 0);
                 }
                 if (gv_34ca < scr_lasty) {
-                    scr_goto(gv_34ca, 0);
-                    scr_sync();
+                    scr_gotoxy(gv_34ca, 0);
+                    scr_clreol();
                 }
             }
             rhack();                /* read and execute one command */

@@ -38,4 +38,8 @@ int  getprice(const struct obj *o);      /* 0xed22 was fn_ed22 */
 /* compatibility with the old placeholder names (other modules written against funcs.tsv) */
 #endif
 
-void scr_clear(void);   /* EXE ef39: clear the screen and reset the message-line state */
+/* screen layer shared by all modules (the EXE keeps a shadow cursor in scr_x/scr_y, DS:48c2/48c4) */
+void scr_gotoxy(int x, int y);  /* EXE ef22: move the cursor and update the shadow cursor */
+void scr_home(void);            /* EXE ef73: cursor to (0,0) */
+void scr_clreol(void);          /* EXE ef86: blank to the end of the line; on row 0 remember the column in scr_lasty */
+void scr_clear(void);           /* EXE ef39: clear the screen and reset the message-line state */
