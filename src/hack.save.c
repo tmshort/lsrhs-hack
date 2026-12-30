@@ -77,6 +77,7 @@ static char *rstr(void)
 static const timer_fn_t timer_fns[] = {      /* the index is what the save file records */
     NULL, timer_vision_on, lamp_tick, timer_losestr, timer_show_you,
     room_explode, room_boulder, room_summon, room_slide_walls,
+    gethungry, regen_hp,                       /* 9, 10: added later; older save files simply lack these two timers */
 };
 
 static int obj_index(const struct obj *list, const struct obj *o)   /* 1-based, 0 = not found */

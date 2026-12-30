@@ -989,7 +989,7 @@ void doset1(char *opt)
  * ---------------------------------------------------------------------------------------- */
 
 /* EXE f5414: hunger timer fired. */
-void gethungry(void)
+void gethungry(intptr_t unused_arg UNUSED)
 {
     int delay;
 
@@ -1029,7 +1029,7 @@ void gethungry(void)
 }
 
 /* EXE f5500 (was regen_hp): hit point regeneration timer; reschedules itself (timers[1]). */
-void regen_hp(void)
+void regen_hp(intptr_t unused_arg UNUSED)
 {
     int delay;
 

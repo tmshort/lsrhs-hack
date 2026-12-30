@@ -48,8 +48,8 @@ void doset1(char *opt);                           /* 0x5012 parse one HACK= opti
 struct obj *splitobj(struct obj *o);              /* 0x5222 split one item off a stack */
 int start_timer(int dur, timer_fn_t fn, intptr_t arg, const char *msg, int *flagp); /* 0x5273 */
 void lamp_tick(intptr_t arg);                     /* 0x5304 timer callback: lantern/torch/oil flask */
-void gethungry(void);                             /* 0x5414 */
-void regen_hp(void);                              /* 0x5500 */
+void gethungry(intptr_t arg);                            /* 0x5414 */
+void regen_hp(intptr_t arg);                              /* 0x5500 */
 void setup_you(void);                             /* 0x5584 recompute strength-derived values */
 int rust(void);                                   /* 0x5639 returns 1 if nothing rusted */
 void losexp(void);                                /* 0x56f4 lose a level ("Goodbye level %d.") */

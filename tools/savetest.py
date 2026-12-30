@@ -8,7 +8,7 @@ import pyte   # needs the tools virtualenv: .venv/bin/python tools/savetest.py
 binp = sys.argv[1] if len(sys.argv) > 1 else "./hack"
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 d = os.getcwd() + "/run/save_%d" % seed
-shutil.rmtree(d, ignore_errors=True); os.makedirs(d); shutil.copy("run/moves", d + "/moves")
+shutil.rmtree(d, ignore_errors=True); os.makedirs(d); shutil.copy("data/moves", d + "/moves")
 
 def session(keys, wait_exit=False, nrand=0):
     pid, fd = pty.fork()
@@ -41,6 +41,11 @@ def session(keys, wait_exit=False, nrand=0):
     if status == "alive":
         os.kill(pid, signal.SIGKILL); os.waitpid(pid, 0)
     return out, status
+
+def top_line(raw):
+    """The message line (row 0) as it is on the screen."""
+    scr = pyte.Screen(80, 25); pyte.ByteStream(scr).feed(raw)
+    return scr.display[0].strip()
 
 def last_status(raw):
     """The status line as it is on the screen: bot() redraws only the fields that changed, so the last
@@ -87,6 +92,8 @@ for _ in range(5):               # clear a pending --More--
     if "--More--" not in shown.display[0]: break
     send(b" "); drain(0.3)
 before = last_status(out)
+send(b"%"); drain(0.4)                                   # "You are ... hungry": reads the hunger timer
+hunger_before = top_line(out)
 if not send(b"S"):
     sys.exit("SKIP: the game ended before it could be saved")
 drain(0.8)
@@ -98,9 +105,11 @@ print("save exit   :", st if p else "still running", "| files:", files)
 if not p:
     os.kill(pid, signal.SIGKILL); os.waitpid(pid, 0)
     sys.exit("save did not exit")
-t2, s2 = session([], wait_exit=False)
+t2, s2 = session(["%"], wait_exit=False)
 after = last_status(t2)
+hunger_after = top_line(t2)
 print("after restore:", after)
 print("hack.sav removed after restore:", not os.path.exists(d + "/hack.sav"))
-print("MATCH" if before and before == after else "MISMATCH")
+print("hunger      : before %r, after restore %r" % (hunger_before, hunger_after))
+print("MATCH" if before and before == after and hunger_before == hunger_after else "MISMATCH")
 t3, s3 = session([], wait_exit=False, nrand=0)  # fresh: no sav -> new game prompt

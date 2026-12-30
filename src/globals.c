@@ -236,9 +236,7 @@ const char * shk_name;
 const char * shk_type;
 struct bill *shop_bill;
 /* DS image: slot 0 = hunger (EXE 5414) due on turn 1000, slot 1 = HP regeneration (EXE 5500) due on turn 20 */
-void gethungry(void);
-void regen_hp(void);
-struct timer timers[NTIMER] = {{1000, (timer_fn_t)gethungry, 0, 0, 0}, {20, (timer_fn_t)regen_hp, 0, 0, 0}};
+struct timer timers[NTIMER] = {{1000, gethungry, 0, 0, 0}, {20, regen_hp, 0, 0, 0}};
 unsigned redraw_flags;
 int topl_state;
 int maze_level;
