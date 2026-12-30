@@ -110,3 +110,23 @@ Known differences that remain:
 - After the game ends the new build moves the cursor to the bottom line (a terminal courtesy); the EXE leaves it where it was.
 - Typing more than 79 characters into a prompt line: the EXE overwrites the last column; the new build (terminal autowrap) differs.
 - Sessions that push the character to a negative experience level (only reachable with the god-mode test hook) are not compared.
+
+## Regression testing and later fixes
+
+`tools/regress.py` replays the recorded key sessions in `tools/sessions/` (listed in `manifest.txt` with the clock and
+test hooks each one used) on `./hack_test` and compares every screen with the screens HACK.EXE produced for the same keys.
+The EXE's screens are generated once (by `dosrun.py`) and cached in `run/golden/`; `--refresh` regenerates them,
+`--quick` runs three short sessions.  Run `make testbin` first, otherwise it tests a stale binary.  All 14 sessions
+(about 11,000 screens, dungeon levels 1 to 14) match.
+
+Defects found and fixed while cleaning up the source (each is its own commit):
+- `rn2` with a negative argument returned 0; the EXE divides by the argument as an unsigned 16-bit word.
+- `objknown[]` was defined in two files; it linked only because of a lenient default.  gcc 10+ (`-fno-common`) rejects
+  it.  The Makefile now builds with `-fno-common`.
+- `hack.pri.c` incremented the low score word as a 32-bit value, so the carry into the high word never happened.
+  All score arithmetic now goes through `score_get()` / `score_add()`.
+- `proto_m9.h` had declarations after its closing `#endif`.
+- The same name meant different map-cell bits in different modules (`CF_SEEN` was 0x20 in one, 0x08 in another).
+  Cell types, cell flags, monster flags, object flags and redraw bits are now defined once in `hack.h`.
+- Names that were wrong: `put_gold_at` (it makes an object: `mkobj_at`), `shk_pos` (`shop_door`), and the ring-effect
+  globals, which are named after the EXE's ring table.  `gv_XXXX` and `fn_XXXX` placeholders are gone from the source.
