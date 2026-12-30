@@ -73,11 +73,6 @@ static void fire_timer_next_turn(int slot)
         timers[slot].when = moves + 1;
 }
 
-static void set_timer(int dur, timer_fn_t fn, intptr_t arg, const char *msg, int *slotp)
-{
-    start_timer(dur, fn, arg, msg, slotp);
-}
-
 /* ring effect slots: ring otyp 0..13 -> the int at DS:48a6 + 2*otyp (timer slot or -1 = worn ring) */
 static int *ring_slot(int otyp)
 {
@@ -209,8 +204,8 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         break;
     case 1: {
         pline("This tastes like liquid fire!");
-        set_timer(d(5, 10), NULL, 0, NULL, &u_berserk);
-        set_timer(d(3, 8), NULL, 0, "You feel less confused now.", &u_confused);
+        start_timer(d(5, 10), NULL, 0, NULL, &u_berserk);
+        start_timer(d(3, 8), NULL, 0, "You feel less confused now.", &u_confused);
         if (u_hp < u_hpmax) {
             u_hp++;
             redraw_flags |= REDRAW_HP;
@@ -225,7 +220,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         if (u_blind != 0)
             fire_timer_next_turn(u_blind);
         pline("Everything seems to glow for a second.");
-        set_timer(rn1(200, 800), NULL, 0, NULL, &u_see_invisible);
+        start_timer(rn1(200, 800), NULL, 0, NULL, &u_see_invisible);
         break;
     case 3: {
         pos_t p;
@@ -246,7 +241,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
     case 5:
         pline("You turn invisible.");
         show_background(u_pos);
-        set_timer(rn1(40, 70), TIMER_FN(show_you), 0, "You are no longer invisible.",
+        start_timer(rn1(40, 70), TIMER_FN(show_you), 0, "You are no longer invisible.",
                   &u_invisible);
         break;
     case 6:
@@ -296,7 +291,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         break;
     case 12:
         pline("What?  Where am I?");
-        set_timer(rn1(7, 16), NULL, 0, "You feel less confused now.", &u_confused);
+        start_timer(rn1(7, 16), NULL, 0, "You feel less confused now.", &u_confused);
         break;
     case 13:
         pline("You feel stronger!");
@@ -309,7 +304,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         break;
     case 14:
         pline("You are moving faster.");
-        set_timer(rn1(30, 41), NULL, 0, "You slow down.", &u_fast);
+        start_timer(rn1(30, 41), NULL, 0, "You slow down.", &u_fast);
         break;
     case 15:
         pline("The world goes dark.");
@@ -424,7 +419,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
     }
     case 4:
         pline("This scroll seems blank.");
-        set_timer(40, NULL, 0, NULL, &u_another_chance);
+        start_timer(40, NULL, 0, NULL, &u_another_chance);
         break;
     case 5:
         pline("You feel like someone is helping you.");
@@ -1196,7 +1191,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
             make_blind(d(2, 10));
         } else if (t == 0) {
             pline("You feel rather light headed.");
-            set_timer(d(2, 4), NULL, 0, "You feel less confused now.", &u_confused);
+            start_timer(d(2, 4), NULL, 0, "You feel less confused now.", &u_confused);
         }
         add_nutrition(food_nutrition[otyp] / 4);
         return 0;
@@ -1518,7 +1513,7 @@ void douse_tool(struct obj *obj)                   /* EXE f233b (was fn_233b) */
                 vision_on();
         }
         o->ofl |= OF_LIT;
-        set_timer(o->otyp == 6 ? rn1(6, 7) : 0x23, TIMER_FN(lamp_tick), (intptr_t)o, NULL, NULL);
+        start_timer(o->otyp == 6 ? rn1(6, 7) : 0x23, TIMER_FN(lamp_tick), (intptr_t)o, NULL, NULL);
         prinv(o);
         return;
     case 6:                                        /* flask of oil */
@@ -1762,5 +1757,3 @@ void prinv_wearing(struct obj *obj)                /* EXE f2a15 (was prinv_weari
     objnam(obj, end);
     pline(linebuf);
 }
-
-/* ---- legacy names still referenced by other modules' older code ----------------------- */
