@@ -165,15 +165,6 @@ static void for_each_cell(pos_t a, pos_t b, void (*fn)(pos_t))
     } while (p < b + ROWNO);
 }
 
-/* EXE f34e: wait until space / CR / LF is typed (used after --More--) */
-static void wait_for_space(void)
-{
-    int c;
-    do {
-        c = port_getkey();
-    } while (c != ' ' && c != '\r' && c != '\n');
-}
-
 /* ------------------------------------------------------------------------------------------- */
 /* roomat / list helpers                                                                       */
 /* ------------------------------------------------------------------------------------------- */

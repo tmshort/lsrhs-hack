@@ -344,12 +344,7 @@ void pline(const char *fmt, ...)
             scr_x += 8;
             *topl_end(topl_cur) += 8;
             scr_clreol();
-            {                  /* wait for space / CR / LF (EXE f34e) */
-                int c;
-                do {
-                    c = port_getkey();
-                } while (c != ' ' && c != '\r' && c != '\n' && c != -1);
-            }
+            wait_for_space();
             topl_cur = other;
             other = (other == 0);
         }
@@ -1041,8 +1036,8 @@ void dopay(void)
 static int corner_ext[24];                       /* EXE DS:4f73: width of text on each row (0 = untouched) */
 static const char corner_more[] = "--Type space to continue--";   /* DS:4f58 */
 
-/* EXE f34e: wait for space, return or newline */
-static void wait_for_space(void)
+/* EXE f34e: wait for space, return or newline (also stops at end of input) */
+void wait_for_space(void)
 {
     int c;
     do {

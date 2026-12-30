@@ -145,16 +145,6 @@ static int *ring_slot(int otyp)
     }
 }
 
-static void wait_for_space(void)            /* EXE f34e */
-{
-    int c;
-    do {
-        c = port_getkey();
-        if (c == ' ' || c == '\r' || c == '\n')
-            return;
-    } while (c != -1);
-}
-
 /* EXE f546: first node of a list whose +2 word (position) equals p */
 static struct monst *mon_at(pos_t p)
 {
