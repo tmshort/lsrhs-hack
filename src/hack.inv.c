@@ -19,6 +19,9 @@
 #include "port.h"
 #include <stdarg.h>
 
+/* functions used before their definition below */
+static void refresh_floor_cb(pos_t p);
+
 /* ------------------------------------------------------------------------------------
  * Object-class data tables (DS images, decoded)
  * ---------------------------------------------------------------------------------- */
@@ -535,7 +538,7 @@ void useup(struct obj *obj)   /* EXE fc5ab */
  * special code ('$' unpaid, ':' fuelable lamp, ';' refillable lantern, '+' worn ring,
  * '-' unworn ring, ']' wearable armor, '(' weapon-or-anything).  NULL accepts everything.
  * `flag` only matters for '(' .  EXE fc971 */
-int obj_matches(const char *let, const struct obj *obj, int flag)   /* EXE fc971 */
+static int obj_matches(const char *let, const struct obj *obj, int flag)   /* EXE fc971 */
 {
     if (let == NULL)
         return 1;
@@ -729,7 +732,7 @@ struct obj *getobj(const char *let, const char *word)   /* EXE fc6fc */
  * ---------------------------------------------------------------------------------- */
 
 /* Pick an index from a percent table: r = rn2(100); subtract entries until r < 0.  EXE fd163 */
-int pick_by_prob(const unsigned char *tbl)   /* EXE fd163 */
+static int pick_by_prob(const unsigned char *tbl)   /* EXE fd163 */
 {
     const unsigned char *p = tbl;
     int r = rn2(100);
@@ -993,7 +996,7 @@ void show_you(void)   /* EXE fd41c */
 
 /* Callback for for_each_cell: a remembered lit-floor glyph (0xb0) that is not displayed gets
  * redrawn.  EXE fd4a8 */
-void refresh_floor_cb(pos_t p)   /* EXE fd4a8 */
+static void refresh_floor_cb(pos_t p)   /* EXE fd4a8 */
 {
     if (levl[p].scrsym == 0xb0 && (levl[p].fl & 8) == 0)
         mark_cell_dirty(p);
