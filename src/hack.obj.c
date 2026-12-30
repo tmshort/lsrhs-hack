@@ -918,7 +918,7 @@ int dothrow(struct obj *obj)
         bonus -= 4;                                  /* ammo thrown without its launcher */
     if (attmon_to_hit(mp, obj, bonus) == 0) {
         addobj(obj, &fobj, endpos);     /* missed: drops at the monster's cell */
-        if (levl[endpos].scrsym != (unsigned char)MON_LETTER(mp))
+        if (levl[endpos].scrsym != MON_LETTER(mp))
             levl[endpos].fl |= CF_OBJ;
         return 0;
     }

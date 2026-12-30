@@ -575,7 +575,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         }
     }
     r = rn2(100);
-    if ((unsigned)r > (unsigned)(((unsigned)scroll_prob[obj->otyp] * (unsigned)u_lev) & 0xffff) >> 1) {
+    if ((unsigned)r > (((unsigned)scroll_prob[obj->otyp] * (unsigned)u_lev) & 0xffff) >> 1) {
         pline("The scroll vanishes!");
         useup(obj);
     }
