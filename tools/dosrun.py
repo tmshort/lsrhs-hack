@@ -51,6 +51,9 @@ class Dos:
         elif ch == '\n': self.linefeed()
         elif ch == '\b': self.cx = max(0, self.cx - 1)
         elif ch == '\a': pass
+        elif ch == '\t':                         # the DOS console expands a tab to spaces up to the next multiple of 8
+            for _ in range(8 - self.cx % 8):
+                self.putc(' ')
         else:
             self.screen[self.cy][self.cx] = self.glyph(ch)
             self.cx += 1
