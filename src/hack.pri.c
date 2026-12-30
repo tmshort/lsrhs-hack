@@ -53,15 +53,11 @@
 #define dirty_hx    gv_34fc
 #define dirty_ly    gv_34fe
 #define dirty_hy    gv_3500
-#define u_str       gv_488a          /* strength shown in the status line */
-#define u_exp       gv_487e          /* experience points shown in the status line */
 
-#define u_lamps     gv_4884          /* number of lit lamps carried (light radius 1) */
 #define topl_state  gv_484a          /* 0 idle, 1 text shown, 2 --More-- pending, 3 line in use */
 #define topl_col    gv_34ca          /* column after the last message written */
 #define topl_cur    gv_48c8          /* index (0/1) of the current top-line buffer */
 #define shop_debt   gv_4772          /* shopper's "grudge"/surcharge counter, -1 = robbed */
-#define in_shop     gv_4892          /* player is in a shop */
 
 static const char more_str[] = "--More--";                       /* DS:4e8e */
 static const char hunger_name_ok[] = "        ";                 /* DS:34ce */
@@ -171,11 +167,11 @@ void bot(void)
         /* the 4-blank string at DS:3545 is advanced so that "Ac" stays in a fixed column */
         scr_printf("Level %-2d  Gold %-5u  Hp %3d(%d)%sAc %-2d  Str %-2d  Exp %2d/%-5u",
                    dlevel, u_gold, u_hp, u_hpmax, &"    "[hpdigits], u_ac, u_str, u_lev, u_exp);
-        if (gv_4896 == 0) {
+        if (u_hunger_state == 0) {
             scr_x = 0x3e;
         } else {
             port_puts("    ");
-            port_puts(hunger_text[gv_4896]);
+            port_puts(hunger_text[u_hunger_state]);
             scr_x = 0x4a;
         }
         redraw_flags = 0;
@@ -220,7 +216,7 @@ void bot(void)
     }
     if (redraw_flags & 0x100) {
         scr_gotoxy(0x42, STATUS_ROW);
-        port_puts(hunger_text[gv_4896]);
+        port_puts(hunger_text[u_hunger_state]);
         scr_x += 8;
     }
     redraw_flags = 0;
@@ -911,7 +907,7 @@ void dopay(void)
     struct monst *shk = shopkeeper;
     struct bill *b, *next;
 
-    if (in_shop == 0) {
+    if (u_inshop == 0) {
         pline("You are not in a shop.");
         nomul(0);
         return;
@@ -1086,7 +1082,7 @@ void cornline(const char *fmt, ...)
             wait_for_space();
         }
         gv_4fa3 = 0;
-        if (gv_489c != 0 || (gv_4f99 != 0 && opt_clear != 0)) {
+        if (u_swallowed != 0 || (gv_4f99 != 0 && opt_clear != 0)) {
             for (row = 0; row < 0x18; row++)
                 corner_ext[row] = 0;
             doredraw();

@@ -254,10 +254,10 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
     int unseen;
     const char *a, *c, *d, *e;            /* the EXE's four scratch string slots (bp+0xa,0xc,8,0xe) */
 
-    /* unseen = blind (u_blind) or (no light source gv_4884 and cell not lit) */
+    /* unseen = blind (u_blind) or (no light source u_lamps and cell not lit) */
     if (u_blind != 0)
         unseen = 1;
-    else if (gv_4884 != 0)
+    else if (u_lamps != 0)
         unseen = 0;
     else
         unseen = (levl[u_pos].fl & 0x10) == 0;
@@ -954,7 +954,7 @@ int doredraw(void)   /* EXE fd32b */
 {
     int x, y;
 
-    if (gv_489c != 0) {
+    if (u_swallowed != 0) {
         swallowed_screen();
         return 0;
     }
@@ -1000,7 +1000,7 @@ void show_you(void)   /* EXE fd41c */
     } else if ((levl[u_pos].fl & 8) == 0) {
         mark_cell_dirty(p);
     }
-    if (gv_4884 != 0 && u_blind == 0 &&
+    if (u_lamps != 0 && u_blind == 0 &&
         (levl[u_pos].fl & 7) != 6 && (levl[u_pos].fl & 0x10) == 0) {
         /* DS:3628 holds the address of refresh_floor_cb (DS:3628 = 0xd4a8) */
         for_each_cell(u_pos - 24, u_pos + 24, refresh_floor_cb);
@@ -1115,7 +1115,7 @@ void flush_dirty(void)   /* EXE fd7cb */
 {
     int x0, x, y;
 
-    if (gv_489c != 0)
+    if (u_swallowed != 0)
         return;
     x0 = gv_34fa;
     for (y = gv_34fe; y <= gv_3500; y++) {

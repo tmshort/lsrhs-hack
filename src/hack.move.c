@@ -25,17 +25,12 @@
 /* ------------------------------------------------------------------------------------------------
  * Role names for hack.h globals (the generated names are placeholders).
  * ------------------------------------------------------------------------------------------------ */
-#define u_trap_turns   gv_4898   /* DS:4898 turns left stuck in a pit / bear trap */
-#define u_trap_is_pit  gv_489a   /* DS:489a 0 = bear trap, 1 = pit (selects the message) */
-#define u_swallowed    gv_489c   /* DS:489c nonzero: you are held/engulfed by u_stuck; moves attack it */
 
-#define u_lit          gv_4884   /* DS:4884 you carry a light / see in the dark */
-#define u_str          gv_488a   /* DS:488a strength (door-unlock chance) GUESS */
 #define u_dir          gv_48d6   /* DS:48d6 current direction delta (dirs[] units) */
 #define run_mode       gv_4850   /* DS:4850 0 walk, 1 move, 2 run, 3 walk-run, 4 fight, 5 kill */
 #define moved_flag     gv_4852   /* DS:4852 set once the first step of a command succeeded */
 #define moving         gv_484e   /* DS:484e nonzero: the turn is used up (monsters move) */
-#define shop_visits    gv_4892   /* DS:4892 shop-entry counter (nonzero while inside a shop) */
+
 #define shop_leave     gv_4772   /* DS:4772 first word of level trailer; set to -1 when leaving unpaid */
 #define last_key       gv_48ce   /* DS:48ce last key typed */
 #define shop_goods     gv_477e   /* DS:477e list of objects the shopkeeper is owed for */
@@ -324,7 +319,7 @@ static int enter_door(pos_t newpos, unsigned to_type)
             switch (room->fl) {
             case ROOM_SHOP:
                 pline("Welcome to %s's %s.", shk_name, shk_type);
-                shop_visits++;
+                u_inshop++;
                 break;
             case ROOM_LOCK_ENTRY:
                 if (to_type == 4) {
@@ -333,7 +328,7 @@ static int enter_door(pos_t newpos, unsigned to_type)
                 }
                 break;
             case ROOM_COLORS:
-                if (u_blind == 0 && (u_lit != 0 || (cell_fl(newpos) & 0x10) != 0))
+                if (u_blind == 0 && (u_lamps != 0 || (cell_fl(newpos) & 0x10) != 0))
                     pline("This room is painted in strange colors.");
                 break;
             case ROOM_BOMB:
@@ -380,7 +375,7 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
         } else if (rtype == ROOM_COLORS) {
             pline("You feel strangely happy to be out of this room.");
         } else if (rtype == ROOM_SHOP) {
-            shop_visits = 0;
+            u_inshop = 0;
             if (shop_goods != 0) {
                 pline("You escaped without paying!");
                 shop_leave = -1;
@@ -424,7 +419,7 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
     if (entering_door) nomul(0);
     if (xupstair == newpos || newpos == xdnstair) nomul(0);
 
-    if (u_blind != 0 || (u_lit == 0 && (cell_fl(newpos) & 0x10) == 0))
+    if (u_blind != 0 || (u_lamps == 0 && (cell_fl(newpos) & 0x10) == 0))
         return;
 
     /* perpendicular step and "diagonal" flag for the current direction */
@@ -604,13 +599,13 @@ int domove(void)   /* EXE fa665 */
         cell_redraw(oldpos);
 
     if (u_blind == 0) {
-        if (u_lit != 0) {
+        if (u_lamps != 0) {
             apply_line(newpos + u_dir, u_dir, cell_lit_cb);
             apply_line(oldpos - u_dir, -u_dir, cell_unlit_cb);
         }
         if ((cell_fl(oldpos) & 0x10) == 0) {
             if ((cell_fl(newpos) & 0x10) == 0) {
-                if (u_lit != 0 && entering_door) {
+                if (u_lamps != 0 && entering_door) {
                     show_cell_lit(newpos - 23);
                     show_cell_lit(newpos + 23);
                     show_cell_lit(newpos - 1);
@@ -621,13 +616,13 @@ int domove(void)   /* EXE fa665 */
             }
         } else if ((cell_fl(newpos) & 0x10) == 0) {
             unlight_room(oldpos, 1);
-            if (u_lit != 0) {
+            if (u_lamps != 0) {
                 apply_line(newpos - u_dir, -u_dir, cell_lit_cb);
                 apply_line(newpos + u_dir, u_dir, cell_lit_cb);
             }
         }
     }
-    if (u_blind != 0 || (u_lit == 0 && (cell_fl(oldpos) & 0x10) == 0)) {
+    if (u_blind != 0 || (u_lamps == 0 && (cell_fl(oldpos) & 0x10) == 0)) {
         unsigned fl = levl[oldpos].fl;
         levl[oldpos].fl = (unsigned char)(fl & 0xdf);
         if ((fl & 8) == 0)

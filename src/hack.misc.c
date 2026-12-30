@@ -30,16 +30,6 @@
 #define opt_takeask_flag  opt_takeask   /* DS:485a: option "takeask"                           */
 #define opt_list_flag     opt_list      /* DS:485c: option "list"                              */
 
-#define hunger_state      gv_4896       /* DS:4896 0 not hungry .. 3 fainting                  */
-#define u_str             gv_488a       /* DS:488a strength                                    */
-#define u_strmax          gv_488c       /* DS:488c maximum strength                            */
-#define u_dmgbonus        gv_488e       /* DS:488e damage bonus (strength table + ring)        */
-#define u_hitbonus        gv_4890       /* DS:4890 to-hit bonus (level-1 + strength table)     */
-#define u_nextexp         gv_487e       /* DS:487e experience threshold for next level         */
-#define nolamp_count      gv_4884       /* DS:4884 number of burning lamps/lit things          */
-#define no_teleport       gv_4892       /* DS:4892 level forbids teleporting                   */
-#define u_swallowed       gv_489c       /* DS:489c                                              */
-#define u_trapped         gv_4898       /* DS:4898                                              */
 #define run_flag          gv_4850       /* DS:4850 running/"moving" state                      */
 #define run_redisplay     gv_4852       /* DS:4852                                              */
 
@@ -945,7 +935,7 @@ void poisoned(const char *what)
         break;
     }
     case 7:                                      /* hasten hunger */
-        if (hunger_state == 0) {
+        if (u_hunger_state == 0) {
             if (TIMER_HUNGER.when < 201)
                 TIMER_HUNGER.when = moves + 2;
             else
@@ -1023,7 +1013,7 @@ void gethungry(void)
 {
     int delay;
 
-    switch (hunger_state) {
+    switch (u_hunger_state) {
     case 0:
         pline("You are beginning to feel hungry");
         delay = (u_hunger_ring == 0 && u_regeneration == 0) ? 400 : 200;
@@ -1046,8 +1036,8 @@ void gethungry(void)
         }
         break;
     }
-    if (hunger_state < 3) {
-        hunger_state++;
+    if (u_hunger_state < 3) {
+        u_hunger_state++;
         redraw_flags |= 0x100;
     } else if (rn2(25) == 0) {
         u_hp = -1;
@@ -1108,8 +1098,8 @@ void setup_you(void)
         u_strmax = 0x1a;
     }
     s = u_str;
-    u_hitbonus = lev - 1;
-    u_hitbonus = lev - 1 + str_hit_tab[s];
+    u_tohit = lev - 1;
+    u_tohit = lev - 1 + str_hit_tab[s];
     u_dmgbonus = str_dmg_tab[s];
     u_wtmax = str_wt_tab[s];
     if (uleft != NULL && uleft->otyp == 0x0e)
@@ -1156,12 +1146,12 @@ void losexp(void)
     u_hpmax -= r;
     oldlev = u_lev;
     newlev = (unsigned)(oldlev - 1);
-    u_hitbonus -= 1;
+    u_tohit -= 1;
     u_lev = (int)newlev;
     if (newlev < 2)
-        u_nextexp = 5;
+        u_exp = 5;
     else
-        u_nextexp = (short)((1u << (((unsigned)oldlev - 3u) & 0x1f)) * 15u);   /* 16-bit wrap as in the EXE */
+        u_exp = (short)((1u << (((unsigned)oldlev - 3u) & 0x1f)) * 15u);   /* 16-bit wrap as in the EXE */
     redraw_flags |= 0xcc;
     pline("Goodbye level %d.", u_lev + 1);
 }
@@ -1229,7 +1219,7 @@ void tele(void)
 {
     int was_swallowed;
 
-    if (no_teleport != 0) {
+    if (u_inshop != 0) {
         pline("You have a strange feeling, but it passes.");
         return;
     }
@@ -1238,7 +1228,7 @@ void tele(void)
     was_swallowed = u_swallowed;
     if (was_swallowed != 0)
         u_swallowed = 0;
-    u_trapped = 0;
+    u_trap_turns = 0;
     teleds_random();
     if (was_swallowed != 0)
         doredraw();

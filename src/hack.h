@@ -190,23 +190,23 @@ extern int u_hpmax;  /* DS:4876 H max hit points (starts 12) */
 extern int u_ac;  /* DS:4878 M armor class contribution (wear adds otyp-based value) */
 extern unsigned u_gold;  /* DS:487a H gold (starting purchase budget x10; hack.lst score) */
 extern int u_lev;  /* DS:487c L player level or Str (compare >13 in drink) */
-extern int gv_487e;  /* DS:487e L */
+extern int u_exp;  /* DS:487e experience points */
 extern int u_wtcur;  /* DS:4880 M current carried weight */
 extern int u_wtmax;  /* DS:4882 M weight capacity ('%d max') */
-extern int gv_4884;  /* DS:4884 L */
+extern int u_lamps;  /* DS:4884 number of lit lamps/torches carried */
 extern unsigned u_score_lo;  /* DS:4886 M points/exp, low word (long with 4888) */
 extern int u_score_hi;  /* DS:4888 M points/exp, high word */
-extern int gv_488a;  /* DS:488a L */
-extern int gv_488c;  /* DS:488c L */
-extern int gv_488e;  /* DS:488e L */
-extern int gv_4890;  /* DS:4890 L */
-extern int gv_4892;  /* DS:4892 L */
-extern int gv_4894;  /* DS:4894 L */
-extern int gv_4896;  /* DS:4896 L */
-extern int gv_4898;  /* DS:4898 L */
-extern int gv_489a;  /* DS:489a L */
-extern int gv_489c;  /* DS:489c L */
-extern int gv_489e;  /* DS:489e L */
+extern int u_str;  /* DS:488a strength */
+extern int u_strmax;  /* DS:488c maximum strength */
+extern int u_dmgbonus;  /* DS:488e damage bonus */
+extern int u_tohit;  /* DS:4890 to-hit bonus */
+extern int u_inshop;  /* DS:4892 nonzero while you are inside a shop */
+extern int u_confuse_touch;  /* DS:4894 hands glow: next hit confuses the monster */
+extern int u_hunger_state;  /* DS:4896 hunger state (not hungry .. fainting) */
+extern int u_trap_turns;  /* DS:4898 turns left stuck in a trap */
+extern int u_trap_is_pit;  /* DS:489a the trap holding you is a pit */
+extern int u_swallowed;  /* DS:489c engulfed by a monster */
+extern int u_fast;  /* DS:489e speeded up (acts on every turn) */
 extern int u_confused;  /* DS:48a0 confusion (timer slot, or -1 permanent) */
 extern int u_invisible;  /* DS:48a2 invisibility (timer slot) */
 extern int u_blind;  /* DS:48a4 blindness (timer slot) */

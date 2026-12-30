@@ -76,7 +76,6 @@
 #define set_gold_list(g) (fgold = (g))
 
 /* Readable aliases for anonymous globals (meaning inferred from use in monster code) */
-#define u_swallow     gv_489c   /* >0 while swallowed; also the digestion counter */
 
 #define run_mode      gv_4850   /* >=4: fighting mode ('F'/'k') */
 #define hit_count     gv_1772   /* number of hits landed by the current monster this turn */
@@ -171,8 +170,8 @@ void youswld(const char *msg, int dmg, int limit)
     if (dmg < 1)
         dmg = 1;
     u_hp -= dmg;
-    old = u_swallow;
-    u_swallow++;
+    old = u_swallowed;
+    u_swallowed++;
     if (old == limit)
         u_hp = -1;
     redraw_flags |= 4;
@@ -185,10 +184,10 @@ void justswld(const char *msg)
     struct monst *m = mtmp;
     pos_t oldpos;
 
-    u_swallow = 1;
+    u_swallowed = 1;
     m->mb5 &= ~MB5_MSTAT_MASK;
     oldpos = m->mpos;
-    gv_4898 = 0;
+    u_trap_turns = 0;
     u_stuck = m;
     show_background(oldpos);
     m->mpos = u_pos;
@@ -486,7 +485,7 @@ void dochug(void)
     /* the monster holding / swallowing you */
     if (mtmp == u_stuck) {
         if (!(mtmp->mdat.mflags & MF_SWALLOWER)) {
-            if (u_swallow != 0)
+            if (u_swallowed != 0)
                 youswld("%s%s digests you!", d(2, 4), 12);
         } else {
             call_special(mtmp, 3);
@@ -520,7 +519,7 @@ void dochug(void)
     ap = &attk_tab[attk_index(&mtmp->mdat)];
     if (((mtmp->mb5 & MB5_PEACE_MASK) >> 2) == 0 && dir != 0 &&
         AT_SIDES(*ap) != 0 &&
-        (u_invisible == 0 || rn2(8) == 0) && u_swallow == 0) {
+        (u_invisible == 0 || rn2(8) == 0) && u_swallowed == 0) {
         int fought = is_fought(mtmp);
 
         hit_flag = 0;
@@ -593,7 +592,7 @@ void m_throw(int raytype)
     int dir;
     pos_t endp;
 
-    if (u_swallow != 0)
+    if (u_swallowed != 0)
         return;
     dir = mon_line_to_you(8);
     if (dir != 0) {
@@ -676,9 +675,9 @@ void rloc(struct monst *m)
 
     if (m == u_stuck) {
         u_stuck = NULL;
-        if (u_swallow != 0) {
+        if (u_swallowed != 0) {
             m->mpos = 0;
-            u_swallow = 0;
+            u_swallowed = 0;
             doredraw();
         }
     }

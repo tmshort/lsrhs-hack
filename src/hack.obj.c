@@ -12,13 +12,6 @@
 
 /* ---- local names for globals that hack.h still carries as gv_XXXX ---------------- */
 
-#define u_swallowed     gv_489c  /* DS:489c  engulfed: u_stuck is the engulfer */
-#define u_tohit_bonus   gv_4890  /* DS:4890  to-hit bonus, +1 on every level gained */
-#define u_dmg_bonus     gv_488e  /* DS:488e  damage bonus (strength-ring style) */
-#define u_exp           gv_487e  /* DS:487e  experience points */
-#define u_inshop        gv_4892  /* GUESS: DS:4892  in a shop (pickup calls addtobill, throw forbidden) */
-#define u_confuse_touch gv_4894  /* DS:4894  monsters hit while this is >0 become confused ("hands glow blue") */
-#define u_hungerstate   gv_4896  /* DS:4896  0 fine, 1 hungry, 2 weak, 3 fainting */
 #define u_run           gv_4850  /* DS:4850  run/move mode (<4: messages are shown) */
 #define u_hit_count     gv_1772  /* DS:1772  counter bumped by successful monster hits on you */
 #define u_dir           gv_48d6  /* DS:48d6  direction delta chosen by getdir() */
@@ -157,12 +150,12 @@ void ringoff_effects(struct obj *ring)
     spe = obj_spe(ring);
     switch (otyp) {
     case 14:
-        gv_488a -= spe;
-        gv_488c -= spe;
+        u_str -= spe;
+        u_strmax -= spe;
         setup_you();
         break;
     case 15:
-        gv_488e -= spe;
+        u_dmgbonus -= spe;
         break;
     case 16:
         u_ac -= spe;
@@ -412,10 +405,10 @@ void add_nutrition(int nutrition)
     int newclock = (int)hunger_clock + nutrition;
     int lim;
 
-    switch (u_hungerstate) {
+    switch (u_hunger_state) {
     case 1:
         pline("You feel ok now.");
-        u_hungerstate = 0;
+        u_hunger_state = 0;
         redraw_flags |= RD_HUNGER;
         break;
     case 2:
@@ -424,10 +417,10 @@ void add_nutrition(int nutrition)
         lim = ((unsigned)(newclock - (int)moves) < slow) ? 0x4b : 0x96;
         if (lim == 0) {
             pline("You feel fine now.");
-            u_hungerstate = 0;
+            u_hunger_state = 0;
         } else {
             pline("You still feel hungry.");
-            u_hungerstate = 1;
+            u_hunger_state = 1;
         }
         losestr(-1);
         redraw_flags |= RD_HUNGER;
@@ -435,13 +428,13 @@ void add_nutrition(int nutrition)
     case 3:
         if (nutrition < (slow == 0 ? 0x32 : 0x19)) {
             pline("You feel weak now.");
-            u_hungerstate = 2;
+            u_hunger_state = 2;
         } else if (nutrition < (slow == 0 ? 0x96 : 0x4b)) {
             pline("You only feel hungry now.");
-            u_hungerstate = 1;
+            u_hunger_state = 1;
             losestr(-1);
         } else {
-            u_hungerstate = 0;
+            u_hunger_state = 0;
             losestr(-1);
             pline("You feel alert now.");
         }
@@ -643,7 +636,7 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
 {
     int state;
 
-    tmp += (u_tohit_bonus + 10) - (MON_DEFENSE(mp) + u_swallowed);
+    tmp += (u_tohit + 10) - (MON_DEFENSE(mp) + u_swallowed);
     if (weapon != NULL) {
         if (weapon->olet == '/' && weapon->otyp == 3 && obj_spe(weapon) != 0) {
             tmp += 3;
@@ -710,7 +703,7 @@ void attack(struct monst *mp, struct obj *weapon)
     } else {
         dmg = rnd(2);
     }
-    dmg = (u_dmg_bonus + dmg) - u_swallowed;
+    dmg = (u_dmgbonus + dmg) - u_swallowed;
     if (dmg < 1)
         dmg = 1;
     if (mp->mhp <= dmg) {
@@ -803,7 +796,7 @@ void killed(struct monst *mp)
     if (u_hp > 0)
         u_hp += gain;
     redraw_flags |= RD_HP | RD_HPMAX | 0x40;
-    u_tohit_bonus++;
+    u_tohit++;
     u_lev++;
     pline("Welcome to level %d.", u_lev);
 }

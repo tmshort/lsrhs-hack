@@ -63,11 +63,6 @@
 
 /* globals used under descriptive names (offsets from names.tsv / decomp) */
 #define u_runmode        gv_4850   /* DS:4850 run/rush mode; 4 = rush, 5 = fight-run (GUESS) */
-#define u_str            gv_488a   /* DS:488a current strength (losestr adjusts it) */
-#define u_slow_flag      gv_489e   /* DS:489e timer slot index of "You slow down." */
-
-#define u_swallowed      gv_489c   /* DS:489c nonzero while engulfed */
-#define u_trap_turns     gv_4898   /* DS:4898 (unused here) */
 
 /* NEEDS-GLOBAL: shk_pos pos_t DS:4778 (hack.h calls this "shk_pos"/monst*, but
  * shopkeeper_hook uses it as a cell position: the shop-door cell). */
@@ -469,7 +464,7 @@ int cockatrice_touch_effect(void)
             pline("You feel real drugged out now.");
             switch (rn2(4)) {
             case 2:
-                start_timer(d(3, 3), NULL, 0, "You slow down.", &u_slow_flag);
+                start_timer(d(3, 3), NULL, 0, "You slow down.", &u_fast);
                 break;
             case 1:
                 m6_nomul(-d(4, 2));

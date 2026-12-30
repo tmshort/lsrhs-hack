@@ -306,7 +306,7 @@ int lib_check_savefile(void)
     /* things that do not survive a save: pointers into the old level */
     u_stuck = NULL;
     gv_1c56 = NULL;
-    gv_489c = 0;
+    u_swallowed = 0;
     getlev();
     u_room = roomat(u_pos);
     pos2xy(u_pos);

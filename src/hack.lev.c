@@ -57,15 +57,10 @@
 
 /* ---- main-loop state flags (names are guesses from usage) ----------------------------------- */
 #define u_moving     gv_484e     /* nonzero: a turn is being processed */
-#define u_fast       gv_489e     /* m7 calls it the 'slow' flag; effect here: monsters only move on even turns  GUESS */
-
-#define u_swallowed  gv_489c     /* GUESS: nonzero => inventory spills into u_stuck instead of the floor */
 
 #define u_run        gv_4850     /* GUESS: running/travel mode flag, changes countdown of 'multi' */
 #define msg_state    gv_484a     /* message line state: 0 idle, 1 text shown, 2 --More-- pending */
 #define key_pending  gv_34fc     /* >=0 means a key is available / input state (tested before flush_dirty) */
-#define u_str        gv_488a     /* GUESS: strength */
-#define u_strmax     gv_488c     /* GUESS: maximum strength */
 
 /* Cell pre-image: the 24 cells before levl[0] (x=-1 column) lie in the EXE's DS string pool and are read by
  * create_room when it probes x1-2 == -1.  Their flag bytes (byte 1 of each 2-byte cell) are reproduced here. */

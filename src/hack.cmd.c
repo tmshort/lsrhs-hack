@@ -24,17 +24,6 @@
 /* ---------------------------------------------------------------------------------------
  * Local aliases for globals that hack.h only knows by DS offset
  * --------------------------------------------------------------------------------------- */
-#define u_lamps        gv_4884   /* number of lit lamps/torches carried (e2f9 decrements) */
-#define u_str          gv_488a   /* current strength (1..26 here) */
-#define u_strmax       gv_488c   /* maximum strength */
-#define u_dmgbonus     gv_488e   /* strength damage bonus (+ ring of increase damage) */
-#define u_tohit        gv_4890   /* to-hit bonus: ulevel-1 + strength table (setup_you), +1 per level */
-#define u_inshop       gv_4892   /* > 0 while inside a shop with a shopkeeper (wands/scrolls fizzle) */
-#define u_umconf       gv_4894   /* your hands glow: number of confusing hits left */
-#define u_hs           gv_4896   /* hunger state: 0 ok, 1 hungry, 2 weak, 3 fainting */
-#define u_trap         gv_4898   /* stuck in a trap (cleared by tele) */
-#define u_swallowed    gv_489c   /* engulfed by u_stuck */
-#define u_fast_slot    gv_489e   /* timer slot of "speed" (potion of speed) */
 
 #define flags_move     gv_484e   /* 0: this command does not take game time */
 #define flags_mv       gv_4850   /* multi-move mode used by domove (5 = fight) (GUESS name) */
@@ -335,7 +324,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         break;
     case 14:
         pline("You are moving faster.");
-        set_timer(rn1(30, 41), NULL, 0, "You slow down.", &u_fast_slot);
+        set_timer(rn1(30, 41), NULL, 0, "You slow down.", &u_fast);
         break;
     case 15:
         pline("The world goes dark.");
@@ -353,8 +342,8 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         u_hp += num;
         newexp = (((1u << ((u_lev - 1) & 0x1f)) * 10 + 1) & 0xffff);
         u_hpmax += num;
-        if ((unsigned)gv_487e < newexp)
-            gv_487e = (int)newexp;
+        if ((unsigned)u_exp < newexp)
+            u_exp = (int)newexp;
         u_tohit++;
         redraw_flags |= 0xcc;
         u_lev++;
@@ -425,7 +414,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         break;
     case 1:
         pline("Your hands start glowing blue.");
-        u_umconf += rnd(4);
+        u_confuse_touch += rnd(4);
         break;
     case 2: {
         struct monst *m, *next;
@@ -738,7 +727,7 @@ int dohunger(void)                                 /* EXE f11a1 */
 {
     const char *state = "";
 
-    switch (u_hs) {
+    switch (u_hunger_state) {
     case 0: {
         unsigned idx = (unsigned short)(timers[0].when - moves) / 500u;
         if (idx > 5)
@@ -1229,7 +1218,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
     }
     if (otyp == 0) {
         int left = (int)timers[0].when - (int)moves;    /* hunger clock: turns until hungry */
-        if (u_hs == 0) {
+        if (u_hunger_state == 0) {
             if (left < 500) {
                 pline("That food really hit the spot!");
             } else if (left < 1000) {
@@ -1243,7 +1232,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
             }
         }
     } else {
-        if (u_hs == 0)
+        if (u_hunger_state == 0)
             pline("That %s was delicious!", foodname[otyp]);
         if (otyp == 9) {
             if (rn2(3) != 0) {
