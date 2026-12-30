@@ -236,7 +236,7 @@ static void mktrap(pos_t p)
     else
         type = rn2(10);
     t = alloc(sizeof(struct gen));
-    t->gflag = type;
+    t->gflag = (unsigned)type;
     t->gpos = p;
     t->ngen = ftrap;
     ftrap = t;
@@ -254,7 +254,7 @@ static void mkgold(pos_t p)
     levl[p].fl |= CF_OBJ;
     a = rnd(dlevel + 1);
     b = rnd(20);
-    g->gflag = a * b + 1;
+    g->gflag = (unsigned)(a * b + 1);
     fgold = g;
 }
 

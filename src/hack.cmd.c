@@ -1517,7 +1517,7 @@ int dohelp(void)                                   /* EXE f2668 */
     }
     /* the help file is read whole: it may be the original DOS file (CP437 bytes) or UTF-8 text, so it is
      * converted to CP437 first, which is what port_putch expects */
-    while (len < (int)sizeof text && (n = port_read(fd, text + len, sizeof text - len)) > 0)
+    while (len < (int)sizeof text && (n = port_read(fd, text + len, (unsigned)(sizeof text - (size_t)len))) > 0)
         len += n;
     len = port_text_to_cp437(text, len);
     scr_clear();

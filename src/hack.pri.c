@@ -136,7 +136,7 @@ void bot(void)
         scr_gotoxy(0, STATUS_ROW);
         /* the 4-blank string at DS:3545 is advanced so that "Ac" stays in a fixed column */
         scr_printf("Level %-2d  Gold %-5u  Hp %3d(%d)%sAc %-2d  Str %-2d  Exp %2d/%-5u",
-                   dlevel, u_gold, u_hp, u_hpmax, &"    "[hpdigits], u_ac, u_str, u_lev, u_exp);
+                   dlevel, u_gold, u_hp, u_hpmax, &"    "[hpdigits], u_ac, u_str, u_lev, (unsigned)u_exp);
         if (u_hunger_state == 0) {
             scr_x = 0x3e;
         } else {

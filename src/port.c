@@ -156,8 +156,8 @@ void port_init(void)
     pick_charset();
     if (isatty(0) && tcgetattr(0, &saved_tio) == 0) {
         struct termios t = saved_tio;
-        t.c_lflag &= ~(ICANON | ECHO | ISIG);
-        t.c_iflag &= ~(ICRNL | IXON);
+        t.c_lflag &= ~(tcflag_t)(ICANON | ECHO | ISIG);
+        t.c_iflag &= ~(tcflag_t)(ICRNL | IXON);
         t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0;
         tcsetattr(0, TCSAFLUSH, &t);
         tty_raw = 1;
@@ -206,7 +206,7 @@ static int utf8_to_cp437(const unsigned char *p, int avail, int *len)
     l = (p[0] >= 0xc2 && p[0] <= 0xdf) ? 2 : (p[0] >= 0xe0 && p[0] <= 0xef) ? 3 : 0;
     if (l == 0 || l > avail) return -1;
     for (c = 1; c < 256; c = (c == 1) ? 0x80 : c + 1)
-        if ((int)strlen(cp437_utf8[c]) == l && memcmp(cp437_utf8[c], p, l) == 0) { *len = l; return c; }
+        if ((int)strlen(cp437_utf8[c]) == l && memcmp(cp437_utf8[c], p, (size_t)l) == 0) { *len = l; return c; }
     return -1;
 }
 
@@ -346,6 +346,6 @@ int port_shell(void)
     restore_tty();
     fputs("\033[0m\r\n", stdout); fflush(stdout);
     int r = system(sh && *sh ? sh : "/bin/sh");
-    if (isatty(0)) { struct termios t = saved_tio; t.c_lflag &= ~(ICANON | ECHO | ISIG); t.c_iflag &= ~(ICRNL | IXON); t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0; tcsetattr(0, TCSAFLUSH, &t); tty_raw = 1; }
+    if (isatty(0)) { struct termios t = saved_tio; t.c_lflag &= ~(tcflag_t)(ICANON | ECHO | ISIG); t.c_iflag &= ~(tcflag_t)(ICRNL | IXON); t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0; tcsetattr(0, TCSAFLUSH, &t); tty_raw = 1; }
     return r;
 }

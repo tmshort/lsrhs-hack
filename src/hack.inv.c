@@ -531,7 +531,7 @@ void useup(struct obj *obj)   /* EXE fc5ab */
     nb = alloc(sizeof(struct bill));
     nb->next = shop_bill;
     nb->obj = copy;
-    nb->price = per;
+    nb->price = (unsigned short)per;
     shop_bill = nb;
 }
 

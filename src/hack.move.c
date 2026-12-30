@@ -393,8 +393,8 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
             nomul(0);
         }
     } else {
-        unsigned t1 = cell_typ(newpos - perp);
-        unsigned t2 = cell_typ(newpos + perp);
+        unsigned t1 = (unsigned)cell_typ(newpos - perp);
+        unsigned t2 = (unsigned)cell_typ(newpos + perp);
         if (opt_passgo != 0 && to_type == 6 && cell_typ(newpos + u_dir) > 3 && (t1 > 3 || t2 > 3))
             nomul(0);
         if (to_type == 7 && (t1 == 4 || t1 == 5 || t2 == 4 || t2 == 5))
@@ -485,8 +485,8 @@ int domove(void)   /* EXE fa665 */
         return 0;
     }
 
-    from_type = cell_typ(oldpos);
-    to_type = cell_typ(newpos);
+    from_type = (unsigned)cell_typ(oldpos);
+    to_type = (unsigned)cell_typ(newpos);
 
     /* target is solid: possibly follow a corridor bend ('passgo'), else stop */
     if (to_type < 4) {

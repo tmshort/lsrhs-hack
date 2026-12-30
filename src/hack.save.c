@@ -288,7 +288,12 @@ int lib_check_savefile(void)
         fnid = r32(); argkind = r32(); arg = r32();
         timers[i].when = when;
         timers[i].fn = (fnid >= 0 && (size_t)fnid < ARRAY_LEN(timer_fns)) ? (timer_fn_t)timer_fns[fnid] : NULL;
-        timers[i].arg = argkind == 1 ? (intptr_t)obj_at_index(invent, (int)arg) : arg;
+        if (argkind == 1) {
+            const struct obj *lamp = obj_at_index(invent, (int)arg);
+            timers[i].arg = (intptr_t)lamp;
+        } else {
+            timers[i].arg = arg;
+        }
         timers[i].msg = rstr();
         if (timers[i].msg != NULL && timers[i].msg[0] == '\0')
             timers[i].msg = NULL;

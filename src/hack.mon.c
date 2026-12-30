@@ -763,10 +763,10 @@ void delmon(struct monst *m)
             memset(g, 0, sizeof *g);
             g->ngen = fgold;
             g->gpos = p;
-            g->gflag = m->mw1c;            /* gold amount lives in the word at +4 */
+            g->gflag = (unsigned)m->mw1c;            /* gold amount lives in the word at +4 */
             fgold = g;
         } else {
-            g->gflag += m->mw1c;
+            g->gflag += (unsigned)m->mw1c;
         }
         if (!(levl[p].fl & CF_CANSEE))
             levl[p].fl |= CF_OBJ;
