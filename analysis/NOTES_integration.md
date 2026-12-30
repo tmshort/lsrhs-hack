@@ -72,3 +72,26 @@ fuzz and level-generation tests listed at the end.
   Triggered by the falling-boulder trap. Decide whether to keep this fix.
 - Argument evaluation order: Lattice C pushes arguments right to left; clang evaluates left to right. Calls with several
   `rn2()` arguments were checked against the EXE's RNG order with `tools/rngcmp.py`.
+
+## Verification against HACK.EXE (step 11)
+
+Method: `tools/dosrun.py` runs the unmodified HACK.EXE headless (Unicorn x86 emulator + a small DOS/BIOS layer; only int 21h and
+int 10h are used by the program).  `tools/ptyrun.py` runs `./hack_test` (built with `make testbin`) in a pty with the same keys and the
+same fixed DOS clock (`HACK_DOSTIME`).  `tools/stepcmp.py` compares the 80x25 screen after every keystroke; `tools/rngcmp.py` compares every
+`rn2` call (n and generator state); `tools/botcmp.sh` lets a stair-diving bot play the EXE (god-mode HP and a "dive" hook that places
+the player on the down stairs every 60 keys are applied identically to both sides) and replays its keys on the new build.
+
+Results (all with identical screens AND identical RNG streams):
+- random movement/command sessions, 500 keys x many seeds and clocks: identical
+- bot dives to dungeon levels 7..14, 600-1200 keys each, 8 seeds: identical until a god-mode artefact (negative experience level
+  after wraith level drain) or the EXE's own crash; see below
+
+Bugs found by the comparison and fixed in the reconstruction: shop prompt spacing, clear-to-end-of-line (ef86) not clearing, stale shadow
+cursor, hunger/regeneration timers never armed, corridor goal quirk, out-of-range map read in create_room, message state not reset by the
+screen redraw (ef39), crash from a monster that kills itself with its own ray (EXE use-after-free tolerated).
+
+Known differences that remain:
+- `rn2(0)`: the EXE dies with a divide error (falling-boulder trap below experience level 4, `rn2(u_lev >> 2)`); we continue.
+- After the game ends the new build moves the cursor to the bottom line (a terminal courtesy); the EXE leaves it where it was.
+- Typing more than 79 characters into a prompt line: the EXE overwrites the last column; the new build (terminal autowrap) differs.
+- Sessions that push the character to a negative experience level (only reachable with the god-mode test hook) are not compared.
