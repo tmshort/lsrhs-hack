@@ -65,12 +65,7 @@
 #define u_runmode        gv_4850   /* DS:4850 run/rush mode; 4 = rush, 5 = fight-run (GUESS) */
 #define u_str            gv_488a   /* DS:488a current strength (losestr adjusts it) */
 #define u_slow_flag      gv_489e   /* DS:489e timer slot index of "You slow down." */
-#define u_confused       gv_48a0   /* DS:48a0 timer slot index of confusion */
-#define u_invisible      gv_48a2   /* DS:48a2 invisible (timer "no longer invisible") */
-#define u_see_invis      gv_48b4   /* DS:48b4 see-invisible timer */
-#define u_poison_res     gv_48ba   /* DS:48ba poison / strength-loss resistance (GUESS) */
-#define u_cold_res       gv_48bc   /* DS:48bc cold resistance */
-#define u_free_action    gv_48be   /* DS:48be paralysis/sleep resistance (GUESS) */
+
 #define u_swallowed      gv_489c   /* DS:489c nonzero while engulfed */
 #define u_trap_turns     gv_4898   /* DS:4898 (unused here) */
 
@@ -291,7 +286,7 @@ int evil_eye_hook(int when)
         monnam("%s%s transfixes itself.", mtmp);
         set_mode(mtmp, MODE_FROZEN);
     } else if (when == 0) {
-        if ((LEVL(mtmp->mpos).fl & CELL_FL_20) != 0 && multi >= 0 && u_free_action == 0) {
+        if ((LEVL(mtmp->mpos).fl & CELL_FL_20) != 0 && multi >= 0 && u_magic_prot == 0) {
             if (rn2(3) == 0) {
                 monnam("You are frozen by %s%ss gaze!", mtmp);
                 m6_nomul(-rn1(10, 5));
@@ -463,7 +458,7 @@ int cockatrice_self_stone(int when)
 /* EXE f9600: attack effect -- touch of stoning / "drugged out" effects */
 int cockatrice_touch_effect(void)
 {
-    if (u_free_action == 0) {
+    if (u_magic_prot == 0) {
         if (rn2(4) != 0) {
             if (rn2(7) == 0) {
                 pline("You get turned to stone!");
@@ -509,7 +504,7 @@ int ghost_hook(int when)
                 m6_show_glyph(mtmp->mpos, mtmp->mdat.mlet);
         }
     }
-    if (rn2(7) == 0 && u_free_action == 0) {
+    if (rn2(7) == 0 && u_magic_prot == 0) {
         if (m6_dist(u_pos, mtmp->mpos) < 4 && multi >= 0) {
             monnam("%s%s's moans have paralyzed you!", mtmp);
             m6_nomul(-10);
@@ -522,7 +517,7 @@ int ghost_hook(int when)
 /* EXE f979f: attack effect -- touch paralyses you */
 int touch_paralyze_effect(void)
 {
-    if (rn2(6) == 0 && u_free_action == 0 && multi >= 0) {
+    if (rn2(6) == 0 && u_magic_prot == 0 && multi >= 0) {
         monnam("%s%s's touch has paralyzed you!", mtmp);
         m6_nomul(-d(3, 6));
         return 0;
@@ -553,7 +548,7 @@ int ice_ball_explode_effect(void)
     int dice, dmg;
 
     monnam("%s%s explodes!", mtmp);
-    if (u_cold_res == 0) {
+    if (u_fire_cold_res == 0) {
         lev = (unsigned)u_lev;
         if ((unsigned)rnd(20) < 17u - (lev >> 1))
             dice = 6;
@@ -599,7 +594,7 @@ int grab_effect(void)
 /* EXE f9925: attack effect -- rust your armor */
 int rust_effect(void)
 {
-    if (u_free_action == 0) {
+    if (u_magic_prot == 0) {
         if (rn2(5) == 0)
             rust();
     }
@@ -673,7 +668,7 @@ int phase_shifter_hook(int when)
         if ((b4 & MB4_INVIS) == 0) {
             b4 = mtmp->mb4;
             mtmp->mb4 |= MB4_INVIS;
-            if ((b4 & MB4_X40) == 0 && u_see_invis == 0 && (LEVL(p).fl & CELL_FL_20) != 0)
+            if ((b4 & MB4_X40) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CELL_FL_20) != 0)
                 m6_erase_glyph(p);
         } else {
             mtmp->mb4 = (unsigned char)(b4 & ~MB4_INVIS);

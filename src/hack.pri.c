@@ -27,7 +27,6 @@
 #include <stdio.h>
 #include <string.h>
 
-
 /* ------------------------------------------------------------------ constants/tables */
 #define MSGLEN_MAX   0x45        /* messages are cut to 69 characters */
 #define MSG_COLS     0x46        /* a message fits if col + len < 70 */
@@ -56,7 +55,7 @@
 #define dirty_hy    gv_3500
 #define u_str       gv_488a          /* strength shown in the status line */
 #define u_exp       gv_487e          /* experience points shown in the status line */
-#define u_blind     gv_48a4          /* nonzero while blind */
+
 #define u_lamps     gv_4884          /* number of lit lamps carried (light radius 1) */
 #define topl_state  gv_484a          /* 0 idle, 1 text shown, 2 --More-- pending, 3 line in use */
 #define topl_col    gv_34ca          /* column after the last message written */
@@ -689,7 +688,7 @@ void search_cell(pos_t p)
     trap = (struct gen *)find_by_pos(p, ftrap);
     if (trap == NULL)
         return;
-    if (gv_48b2 != 0 && (trap->gflag & GFLAG_SEEN) != 0) {
+    if (u_searching != 0 && (trap->gflag & GFLAG_SEEN) != 0) {
         if (rn2(8) != 0)
             return;
     }

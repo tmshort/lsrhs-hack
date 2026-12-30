@@ -29,9 +29,7 @@
 #define opt_take_flag     opt_take      /* DS:4858: option "take"   */
 #define opt_takeask_flag  opt_takeask   /* DS:485a: option "takeask"                           */
 #define opt_list_flag     opt_list      /* DS:485c: option "list"                              */
-#define Blind             gv_48a4       /* DS:48a4 blindness flag/timer slot                   */
-#define Confusion         gv_48a0       /* DS:48a0 confusion timer slot                        */
-#define Poison_res        gv_48ba       /* DS:48ba poison resistance                           */
+
 #define hunger_state      gv_4896       /* DS:4896 0 not hungry .. 3 fainting                  */
 #define u_str             gv_488a       /* DS:488a strength                                    */
 #define u_strmax          gv_488c       /* DS:488c maximum strength                            */
@@ -44,9 +42,7 @@
 #define u_trapped         gv_4898       /* DS:4898                                              */
 #define run_flag          gv_4850       /* DS:4850 running/"moving" state                      */
 #define run_redisplay     gv_4852       /* DS:4852                                              */
-#define hunger_ring       gv_48b0       /* DS:48b0                                              */
-#define hunger_quick      gv_48aa       /* DS:48aa fast-hunger timer slot (poisoned() case 8 arms it) */
-#define slow_poison_slot  gv_48aa
+
 #define TIMER_HUNGER      (timers[0])   /* DS:4780 */
 #define TIMER_REGEN       (timers[1])   /* DS:478a */
 
@@ -840,7 +836,7 @@ int start_timer(int dur, timer_fn_t fn, intptr_t arg, const char *msg, int *flag
 void make_blind(int n)
 {
     vision_off(u_pos, 0);
-    start_timer(n, TIMER_FN(vision_on), 0, "You can see again.", &Blind);
+    start_timer(n, TIMER_FN(vision_on), 0, "You can see again.", &u_blind);
 }
 
 /* EXE f5304: timer callback for a burning lantern/torch/flask of oil. */
@@ -874,7 +870,7 @@ void lamp_tick(struct obj *obj)
         pline("Your %s goes out.", what);
         return;
     }
-    if (age < 4 && Blind == 0)
+    if (age < 4 && u_blind == 0)
         pline("Your %s flickers.", what);
     obj->ofl = (unsigned short)((obj->ofl & 0xff) | (age << 8));
     start_timer(35, TIMER_FN(lamp_tick), (intptr_t)obj, NULL, NULL);
@@ -901,11 +897,11 @@ static int pick_chance(const unsigned char *tab)    /* EXE fd163 */
 /* EXE f4dc6: something poisoned you.  what names the source ("dart" etc.). */
 void poisoned(const char *what)
 {
-    if (Blind == 0)
+    if (u_blind == 0)
         pline("The %s was poisoned!", what);
     else
         pline("You've been poisoned!");
-    if (Poison_res != 0 && rn2(3) != 0) {
+    if (u_poison_res != 0 && rn2(3) != 0) {
         pline("The poison has no effect.");
         return;
     }
@@ -945,7 +941,7 @@ void poisoned(const char *what)
         break;
     case 6: {
         int n = d(4, 8);
-        start_timer(n, NULL, 0, "You feel less confused now.", &Confusion);
+        start_timer(n, NULL, 0, "You feel less confused now.", &u_confused);
         break;
     }
     case 7:                                      /* hasten hunger */
@@ -957,7 +953,7 @@ void poisoned(const char *what)
         }
         break;
     case 8:
-        start_timer(300, NULL, 0, NULL, &slow_poison_slot);
+        start_timer(300, NULL, 0, NULL, &u_hunger_ring);
         break;
     case 9:
     default:
@@ -1030,12 +1026,12 @@ void gethungry(void)
     switch (hunger_state) {
     case 0:
         pline("You are beginning to feel hungry");
-        delay = (hunger_quick == 0 && hunger_ring == 0) ? 400 : 200;
+        delay = (u_hunger_ring == 0 && u_regeneration == 0) ? 400 : 200;
         TIMER_HUNGER.when = moves + (unsigned)delay;
         break;
     case 1:
         pline("You are beginning to feel weak.");
-        delay = (hunger_quick == 0 && hunger_ring == 0) ? 400 : 200;
+        delay = (u_hunger_ring == 0 && u_regeneration == 0) ? 400 : 200;
         TIMER_HUNGER.when = moves + (unsigned)delay;
         losestr(1);
         break;
@@ -1065,7 +1061,7 @@ void regen_hp(void)
 {
     int delay;
 
-    if (hunger_ring == 0) {
+    if (u_regeneration == 0) {
         delay = ((unsigned)u_lev < 10) ? u_lev * -2 + 22 : 3;
         TIMER_REGEN.when = moves + (unsigned)delay;
     } else {

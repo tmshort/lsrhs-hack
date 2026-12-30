@@ -11,8 +11,7 @@
 #include "port.h"
 
 /* ---- local names for globals that hack.h still carries as gv_XXXX ---------------- */
-#define u_antimagic     gv_48be  /* GUESS: DS:48be  magic resistance (magic missile/sleep/death rays) */
-#define u_elemresist    gv_48bc  /* GUESS: DS:48bc  fire/cold resistance (both rays test this one) */
+
 #define u_swallowed     gv_489c  /* DS:489c  engulfed: u_stuck is the engulfer */
 #define u_tohit_bonus   gv_4890  /* DS:4890  to-hit bonus, +1 on every level gained */
 #define u_dmg_bonus     gv_488e  /* DS:488e  damage bonus (strength-ring style) */
@@ -23,11 +22,7 @@
 #define u_run           gv_4850  /* DS:4850  run/move mode (<4: messages are shown) */
 #define u_hit_count     gv_1772  /* DS:1772  counter bumped by successful monster hits on you */
 #define u_dir           gv_48d6  /* DS:48d6  direction delta chosen by getdir() */
-#define u_flag_48a0     gv_48a0  /* DS:48a0  to-hit modifier for monsters (+1 against you) */
-#define u_flag_48a2     gv_48a2  /* DS:48a2  to-hit modifier for monsters (-2) */
-#define u_flag_48a4     gv_48a4  /* DS:48a4  to-hit modifier for monsters (+1) */
-#define u_hunger_slow_a gv_48aa  /* DS:48aa  nutrition thresholds are halved if either is set */
-#define u_hunger_slow_b gv_48b0  /* DS:48b0  (see add_nutrition) */
+
 #define hunger_clock    (timers[0].when)  /* DS:4780: timer slot 0 = next hunger step */
 
 /* redraw_flags bits seen in this module */
@@ -127,20 +122,20 @@ static void mon_give_obj(struct monst *m, struct obj *obj)
 static int *ring_effect_slot(int otyp)
 {
     switch (otyp) {
-    case 0:  return &gv_48a6;
-    case 1:  return &gv_48a8;
-    case 2:  return &gv_48aa;
-    case 3:  return &gv_48ac;
-    case 4:  return &gv_48ae;
-    case 5:  return &gv_48b0;
-    case 6:  return &gv_48b2;
-    case 7:  return &gv_48b4;
-    case 8:  return &gv_48b6;
-    case 9:  return &gv_48b8;
-    case 10: return &gv_48ba;
-    case 11: return &gv_48bc;
-    case 12: return &gv_48be;
-    default: return &gv_48c0;   /* otyp 13: NEEDS-GLOBAL */
+    case 0:  return &u_teleportitis;
+    case 1:  return &u_aggravate;
+    case 2:  return &u_hunger_ring;
+    case 3:  return &u_monster_creation;
+    case 4:  return &u_berserk;
+    case 5:  return &u_regeneration;
+    case 6:  return &u_searching;
+    case 7:  return &u_see_invisible;
+    case 8:  return &u_stealth;
+    case 9:  return &u_another_chance;
+    case 10: return &u_poison_res;
+    case 11: return &u_fire_cold_res;
+    case 12: return &u_magic_prot;
+    default: return &u_adornment;   /* otyp 13: NEEDS-GLOBAL */
     }
 }
 
@@ -296,13 +291,13 @@ void buzz(int type, pos_t pos, int delta, int range)
                         pline("The %s hits you!", ray_name[type]);
                         switch (type) {
                         case 0:
-                            if (u_antimagic == 0) {
+                            if (u_magic_prot == 0) {
                                 u_hp -= d(2, 6);
                                 redraw_flags |= RD_HP;
                             }
                             break;
                         case 1:
-                            if (u_elemresist == 0) {
+                            if (u_fire_cold_res == 0) {
                                 u_hp -= d(6, 6);
                             } else {
                                 pline("You don't feel hot!");
@@ -311,11 +306,11 @@ void buzz(int type, pos_t pos, int delta, int range)
                             redraw_flags |= RD_HP;
                             break;
                         case 2:
-                            if (u_antimagic == 0)
+                            if (u_magic_prot == 0)
                                 nomul(-rnd(25));      /* nomul(): fall asleep */
                             break;
                         case 3:
-                            if (u_elemresist == 0) {
+                            if (u_fire_cold_res == 0) {
                                 u_hp -= d(6, 6);
                             } else {
                                 u_hp -= rnd(6);
@@ -324,7 +319,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                             redraw_flags |= RD_HP;
                             break;
                         case 4:
-                            if (u_antimagic == 0 || rn2(2) != 0)
+                            if (u_magic_prot == 0 || rn2(2) != 0)
                                 u_hp = -1;
                             break;
                         case 5:
@@ -413,7 +408,7 @@ void strange_feeling(struct obj *obj)
  * 0xabe turns beyond now makes you vomit and resets the clock to moves+500. */
 void add_nutrition(int nutrition)
 {
-    unsigned slow = (u_hunger_slow_a == 0 && u_hunger_slow_b == 0) ? 0 : 1;
+    unsigned slow = (u_hunger_ring == 0 && u_regeneration == 0) ? 0 : 1;
     int newclock = (int)hunger_clock + nutrition;
     int lim;
 
@@ -636,7 +631,7 @@ void pickup(void)
             }
         }
         prinv(cur);                          /* show the inventory line for the picked-up object */
-        if (u_flag_48a2 != 0)
+        if (u_invisible != 0)
             show_background(u_pos);                  /* redraw the cell */
     }
 }
@@ -844,11 +839,11 @@ int mhitu_roll(int mlev, int dmg, int count_hit)
     tmp = mon_tohit_base[mlev] - u_ac;
     if (multi < 0)
         tmp += 4;
-    if (u_flag_48a2 != 0)
+    if (u_invisible != 0)
         tmp -= 2;
-    if (u_flag_48a0 != 0)
+    if (u_confused != 0)
         tmp += 1;
-    if (u_flag_48a4 != 0)
+    if (u_blind != 0)
         tmp += 1;
     r = rnd(20);
     if (r <= tmp) {

@@ -35,13 +35,7 @@
 #define u_trap         gv_4898   /* stuck in a trap (cleared by tele) */
 #define u_swallowed    gv_489c   /* engulfed by u_stuck */
 #define u_fast_slot    gv_489e   /* timer slot of "speed" (potion of speed) */
-#define u_conf_slot    gv_48a0   /* timer slot of "confused" */
-#define u_invis_slot   gv_48a2   /* timer slot of "invisible" (also used as a flag) */
-#define u_blind_slot   gv_48a4   /* timer slot of "blind" (also used as a flag) */
-#define u_berserk_slot gv_48ae   /* timer slot of "berserk" (ring slot 4) */
-#define u_seeinv_slot  gv_48b4   /* timer slot of "see invisible" (ring slot 7) */
-#define u_chance_slot  gv_48b8   /* timer slot of "another chance" (ring slot 9) */
-#define u_fireres      gv_48bc   /* fire/cold resistance (ring slot 11) */
+
 #define flags_move     gv_484e   /* 0: this command does not take game time */
 #define flags_mv       gv_4850   /* multi-move mode used by domove (5 = fight) (GUESS name) */
 #define msgstate       gv_484a   /* message line state: 0 idle, 1 text, 2 --More--, 3 list shown */
@@ -51,7 +45,6 @@
 #define hack_version_major gv_4f52
 #define hack_version_minor gv_4f54
 #define cornline_lines gv_4fa3   /* number of lines in the current cornline list */
-#define ring_slot_13   gv_48c0   /* proto_m2.h: NEEDS-GLOBAL gv_48c0 */
 
 /* object flag bits in ofl */
 #define OF_LIT      0x40
@@ -115,20 +108,20 @@ static void set_timer(int dur, timer_fn_t fn, intptr_t arg, const char *msg, int
 static int *ring_slot(int otyp)
 {
     switch (otyp) {
-    case 0:  return &gv_48a6;
-    case 1:  return &gv_48a8;
-    case 2:  return &gv_48aa;
-    case 3:  return &gv_48ac;
-    case 4:  return &gv_48ae;
-    case 5:  return &gv_48b0;
-    case 6:  return &gv_48b2;
-    case 7:  return &gv_48b4;
-    case 8:  return &gv_48b6;
-    case 9:  return &gv_48b8;
-    case 10: return &gv_48ba;
-    case 11: return &gv_48bc;
-    case 12: return &gv_48be;
-    case 13: return &ring_slot_13;
+    case 0:  return &u_teleportitis;
+    case 1:  return &u_aggravate;
+    case 2:  return &u_hunger_ring;
+    case 3:  return &u_monster_creation;
+    case 4:  return &u_berserk;
+    case 5:  return &u_regeneration;
+    case 6:  return &u_searching;
+    case 7:  return &u_see_invisible;
+    case 8:  return &u_stealth;
+    case 9:  return &u_another_chance;
+    case 10: return &u_poison_res;
+    case 11: return &u_fire_cold_res;
+    case 12: return &u_magic_prot;
+    case 13: return &u_adornment;
     default: return NULL;
     }
 }
@@ -211,10 +204,10 @@ void potion_heal(int extra)                        /* EXE f08ef (was fn_08ef) */
         u_hp += heal;
         redraw_flags |= REDRAW_HP;
     }
-    if (u_blind_slot != 0)
-        fire_timer_next_turn(u_blind_slot);
-    if (u_conf_slot != 0)
-        fire_timer_next_turn(u_conf_slot);
+    if (u_blind != 0)
+        fire_timer_next_turn(u_blind);
+    if (u_confused != 0)
+        fire_timer_next_turn(u_confused);
     cancel_slow_poison();
 }
 
@@ -242,8 +235,8 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         break;
     case 1: {
         pline("This tastes like liquid fire!");
-        set_timer(d(5, 10), NULL, 0, NULL, &u_berserk_slot);
-        set_timer(d(3, 8), NULL, 0, "You feel less confused now.", &u_conf_slot);
+        set_timer(d(5, 10), NULL, 0, NULL, &u_berserk);
+        set_timer(d(3, 8), NULL, 0, "You feel less confused now.", &u_confused);
         if (u_hp < u_hpmax) {
             u_hp++;
             redraw_flags |= REDRAW_HP;
@@ -255,10 +248,10 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         break;
     }
     case 2:
-        if (u_blind_slot != 0)
-            fire_timer_next_turn(u_blind_slot);
+        if (u_blind != 0)
+            fire_timer_next_turn(u_blind);
         pline("Everything seems to glow for a second.");
-        set_timer(rn1(200, 800), NULL, 0, NULL, &u_seeinv_slot);
+        set_timer(rn1(200, 800), NULL, 0, NULL, &u_see_invisible);
         break;
     case 3: {
         pos_t p;
@@ -280,7 +273,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         pline("You turn invisible.");
         show_background(u_pos);
         set_timer(rn1(40, 70), TIMER_FN(show_you), 0, "You are no longer invisible.",
-                  &u_invis_slot);
+                  &u_invisible);
         break;
     case 6:
         pline("This is fruit juice.");
@@ -329,7 +322,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         break;
     case 12:
         pline("What?  Where am I?");
-        set_timer(rn1(7, 16), NULL, 0, "You feel less confused now.", &u_conf_slot);
+        set_timer(rn1(7, 16), NULL, 0, "You feel less confused now.", &u_confused);
         break;
     case 13:
         pline("You feel stronger!");
@@ -406,7 +399,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
     unsigned char kb;
     int r;
 
-    if (u_blind_slot != 0 || (u_lamps == 0 && (levl[u_pos].fl & 0x10) == 0)) {
+    if (u_blind != 0 || (u_lamps == 0 && (levl[u_pos].fl & 0x10) == 0)) {
         pline("It is hard to read in the dark.");
         return 0;
     }
@@ -457,7 +450,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
     }
     case 4:
         pline("This scroll seems blank.");
-        set_timer(40, NULL, 0, NULL, &u_chance_slot);
+        set_timer(40, NULL, 0, NULL, &u_another_chance);
         break;
     case 5:
         pline("You feel like someone is helping you.");
@@ -507,7 +500,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
             c = ask_key(NULL);
             if (c == 1) {                       /* ^A: genocide yourself (cheat key in the EXE) */
                 u_hp = -1;
-                u_chance_slot = 0;
+                u_another_chance = 0;
                 killer = "scroll of genocide";
                 return 0;
             }
@@ -609,7 +602,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
     }
     case 16:
         pline("The scroll erupts in a tower of flame!");
-        if (u_fireres == 0) {
+        if (u_fire_cold_res == 0) {
             int dmg = rnd(6);
             u_hpmax -= dmg;
             redraw_flags |= REDRAW_HP | REDRAW_HPMAX;
@@ -1092,7 +1085,7 @@ int dofight(void)                                  /* EXE f18d1 */
         return 0;
     }
     fight_target = m;
-    if (u_berserk_slot != 0)
+    if (u_berserk != 0)
         flags_mv = 5;
     domove();
     return 0;
@@ -1132,7 +1125,7 @@ void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
         }
     }
     for (m = fmon; m != NULL; m = m->nmon) {
-        if (pred(m->mpos) != 0 && (u_seeinv_slot != 0 || (m->mb4 & 8) == 0)) {
+        if (pred(m->mpos) != 0 && (u_see_invisible != 0 || (m->mb4 & 8) == 0)) {
             const char *name = m->mdat.mname;
             pline("You see %s %s. (%c)", an(name), name, m->mdat.mlet);
             dodescribe_under(m->mpos);
@@ -1229,7 +1222,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
             make_blind(d(2, 10));
         } else if (t == 0) {
             pline("You feel rather light headed.");
-            set_timer(d(2, 4), NULL, 0, "You feel less confused now.", &u_conf_slot);
+            set_timer(d(2, 4), NULL, 0, "You feel less confused now.", &u_confused);
         }
         add_nutrition(food_nutrition[otyp] / 4);
         return 0;
@@ -1716,7 +1709,7 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
     u_wtcur -= wt;
     if (u_swallowed == 0) {
         addobj(obj, floor_objs_head(), u_pos);
-        if (u_invis_slot != 0)
+        if (u_invisible != 0)
             set_glyph(u_pos, obj->olet);
     } else {
         struct obj *loot = (u_stuck)->minvent;

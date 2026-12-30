@@ -254,8 +254,8 @@ void objnam(const struct obj *obj, char *buf)   /* EXE fbe27 */
     int unseen;
     const char *a, *c, *d, *e;            /* the EXE's four scratch string slots (bp+0xa,0xc,8,0xe) */
 
-    /* unseen = blind (gv_48a4) or (no light source gv_4884 and cell not lit) */
-    if (gv_48a4 != 0)
+    /* unseen = blind (u_blind) or (no light source gv_4884 and cell not lit) */
+    if (u_blind != 0)
         unseen = 1;
     else if (gv_4884 != 0)
         unseen = 0;
@@ -988,19 +988,19 @@ int doredraw(void)   /* EXE fd32b */
     return 0;
 }
 
-/* Mark the hero's own cell: seen, glyph 0x01 (the hero) unless gv_48a2 says otherwise,
+/* Mark the hero's own cell: seen, glyph 0x01 (the hero) unless u_invisible says otherwise,
  * and refresh the surrounding floor when carrying light.  EXE fd41c */
 void show_you(void)   /* EXE fd41c */
 {
     pos_t p = u_pos;
 
     levl[p].fl |= 0x20;
-    if (gv_48a2 == 0 && levl[p].scrsym != 1) {
+    if (u_invisible == 0 && levl[p].scrsym != 1) {
         set_glyph(p, 1);
     } else if ((levl[u_pos].fl & 8) == 0) {
         mark_cell_dirty(p);
     }
-    if (gv_4884 != 0 && gv_48a4 == 0 &&
+    if (gv_4884 != 0 && u_blind == 0 &&
         (levl[u_pos].fl & 7) != 6 && (levl[u_pos].fl & 0x10) == 0) {
         /* DS:3628 holds the address of refresh_floor_cb (DS:3628 = 0xd4a8) */
         for_each_cell(u_pos - 24, u_pos + 24, refresh_floor_cb);
@@ -1034,7 +1034,7 @@ void newsym(pos_t p)   /* EXE fd4cf */
 
     m = find_by_pos(p, fmon);
     if (m != NULL) {
-        if (((m->mb4 & 8) == 0 || gv_48b4 != 0) && levl[p].scrsym != m->mdat.mlet)
+        if (((m->mb4 & 8) == 0 || u_see_invisible != 0) && levl[p].scrsym != m->mdat.mlet)
             set_glyph(p, m->mdat.mlet);
         m->mb4 &= 0x7f;
     }
@@ -1098,7 +1098,7 @@ int back_to_glyph(pos_t p)   /* EXE fd5eb */
 void show_background(pos_t p)   /* EXE fd748 */
 {
     int g = back_to_glyph(p);
-    if (g == 0xb0 && (levl[p].fl & 0x20) == 0 && (levl[p].fl & 0x10) == 0 && gv_48a4 == 0)
+    if (g == 0xb0 && (levl[p].fl & 0x20) == 0 && (levl[p].fl & 0x10) == 0 && u_blind == 0)
         g = ' ';
     set_glyph(p, g);
 }

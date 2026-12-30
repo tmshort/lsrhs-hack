@@ -58,11 +58,9 @@
 /* ---- main-loop state flags (names are guesses from usage) ----------------------------------- */
 #define u_moving     gv_484e     /* nonzero: a turn is being processed */
 #define u_fast       gv_489e     /* m7 calls it the 'slow' flag; effect here: monsters only move on even turns  GUESS */
-#define u_aggravate  gv_48ac     /* GUESS: halves the interval of random monster generation */
-#define u_hallu      gv_48a6     /* GUESS: random full-screen redraws (1/95 per turn) */
-#define u_searching  gv_48b2     /* GUESS: automatic search each turn */
+
 #define u_swallowed  gv_489c     /* GUESS: nonzero => inventory spills into u_stuck instead of the floor */
-#define u_lifesaved  gv_48b8     /* GUESS: nonzero => death is survivable (no done("died")) */
+
 #define u_run        gv_4850     /* GUESS: running/travel mode flag, changes countdown of 'multi' */
 #define msg_state    gv_484a     /* message line state: 0 idle, 1 text shown, 2 --More-- pending */
 #define key_pending  gv_34fc     /* >=0 means a key is available / input state (tested before flush_dirty) */
@@ -1067,14 +1065,14 @@ int main_loop(void)
                 moves++;
                 if (fast == 0 || (moves % 2) == 0) {
                     movemon();
-                    if (rn2(u_aggravate == 0 ? 60 : 30) == 0) {
+                    if (rn2(u_monster_creation == 0 ? 60 : 30) == 0) {
                         do {
                             makemon(NULL);
                         } while (fmon->mpos != 0);
                         rloc(fmon);
                     }
                 }
-                if (u_hallu != 0 && rn2(95) == 0)
+                if (u_teleportitis != 0 && rn2(95) == 0)
                     tele();
                 if (u_searching != 0)
                     dosearch();
@@ -1105,7 +1103,7 @@ int main_loop(void)
                         wait_for_space();
                         msg_state = 2;
                     }
-                    if (u_lifesaved == 0)
+                    if (u_another_chance == 0)
                         done("died");
                     u_hp = rnd(4);
 
@@ -1155,7 +1153,7 @@ int main_loop(void)
                 }
             }
 
-            if (gv_48a0 != 0 && key_pending >= 0)
+            if (u_confused != 0 && key_pending >= 0)
                 flush_dirty();
             if (multi != 0)
                 break;

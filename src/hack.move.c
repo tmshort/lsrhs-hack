@@ -28,10 +28,7 @@
 #define u_trap_turns   gv_4898   /* DS:4898 turns left stuck in a pit / bear trap */
 #define u_trap_is_pit  gv_489a   /* DS:489a 0 = bear trap, 1 = pit (selects the message) */
 #define u_swallowed    gv_489c   /* DS:489c nonzero: you are held/engulfed by u_stuck; moves attack it */
-#define u_confused     gv_48a0   /* DS:48a0 confusion timer flag (potion 'You feel less confused now.') */
-#define u_invisible    gv_48a2   /* DS:48a2 invisibility flag (timer msg 'You are no longer invisible.') */
-#define u_blind        gv_48a4   /* DS:48a4 blindness flag */
-#define u_bold         gv_48ae   /* DS:48ae set with confusion by potion 1; makes a bumped monster get fought */
+
 #define u_lit          gv_4884   /* DS:4884 you carry a light / see in the dark */
 #define u_str          gv_488a   /* DS:488a strength (door-unlock chance) GUESS */
 #define u_dir          gv_48d6   /* DS:48d6 current direction delta (dirs[] units) */
@@ -42,7 +39,7 @@
 #define shop_leave     gv_4772   /* DS:4772 first word of level trailer; set to -1 when leaving unpaid */
 #define last_key       gv_48ce   /* DS:48ce last key typed */
 #define shop_goods     gv_477e   /* DS:477e list of objects the shopkeeper is owed for */
-#define explosion_save gv_48bc   /* DS:48bc selects explosion damage dice (8d8 vs 2d8) GUESS */
+
 /* hack.h swapped these three: option 'passgo' lives at DS:4854, 'take' at DS:4858 (see f5012). */
 #define opt_passgo_real opt_passgo    /* DS:4854 */
 #define opt_take_real   opt_take      /* DS:4858 */
@@ -107,7 +104,6 @@ enum { TR_TRAPDOOR, TR_WATER, TR_SLEEPGAS, TR_BEARTRAP, TR_ARROW, TR_DART, TR_TE
  * ------------------------------------------------------------------------------------------------ */
 /* DS:26b2 -- the command executed last (rhack repeats it while multi != 0) */
 static struct cmd *last_cmd;
-
 
 /* DS:1bc4 -- triangular numbers 1,3,6,10,... used for trap damage dice counts */
 static const int tri[10] = { 1, 3, 6, 10, 15, 21, 28, 36, 45, 55 };
@@ -514,7 +510,7 @@ int domove(void)   /* EXE fa665 */
     mon = mon_at(newpos);
     if (mon != NULL) {
         if (run_mode < 4) {
-            if (u_bold == 0 || moved_flag != 0) {
+            if (u_berserk == 0 || moved_flag != 0) {
                 multi = 0;
             } else {
                 run_mode = 5;
@@ -809,7 +805,7 @@ void room_explode(int ri)   /* EXE fb839 */
                 mon_killed(m);
         }
     }
-    dmg = d(explosion_save == 0 ? 8 : 2, 8);
+    dmg = d(u_fire_cold_res == 0 ? 8 : 2, 8);
     redraw_flags |= 4;
     u_hp -= dmg;
     if (u_hp < 1)

@@ -162,7 +162,7 @@ extern struct timer timers[NTIMER];  /* DS:4780 H 20 timer slots x 10 bytes, sca
 extern unsigned char objknown[20];  /* DS:4de8 1 potion, 2 scroll, 4 wand, 8 ring identified */
 #define objdisc objknown
 extern char *called_potion[18], *called_scroll[18], *called_wand[18], *called_ring[18];  /* DS:4b50,4c6e,4d10,4dc4 names given with 'call' */
-extern int gv_48c0;  /* DS:48c0 ring-effect slot for ring type 13 */
+extern int u_adornment;  /* DS:48c0 ring-effect slot for ring type 13 */
 extern unsigned redraw_flags;  /* DS:4848 M bit flags OR'd by almost every command: 4,8,0x20,0x24,0xcc etc.; d8b5 (bot) runs when nonzero */
 extern int gv_484a;  /* DS:484a L message line state: 0 idle,1 text shown,2 --More-- pending,3 */
 extern int gv_484c;  /* DS:484c L special-level flag (mklev compares with dlevel) */
@@ -207,22 +207,22 @@ extern int gv_4898;  /* DS:4898 L */
 extern int gv_489a;  /* DS:489a L */
 extern int gv_489c;  /* DS:489c L */
 extern int gv_489e;  /* DS:489e L */
-extern int gv_48a0;  /* DS:48a0 L */
-extern int gv_48a2;  /* DS:48a2 L */
-extern int gv_48a4;  /* DS:48a4 L */
-extern int gv_48a6;  /* DS:48a6 L */
-extern int gv_48a8;  /* DS:48a8 L */
-extern int gv_48aa;  /* DS:48aa L */
-extern int gv_48ac;  /* DS:48ac L */
-extern int gv_48ae;  /* DS:48ae L */
-extern int gv_48b0;  /* DS:48b0 L */
-extern int gv_48b2;  /* DS:48b2 L */
-extern int gv_48b4;  /* DS:48b4 L */
-extern int gv_48b6;  /* DS:48b6 L */
-extern int gv_48b8;  /* DS:48b8 L */
-extern int gv_48ba;  /* DS:48ba L */
-extern int gv_48bc;  /* DS:48bc L */
-extern int gv_48be;  /* DS:48be L */
+extern int u_confused;  /* DS:48a0 confusion (timer slot, or -1 permanent) */
+extern int u_invisible;  /* DS:48a2 invisibility (timer slot) */
+extern int u_blind;  /* DS:48a4 blindness (timer slot) */
+extern int u_teleportitis;  /* DS:48a6 ring of teleportation: random teleports (slot 0 of the ring table) */
+extern int u_aggravate;  /* DS:48a8 ring of aggravate monster */
+extern int u_hunger_ring;  /* DS:48aa ring of hunger */
+extern int u_monster_creation;  /* DS:48ac ring of monster creation: halves the random-spawn interval */
+extern int u_berserk;  /* DS:48ae ring of berzerking */
+extern int u_regeneration;  /* DS:48b0 ring of regeneration */
+extern int u_searching;  /* DS:48b2 ring of searching: search every turn */
+extern int u_see_invisible;  /* DS:48b4 ring of see invisible */
+extern int u_stealth;  /* DS:48b6 ring of stealth */
+extern int u_another_chance;  /* DS:48b8 ring of another chance (saves you once) */
+extern int u_poison_res;  /* DS:48ba ring of poison resistance */
+extern int u_fire_cold_res;  /* DS:48bc ring of fire and cold resistance */
+extern int u_magic_prot;  /* DS:48be ring of protection from magic */
 extern int scr_x;  /* DS:48c2 H BIOS cursor column (scr_gotoxy) */
 extern int scr_y;  /* DS:48c4 H BIOS cursor row */
 extern int scr_lasty;  /* DS:48c6 M last cursor row */

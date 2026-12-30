@@ -26,7 +26,7 @@
 /* monst.mb4 */
 #define MB4_MODE_MASK  0x03   /* 1 => wanders randomly in m_move (GUESS: slowed/erratic) */
 #define MB4_SINV       0x04   /* hidden / inert: dochug returns immediately */
-#define MB4_INVIS      0x08   /* invisible (visible only if gv_48b4, see-invisible, is set) */
+#define MB4_INVIS      0x08   /* invisible (visible only if u_see_invisible, see-invisible, is set) */
 #define MB4_CHAM       0x10   /* shape changer: newcham() 1 turn in 6 */
 #define MB4_CANCELLED  0x20   /* no special abilities */
 #define MB4_SHOWN      0x40   /* GUESS: drawn regardless of sight (detected/remembered monster) */
@@ -77,12 +77,7 @@
 
 /* Readable aliases for anonymous globals (meaning inferred from use in monster code) */
 #define u_swallow     gv_489c   /* >0 while swallowed; also the digestion counter */
-#define u_invisible   gv_48a2
-#define u_blind       gv_48a4
-#define u_seeinvis    gv_48b4
-#define u_stealth     gv_48b6
-#define u_aggravate   gv_48a8
-#define u_confuse_etc gv_48ae
+
 #define run_mode      gv_4850   /* >=4: fighting mode ('F'/'k') */
 #define hit_count     gv_1772   /* number of hits landed by the current monster this turn */
 #define hit_flag      gv_1774   /* "previous attack of the list hit" accumulator */
@@ -155,7 +150,6 @@ static int manhattan(pos_t a, pos_t b)            /* EXE f7c55 (inlined) */
     return abs(dx) + abs(dy);
 }
 
-
 static int is_fought(const struct monst *m)
 {
     return m == gv_1c56;
@@ -211,7 +205,7 @@ void mon_display(struct monst *m)
     pos_t p = m->mpos;
 
     if (!(m->mb4 & MB4_SHOWN)) {
-        if ((levl[p].fl & CF_SEEN) && (!(m->mb4 & MB4_INVIS) || u_seeinvis))
+        if ((levl[p].fl & CF_SEEN) && (!(m->mb4 & MB4_INVIS) || u_see_invisible))
             set_glyph(p, m->mdat.mlet);
     } else {
         unsigned char fl = levl[p].fl;
@@ -531,7 +525,7 @@ void dochug(void)
 
         hit_flag = 0;
         hit_count = 0;
-        if (u_confuse_etc == 0 && (run_mode < 4 || !fought))
+        if (u_berserk == 0 && (run_mode < 4 || !fought))
             nomul(0);
 
         do {

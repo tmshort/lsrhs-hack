@@ -217,7 +217,7 @@ static void mon_dump(void)
     struct monst *m;
     if (!init) { const char *n = getenv("HACK_MONLOG"); init = 1; if (n) f = fopen(n, "w"); }
     if (!f) return;
-    fprintf(f, "R%d,%d,%d,%d|", gv_48b0, gv_48b2, gv_48b4, gv_48b6);
+    fprintf(f, "R%d,%d,%d,%d|", u_regeneration, u_searching, u_see_invisible, u_stealth);
     for (m = fmon; m; m = m->nmon)
         fprintf(f, "%d,%d,%c,%02x,%02x,%d;", m->mpos / ROWNO, m->mpos % ROWNO, m->mdat.mlet ? m->mdat.mlet : '?', m->mb4, m->mb5, m->mhp);
     fprintf(f, "\n"); fflush(f);
