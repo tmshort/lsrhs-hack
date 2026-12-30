@@ -25,6 +25,8 @@ levtest
 levtest.dSYM/
 timertest
 timertest.dSYM/
+objtest
+objtest.dSYM/
 obj2/
 obj_fuzz/
 obj_asan/

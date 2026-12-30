@@ -47,6 +47,11 @@ timertest:
 	$(CC) -std=c99 -O1 -g -Wall -Wextra -Isrc -Dmain=game_main -o timertest tools/timertest.c $(addprefix src/,$(addsuffix .c,$(SRCS)))
 	./timertest
 
+# check that the object type names in hack.h are the types the game prints:  make objtest
+objtest:
+	$(CC) -std=c99 -O1 -g -Wall -Wextra -Isrc -Dmain=game_main -o objtest tools/objtest.c $(addprefix src/,$(addsuffix .c,$(SRCS)))
+	./objtest
+
 # build with the HACK_DOSTIME test hook for comparison against HACK.EXE: ./hack_test
 testbin:
 	$(MAKE) OBJDIR=obj_test BIN=hack_test CFLAGS="-std=c99 -O1 -g -Wall -Wextra -DHACK_TESTHOOKS" hack_test
@@ -76,5 +81,5 @@ analyze:
 	@set -e; for f in $(CSRCS); do $(CC) -std=c99 --analyze -Xanalyzer -analyzer-output=text -o /dev/null -Isrc $(DATADIR_DEF) $$f; done
 
 clean:
-	rm -rf obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM
-.PHONY: clean asan play levtest timertest fuzz testbin
+	rm -rf obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM
+.PHONY: clean asan play levtest timertest objtest fuzz testbin
