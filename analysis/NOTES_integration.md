@@ -117,7 +117,7 @@ Known differences that remain:
 test hooks each one used) on `./hack_test` and compares every screen with the screens HACK.EXE produced for the same keys.
 The EXE's screens are generated once (by `dosrun.py`) and cached in `run/golden/`; `--refresh` regenerates them,
 `--quick` runs three short sessions.  Run `make testbin` first, otherwise it tests a stale binary.  All 14 sessions
-(about 11,000 screens, dungeon levels 1 to 14) match.
+(about 10,000 screens, dungeon levels 1 to 14) match.
 
 Defects found and fixed while cleaning up the source (each is its own commit):
 - `rn2` with a negative argument returned 0; the EXE divides by the argument as an unsigned 16-bit word.
