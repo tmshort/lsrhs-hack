@@ -56,6 +56,9 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
   no `#define`, `struct`, `enum` or `typedef` at file scope, no `extern` declarations, and no function or variable
   that is not either declared in a header or `static`.  A file-local function or variable is `static`; a
   `static` function used before its definition gets a forward declaration at the top of the `.c`.
+- Every source file starts with the license identifier, the reconstruction copyright and the attribution to Hack's authors
+  (see License and Credits); a new file gets the same three lines.  `src/save_scalars.h` is generated, so the notice is written
+  by `tools/gen_save_scalars.py`.
 - The Makefile builds with `-Wmissing-prototypes -Wmissing-variable-declarations -Wstrict-prototypes
   -Wold-style-definition -fno-common`, so a violation of the last rule shows up as a warning.
 
