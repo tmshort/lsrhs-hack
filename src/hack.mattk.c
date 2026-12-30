@@ -252,7 +252,7 @@ static int weaken_effect(void)
         if (rn2(2) == 0) {
             pline("You feel weaker!");
             losestr(1);                    /* EXE f29d3: change strength */
-            start_timer(600, TIMER_FN(losestr), -1, NULL, NULL);   /* restore it in 600 turns */
+            start_timer(600, timer_losestr, -1, NULL, NULL);   /* restore it in 600 turns */
         }
     }
     return 0;

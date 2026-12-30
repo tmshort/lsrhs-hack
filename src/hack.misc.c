@@ -112,8 +112,8 @@ static const char *rdstr(int fd)
 static int timer_is_room_bound(const struct timer *t)
 {
     return t->when != 0 && t->fn != NULL
-        && (t->fn == TIMER_FN(room_explode) || t->fn == TIMER_FN(room_boulder)
-            || t->fn == TIMER_FN(room_summon) || t->fn == TIMER_FN(room_slide_walls));
+        && (t->fn == room_explode || t->fn == room_boulder
+            || t->fn == room_summon || t->fn == room_slide_walls);
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -804,12 +804,13 @@ int start_timer(int dur, timer_fn_t fn, intptr_t arg, const char *msg, int *flag
 void make_blind(int n)
 {
     vision_off(u_pos, 0);
-    start_timer(n, TIMER_FN(vision_on), 0, "You can see again.", &u_blind);
+    start_timer(n, timer_vision_on, 0, "You can see again.", &u_blind);
 }
 
 /* EXE f5304: timer callback for a burning lantern/torch/flask of oil. */
-void lamp_tick(struct obj *obj)
+void lamp_tick(intptr_t arg)
 {
+    struct obj *obj = (struct obj *)arg;
     const char *what;
     int age;
 
@@ -841,7 +842,7 @@ void lamp_tick(struct obj *obj)
     if (age < 4 && u_blind == 0)
         pline("Your %s flickers.", what);
     obj->ofl = (unsigned short)((obj->ofl & 0xff) | (age << 8));
-    start_timer(35, TIMER_FN(lamp_tick), (intptr_t)obj, NULL, NULL);
+    start_timer(35, lamp_tick, (intptr_t)obj, NULL, NULL);
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -881,8 +882,8 @@ void poisoned(const char *what)
     case 1: {                                    /* lose strength, regain it later */
         int n = rn1(3, 2);
         losestr(n);
-        start_timer(0x4b0, TIMER_FN(losestr), -1, NULL, NULL);
-        start_timer(0x960, TIMER_FN(losestr), -1, NULL, NULL);
+        start_timer(0x4b0, timer_losestr, -1, NULL, NULL);
+        start_timer(0x960, timer_losestr, -1, NULL, NULL);
         break;
     }
     case 2: {
@@ -892,16 +893,16 @@ void poisoned(const char *what)
         break;
     }
     case 3:
-        start_timer(300, TIMER_FN(losestr), 1, "You feel weaker.", NULL);
-        start_timer(200, TIMER_FN(losestr), 1, "You feel weaker.", NULL);
-        start_timer(100, TIMER_FN(losestr), 1, "You feel weaker.", NULL);
+        start_timer(300, timer_losestr, 1, "You feel weaker.", NULL);
+        start_timer(200, timer_losestr, 1, "You feel weaker.", NULL);
+        start_timer(100, timer_losestr, 1, "You feel weaker.", NULL);
         losestr(1);
         break;
     case 4:                                      /* slow poison */
-        start_timer(0x4b0, TIMER_FN(losestr), 0, NULL, NULL);
-        start_timer(0x49c, TIMER_FN(losestr), 1, "You are dying from slow poison.", NULL);
-        start_timer(600, TIMER_FN(losestr), 1, "You are dying from slow poison.", NULL);
-        start_timer(300, TIMER_FN(losestr), 1, "You feel weaker.", NULL);
+        start_timer(0x4b0, timer_losestr, 0, NULL, NULL);
+        start_timer(0x49c, timer_losestr, 1, "You are dying from slow poison.", NULL);
+        start_timer(600, timer_losestr, 1, "You are dying from slow poison.", NULL);
+        start_timer(300, timer_losestr, 1, "You feel weaker.", NULL);
         losestr(1);
         break;
     case 5:

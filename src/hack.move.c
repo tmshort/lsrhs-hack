@@ -268,17 +268,17 @@ static int enter_door(pos_t newpos, unsigned to_type)
                     pline("This room is painted in strange colors.");
                 break;
             case ROOM_BOMB:
-                start_timer(rn1(20, 10), TIMER_FN(room_explode), room_index(room), 0, 0);
+                start_timer(rn1(20, 10), room_explode, room_index(room), 0, 0);
                 FALLTHROUGH;
             case ROOM_SMELLY:
                 pline("This room smells funny.");
                 break;
             case ROOM_BOULDER:
                 pline("There's something evil here...");
-                start_timer(rn1(10, 10), TIMER_FN(room_boulder), room_index(room), 0, 0);
+                start_timer(rn1(10, 10), room_boulder, room_index(room), 0, 0);
                 break;
             case ROOM_SUMMON:
-                start_timer(10, TIMER_FN(room_summon), room_index(room), 0, 0);
+                start_timer(10, room_summon, room_index(room), 0, 0);
                 break;
             case ROOM_HAPPY:
                 pline("You feel unusually happy.");
@@ -338,7 +338,7 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
     } else if (rtype == ROOM_WALLS) {
         if (from_type == 4)
             u_room->w[ROOM_NDOORS] = 0xffff;
-        start_timer(10, TIMER_FN(room_slide_walls), room_index(u_room), 0, 0);
+        start_timer(10, room_slide_walls, room_index(u_room), 0, 0);
     }
 }
 
@@ -600,8 +600,9 @@ int domove(void)   /* EXE fa665 */
  * ------------------------------------------------------------------------------------------------ */
 
 /* EXE fb492 -- sliding wall room: one wall of the room closes in by one step per call. */
-void room_slide_walls(int ri)   /* EXE fb492 */
+void room_slide_walls(intptr_t arg)   /* EXE fb492 */
 {
+    int ri = (int)arg;
     struct room *room = &rooms[ri];
     pos_t a, b, c, dd;          /* interior corners: (lx+1,ly+1) (lx+1,hy-1) (hx-1,ly+1) (hx-1,hy-1) */
     pos_t start, stop, far_end;
@@ -639,7 +640,7 @@ void room_slide_walls(int ri)   /* EXE fb492 */
     for (; cell_typ(start) == 2 && start != stop; start += adv)
         far_end += adv;
     if (start != stop)
-        start_timer(10, TIMER_FN(room_slide_walls), ri, 0, 0);
+        start_timer(10, room_slide_walls, ri, 0, 0);
 
     for (; start != far_end + step; start += step) {
         unsigned fl = levl[start].fl;
@@ -706,8 +707,9 @@ void room_slide_walls(int ri)   /* EXE fb492 */
 
 /* EXE fb839 -- explosive room: if you are inside carrying a lit amulet-class object, everything
  * in the room is blown up.  The check counts '"' objects with flag 0x40 in your inventory. */
-void room_explode(int ri)   /* EXE fb839 */
+void room_explode(intptr_t arg)   /* EXE fb839 */
 {
+    int ri = (int)arg;
     struct room *room = &rooms[ri];
     struct obj *o;
     struct monst *m, *next;
@@ -741,8 +743,9 @@ void room_explode(int ri)   /* EXE fb839 */
 }
 
 /* EXE fb93c -- boulder room: a boulder flies diagonally from a random corner; timer re-armed. */
-void room_boulder(int ri)   /* EXE fb93c */
+void room_boulder(intptr_t arg)   /* EXE fb93c */
 {
+    int ri = (int)arg;
     struct room *room = &rooms[ri];
     pos_t from = 0;
     int dirn = 0;
@@ -759,19 +762,20 @@ void room_boulder(int ri)   /* EXE fb93c */
     }
     if (u_swallowed == 0)
         buzz(rn2(5), from, dirn, 0x1e);
-    start_timer(rn1(10, 10), TIMER_FN(room_boulder), ri, 0, 0);
+    start_timer(rn1(10, 10), room_boulder, ri, 0, 0);
 }
 
 /* EXE fba2e -- summoning room: a monster appears each time the timer fires. */
-void room_summon(int ri)   /* EXE fba2e */
+void room_summon(intptr_t arg)   /* EXE fba2e */
 {
+    int ri = (int)arg;
     struct room *room = &rooms[ri];
 
     if (u_room != room)
         return;
     pline("You hear a plink.");
     make_random_monster();
-    start_timer(rn1(10, 5), TIMER_FN(room_summon), ri, 0, 0);
+    start_timer(rn1(10, 5), room_summon, ri, 0, 0);
 }
 
 /* ------------------------------------------------------------------------------------------------

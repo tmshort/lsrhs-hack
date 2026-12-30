@@ -984,6 +984,12 @@ int doredraw(void)   /* EXE fd32b */
 
 /* Mark the hero's own cell: seen, glyph 0x01 (the hero) unless u_invisible says otherwise,
  * and refresh the surrounding floor when carrying light.  EXE fd41c */
+void timer_show_you(intptr_t arg)   /* timer callback: show_you() */
+{
+    (void)arg;
+    show_you();
+}
+
 void show_you(void)   /* EXE fd41c */
 {
     pos_t p = u_pos;

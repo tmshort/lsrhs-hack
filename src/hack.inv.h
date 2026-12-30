@@ -28,6 +28,7 @@ void set_glyph(pos_t p, int ch);                 /* 0xd278  set cell glyph + mar
 void mark_cell_dirty(pos_t p);                   /* 0xd28b  flag cell for redraw, grow dirty rect */
 void put_map_char(int x, int y, int ch);         /* 0xd304  draw map glyph at (x, y+1) */
 int doredraw(void);                              /* 0xd32b  'redraw' command */
+void timer_show_you(intptr_t arg);                  /* show_you as a timer callback */
 void show_you(void);                             /* 0xd41c  mark hero cell */
 void newsym(pos_t p);                            /* 0xd4cf  update what the hero sees at p */
 int back_to_glyph(pos_t p);                      /* 0xd5eb  background glyph of a cell */

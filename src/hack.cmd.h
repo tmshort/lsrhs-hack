@@ -48,5 +48,6 @@ int dounpaid(void);               /* 0x2772 'unpaid' */
 int dodrop(struct obj *obj);      /* 0x27a4 'drop' */
 int dooptions(void);              /* 0x297e 'options' */
 int doarmor(void);                /* 0x2998 'armor' */
+void timer_losestr(intptr_t arg);   /* losestr as a timer callback */
 void losestr(int n);              /* 0x29d3: lose n strength (n<0 gain; 0 = slow-poison death) */
 #endif

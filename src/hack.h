@@ -192,8 +192,7 @@ static inline void set_spe(struct obj *o, int v)
 typedef void (*anyfn_t)(void);
 typedef anyfn_t mattk_fn_t;      /* monster hook (int when) or attack effect (void); cast back before calling */
 typedef void (*cellfn)(pos_t);   /* per-cell callback (for_each_cell, prl1) */
-typedef void (*timer_fn_t)(intptr_t);
-#define TIMER_FN(f)  ((timer_fn_t)(anyfn_t)(f))   /* timer callback taking one int-or-pointer arg */
+typedef void (*timer_fn_t)(intptr_t);   /* timer callback: one int-or-pointer argument, so every callback has this exact type */
 typedef int (*cmdfn_t)(struct obj *);             /* command handler: dispatcher passes the chosen object */
 #define CMD_FN(f)    ((anyfn_t)(f))
 struct obj;

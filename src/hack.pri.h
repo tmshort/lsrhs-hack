@@ -33,6 +33,7 @@ void prl1(pos_t p, int delta, cellfn fn);  /* 0xe051: fn(p) + fringe cells for m
 void litroom(void);                      /* 0xe191 */
 void vision_off(pos_t p, int redisplay); /* 0xe207 */
 void lamp_out(void);                     /* 0xe2f9 */
+void timer_vision_on(intptr_t arg);                 /* vision_on as a timer callback */
 void vision_on(void);                    /* 0xe353 */
 void search_cell(pos_t p);               /* 0xe473 */
 void set_cell_lit(pos_t p);              /* 0xe57d */

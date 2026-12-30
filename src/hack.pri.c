@@ -608,6 +608,12 @@ void lamp_out(void)
 }
 
 /* EXE f e353: the player has arrived at u_pos: see by room light / lamp */
+void timer_vision_on(intptr_t arg)   /* timer callback: vision_on() */
+{
+    (void)arg;
+    vision_on();
+}
+
 void vision_on(void)
 {
     pos_t p = u_pos;

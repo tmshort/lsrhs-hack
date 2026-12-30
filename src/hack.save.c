@@ -74,9 +74,9 @@ static char *rstr(void)
 }
 
 /* ---- tables of things that cannot be stored as raw pointers ---- */
-static const anyfn_t timer_fns[] = {
-    NULL, (anyfn_t)vision_on, (anyfn_t)lamp_tick, (anyfn_t)losestr, (anyfn_t)show_you,
-    (anyfn_t)room_explode, (anyfn_t)room_boulder, (anyfn_t)room_summon, (anyfn_t)room_slide_walls,
+static const timer_fn_t timer_fns[] = {      /* the index is what the save file records */
+    NULL, timer_vision_on, lamp_tick, timer_losestr, timer_show_you,
+    room_explode, room_boulder, room_summon, room_slide_walls,
 };
 
 static int obj_index(const struct obj *list, const struct obj *o)   /* 1-based, 0 = not found */
@@ -188,7 +188,7 @@ int port_savegame(void)
             continue;
         }
         for (k = 0; k < ARRAY_LEN(timer_fns); k++)
-            if ((anyfn_t)t->fn == timer_fns[k]) { fnid = (int)k; break; }
+            if (t->fn == timer_fns[k]) { fnid = (int)k; break; }
         if (fnid == 2) {                         /* lamp_tick: arg is a lit lamp in the inventory */
             arg = obj_index(invent, (const struct obj *)t->arg);
             argkind = 1;

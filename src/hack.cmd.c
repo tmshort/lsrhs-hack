@@ -200,7 +200,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
     case 5:
         pline("You turn invisible.");
         show_background(u_pos);
-        start_timer(rn1(40, 70), TIMER_FN(show_you), 0, "You are no longer invisible.",
+        start_timer(rn1(40, 70), timer_show_you, 0, "You are no longer invisible.",
                   &u_invisible);
         break;
     case 6:
@@ -1480,7 +1480,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
                 vision_on();
         }
         o->ofl |= OF_LIT;
-        start_timer(o->otyp == 6 ? rn1(6, 7) : 0x23, TIMER_FN(lamp_tick), (intptr_t)o, NULL, NULL);
+        start_timer(o->otyp == 6 ? rn1(6, 7) : 0x23, lamp_tick, (intptr_t)o, NULL, NULL);
         prinv(o);
         return;
     case 6:                                        /* flask of oil */
@@ -1683,6 +1683,11 @@ int doarmor(void)                                  /* EXE f2998 */
 /* ---------------------------------------------------------------------------------------
  * 0x29d3  lose (n > 0) or gain (n < 0) strength; n == 0 is death by "slow poison"
  * --------------------------------------------------------------------------------------- */
+void timer_losestr(intptr_t arg)                   /* timer callback: losestr((int)arg) */
+{
+    losestr((int)arg);
+}
+
 void losestr(int n)                                /* EXE f29d3 (was losestr) */
 {
     int old;
