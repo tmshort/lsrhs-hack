@@ -63,5 +63,6 @@ Not yet done:
 
 ## Provenance
 Reconstructed from the decompilation of the supplied `HACK.EXE`.  The 1982 source recovered by others
-(Critlist/protoHack and Critlist/fenlason-hack, CC-BY-NC-SA 4.0) was used only for vocabulary.  `analysis/` contains
-images and a decompilation of the EXE; check the licensing of the original program before publishing them.
+(github.com/Critlist/protoHack, github.com/Critlist/fenlason-hack and the upstream github.com/Sustainable-Games/fenlason-hack;
+CC BY-NC-SA 4.0) was used only for vocabulary.  Full references are in the README.  `analysis/` contains images and a
+decompilation of the EXE; check the licensing of the original program before publishing them.

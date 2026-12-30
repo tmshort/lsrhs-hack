@@ -64,10 +64,27 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
 `src/` the game, `data/` help text, `analysis/` decompiler output and notes, `tools/` analysis, test and comparison tools,
 `PLAN.md` status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`.
 
-## Provenance
+## Provenance and references
 
-Written from the decompilation of the supplied `HACK.EXE`.  The 1982 source of Fenlason's original Hack, recovered by others
-(github.com/Critlist/protoHack and github.com/Critlist/fenlason-hack, CC-BY-NC-SA 4.0), was used for vocabulary only; the EXE
-is a much later and much larger program.  Hack was written by Jay Fenlason with Kenny Woodland, Mike Thome and Jon Payne.
-`analysis/` contains data extracted from the EXE and a decompilation of it; check the licensing of the original before
-publishing them.
+This reconstruction was written from the decompilation of the supplied `HACK.EXE`.  The recovered 1982 source of Jay Fenlason's
+original Hack (below) was consulted only for vocabulary, that is for names and the general structure of the program (for
+example `struct monst` and the names in `hack.vars`); the game logic and the data tables were taken from the EXE, which is a
+much later and much larger program than that source.  `analysis/` contains data extracted from the EXE and a decompilation
+of it.
+
+Hack was written by Jay Fenlason with Kenny Woodland, Mike Thome and Jon Payne at Lincoln-Sudbury Regional High School.
+
+Sources I read:
+- https://github.com/Critlist/protoHack: the original 1981-82 Hack restored to run on modern systems.  Its README gives the
+  history: Fenlason's source was long thought lost, and was found in Brian Harvey's preserved backups of the school's PDP-11
+  and published by Dan Stormont.
+- https://github.com/Critlist/fenlason-hack: the original source tree, as submitted for the USENIX 1982-1 tape
+  (K&R C for a PDP-11 running BSD UNIX; CC BY-NC-SA 4.0).
+- https://github.com/Sustainable-Games/fenlason-hack: where protoHack's README says Dan Stormont published the original
+  working tree; https://github.com/Sustainable-Games/snaphack is the Snap!Hack project it was recovered for.
+
+Background I know only from search-result titles and have not read:
+- https://nethackwiki.com/wiki/HACK (Jay Fenlason's Hack)
+- https://homepages.cwi.nl/~aeb/games/hack/hack.html (Andries Brouwer's Hack page)
+- https://linux.com/news/train-life-nethacks-papa (an interview with Fenlason)
+
