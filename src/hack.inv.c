@@ -1043,7 +1043,7 @@ int doredraw(void)   /* EXE fd32b */
         swallowed_screen();
         return 0;
     }
-    port_cls();
+    scr_clear();                       /* EXE ef39: also resets the message-line state */
     for (y = 0; y < ROWNO; y++) {
         for (x = 0; x < COLNO; x++) {
             struct rm *r = &levl[XY2POS(x, y)];

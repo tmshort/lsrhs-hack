@@ -37,3 +37,5 @@ int  getprice(const struct obj *o);      /* 0xed22 was fn_ed22 */
 
 /* compatibility with the old placeholder names (other modules written against funcs.tsv) */
 #endif
+
+void scr_clear(void);   /* EXE ef39: clear the screen and reset the message-line state */

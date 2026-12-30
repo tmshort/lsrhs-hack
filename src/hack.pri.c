@@ -101,7 +101,7 @@ static void scr_clreol(void)
     }
 }
 /* EXE f ef39: clear screen and reset the message-line state */
-static void scr_clear(void)
+void scr_clear(void)
 {
     port_cls();
     scr_x = scr_y = scr_lasty = 0;
