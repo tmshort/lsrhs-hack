@@ -175,7 +175,7 @@ struct monst *bhit(int delta, int range, pos_t *endpos)
 
 /* EXE f2ff5: a ray of type `type` (0 magic missile, 1 fire, 2 sleep, 3 cold, 4 death,
  * 5 lightning) hits monster `mp` */
-void zhitm(struct monst *mp, int type)
+static void zhitm(struct monst *mp, int type)
 {
     unsigned flags;
 

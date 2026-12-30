@@ -9,7 +9,6 @@ int *ring_slot(int otyp);   /* effect slot of ring type 0..13 (timer slot or -1 
 void ringoff_effects(struct obj *ring);                    /* 0x2aa8: side effects of removing a ring */
 struct monst *bhit(int delta, int range, pos_t *endpos);   /* 0x2b8b: trace a missile from the player */
 void buzz(int type, pos_t pos, int delta, int range);      /* 0x2c11: fire a ray (bouncing) */
-void zhitm(struct monst *mp, int type);                    /* 0x2ff5: ray hits a monster */
 void strange_feeling(struct obj *obj);                     /* 0x3127: no-effect potion/scroll */
 void add_nutrition(int nutrition);                         /* 0x31dd: eat: advance hunger clock */
 void obj_uncurse_plus(struct obj *obj);                    /* 0x332d: uncurse, spe+1 (max +4) */
