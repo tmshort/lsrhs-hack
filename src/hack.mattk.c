@@ -66,56 +66,7 @@
 /* NEEDS-GLOBAL: shop_door pos_t DS:4778 (hack.h calls this "shop_door"/monst*, but
  * shopkeeper_hook uses it as a cell position: the shop-door cell). */
 
-/* Floor-object list: the EXE's object list is DS:4608 (hack.h names it `fgold`)
- * and the gold list is DS:4604 (hack.h: `fobj`).  Both list types start with
- * {next, pos}, so these casts are safe whichever way hack.h ends up typed. */
-#define FLOOR_OBJ_HEAD()      (fobj)
-#define SET_FLOOR_OBJ_HEAD(o) (fobj = (o))
-#define GOLD_LIST_HEAD()      ((struct obj *)(void *)fgold)
-
-/* NEEDS-HACK.H: monst.mw1e (EXE +0x1e) is the monster's inventory list head
- * (struct obj *), declared `int` in hack.h; 64-bit pointers do not fit, so (like m5)
- * we use the mon_loot_get/set accessors from proto_m5.h.  All accesses go
- * through these two helpers so only they need changing. */
-static struct obj *minvent_get(struct monst *m) { return (m)->minvent; }   /* m5's side table until hack.h is fixed */
-static void minvent_set(struct monst *m, struct obj *o) { (m)->minvent = o; }
-
 #define PTRCAST(T, x) ((T)(intptr_t)(x))   /* for results of fn_xxxx() still declared int */
-
-/* ------------------------------------------------------------------------ */
-/* thin wrappers around other modules' functions (current names), so a rename
- * elsewhere needs a one-line change here                                      */
-
-static void m6_nomul(int n)               { nomul(n); }                     /* EXE f4bf9 */
-static int  m6_dir_to_you(int n)          { return mon_line_to_you(n); }              /* EXE f4d75: direction (cell delta) if you are within n steps in a straight line, else 0 */
-static int  m6_dist(pos_t a, pos_t b)     { return dist_manhattan(a, b); }           /* EXE f7c55: distance between cells */
-static void m6_teleport_mon(struct monst *m)   { rloc(m); }               /* m5 rloc, EXE f8a26 */
-static void m6_relocate_near(struct monst *m)  { mnexto(m); }               /* m5 mnexto, EXE f8aca */
-static void m6_redisplay(struct monst *m)      { mon_display(m); }               /* m5 mon_display, EXE f8e54 */
-static void m6_wake_display(struct monst *m)   { delmon(m); }               /* m5 delmon, EXE f8ef6 */
-static void m6_erase_glyph(pos_t p)       { show_background(p); }                     /* EXE fd748: erase the monster glyph at a cell */
-static void m6_show_glyph(pos_t p, int ch){ set_glyph(p, ch); }                 /* EXE fd278: draw character at a cell */
-
-/* EXE f88de (m5 names it m_throw(const char *msg), but its parameter is really a RAY TYPE:
- * 0 magic missile, 1 fire, 2 sleep, 3 cold, 4 death, 5 lightning -- index into the DS:0ac8
- * name table used by buzz).  Reimplemented here so the integer argument is correct. */
-static void m6_zap_ray(int type)
-{
-    int dir;
-    pos_t end;
-    struct monst *first;
-
-    if (u_swallowed != 0)
-        return;
-    dir = m6_dir_to_you(8);
-    if (dir != 0) {
-        first = bhit(-dir, 8, &end);
-        if (first == mtmp) {
-            m6_nomul(0);
-            buzz(type, mtmp->mpos, dir, 20);   /* EXE f2c11 */
-        }
-    }
-}
 
 /* the weapon names printed by "Your %s corrodes!" -- DS:3108 pointer table,
  * indexed by obj.otyp for weapons (olet ')') */
@@ -126,15 +77,6 @@ static const char *const weapon_name[14] = {
 
 /* ------------------------------------------------------------------------ */
 /* small helpers                                                              */
-
-static struct monst *m6_m_at(pos_t p)      /* EXE f546(p, fmon) */
-{
-    struct monst *m;
-    for (m = fmon; m; m = m->nmon)
-        if (m->mpos == p)
-            return m;
-    return NULL;
-}
 
 static void set_mode(struct monst *m, int mode)
 {
@@ -169,16 +111,16 @@ static void random_enchant(struct obj *o)  /* ofl = (ofl & 0x3ff) | (rn2(7)-3) <
 
 static void minvent_push(struct monst *m, struct obj *o)
 {
-    o->nobj = minvent_get(m);
-    minvent_set(m, o);
+    o->nobj = m->minvent;
+    m->minvent = o;
 }
 
 /* remove `o` from the monster's inventory chain (EXE f560) */
 static void minvent_remove(struct monst *m, struct obj *o)
 {
-    struct obj *p = minvent_get(m);
+    struct obj *p = m->minvent;
     if (p == o) {
-        minvent_set(m, o->nobj);
+        m->minvent = o->nobj;
         return;
     }
     while (p) {
@@ -231,7 +173,7 @@ int steal_gold_effect(void)
                 u_score_hi = (int)(score >> 16);
             }
             redraw_flags |= REDRAW_GOLD;
-            m6_teleport_mon(mtmp);
+            rloc(mtmp);
             set_mode(mtmp, MODE_FLEE);
             pline("Your purse feels lighter.");
         }
@@ -261,7 +203,7 @@ int acid_blob_hook(int when)
         monnam("You are splashed by %s%s's acid!", mtmp);
         if (run_mode == 4 && u_hp < (u_hpmax >> 2)) {
             pline("You are losing!");
-            m6_nomul(0);
+            nomul(0);
         }
     }
     if (rn2(6) == 0 && uwep != NULL && uwep->olet == ')' && OBJ_LOW6(uwep) == 1) {
@@ -283,7 +225,7 @@ int evil_eye_hook(int when)
         if ((LEVL(mtmp->mpos).fl & CELL_FL_20) != 0 && multi >= 0 && u_magic_prot == 0) {
             if (rn2(3) == 0) {
                 monnam("You are frozen by %s%ss gaze!", mtmp);
-                m6_nomul(-rn1(10, 5));
+                nomul(-rn1(10, 5));
             }
         }
     }
@@ -296,7 +238,7 @@ int purr_paralyze_effect(void)
     if (multi >= 0) {
         if (rn2(3) == 0) {
             monnam("%s%s's purr paralyzes you!", mtmp);
-            m6_nomul(-rn1(10, 4));
+            nomul(-rn1(10, 4));
         }
     }
     return 0;
@@ -320,11 +262,11 @@ int yellow_light_effect(void)
     if ((LEVL(mtmp->mpos).fl & CELL_FL_20) == 0) {
         pline("You hear a funny popping noise.");
     } else {
-        m6_erase_glyph(mtmp->mpos);
+        show_background(mtmp->mpos);
         pline("A yellow flash blinds you!");
         make_blind(d(4, 12));                 /* EXE f4fcf: start the blindness timer */
     }
-    m6_wake_display(mtmp);
+    delmon(mtmp);
     return 0;
 }
 
@@ -347,7 +289,7 @@ int steal_object_effect(void)
     if (invent != NULL) {
         if (rn2(3) != 0) {
             steal();
-            m6_teleport_mon(mtmp);
+            rloc(mtmp);
             set_mode(mtmp, MODE_FLEE);
         }
     }
@@ -361,7 +303,7 @@ int stalactoid_hook(int when)
 
     if (when == 2) {
         mtmp->mb4 |= (MB4_HIDING | MB4_INVIS);
-        m6_teleport_mon(mtmp);
+        rloc(mtmp);
     } else if (when == 1) {
         ac = u_ac;
         if (rnd(20) < 15 - ac
@@ -377,7 +319,7 @@ int stalactoid_hook(int when)
         }
         mtmp->mb4 &= ~(MB4_HIDING | MB4_INVIS);
         mtmp->mdat.mflags &= (unsigned short)~MF_BUMP_HOOK;
-        m6_redisplay(mtmp);
+        mon_display(mtmp);
     }
     return 0;
 }
@@ -413,7 +355,7 @@ int blob_split_hook(int when)
     clone->mdat.mhd = (short)hd;
     mtmp->mdat.mhd = (short)(hd / 2);
     clone->mdat.mhd = (short)(clone->mdat.mhd / 2);
-    m6_relocate_near(clone);
+    mnexto(clone);
     return 0;
 }
 
@@ -466,7 +408,7 @@ int cockatrice_touch_effect(void)
                 start_timer(d(3, 3), NULL, 0, "You slow down.", &u_fast);
                 break;
             case 1:
-                m6_nomul(-d(4, 2));
+                nomul(-d(4, 2));
                 break;
             case 0:
                 start_timer(d(4, 4), NULL, 0, "You feel less confused now.", &u_confused);
@@ -488,20 +430,20 @@ int ghost_hook(int when)
             mtmp->mb4 |= MB4_INVIS;
             p = mtmp->mpos;
             if (levl[p].scrsym == (unsigned char)mtmp->mdat.mlet)
-                m6_erase_glyph(p);
-            m6_redisplay(mtmp);
+                show_background(p);
+            mon_display(mtmp);
         }
     } else {
         if (rn2(2) != 0) {
             mtmp->mb4 &= (unsigned char)~MB4_INVIS;
             if ((LEVL(mtmp->mpos).fl & CELL_FL_20) != 0)
-                m6_show_glyph(mtmp->mpos, mtmp->mdat.mlet);
+                set_glyph(mtmp->mpos, mtmp->mdat.mlet);
         }
     }
     if (rn2(7) == 0 && u_magic_prot == 0) {
-        if (m6_dist(u_pos, mtmp->mpos) < 4 && multi >= 0) {
+        if (dist_manhattan(u_pos, mtmp->mpos) < 4 && multi >= 0) {
             monnam("%s%s's moans have paralyzed you!", mtmp);
-            m6_nomul(-10);
+            nomul(-10);
             return 0;
         }
     }
@@ -513,7 +455,7 @@ int touch_paralyze_effect(void)
 {
     if (rn2(6) == 0 && u_magic_prot == 0 && multi >= 0) {
         monnam("%s%s's touch has paralyzed you!", mtmp);
-        m6_nomul(-d(3, 6));
+        nomul(-d(3, 6));
         return 0;
     }
     return 0;
@@ -557,7 +499,7 @@ int ice_ball_explode_effect(void)
     u_hp -= dmg;
     if (u_hp < 1)
         killer = mtmp->mdat.mname;
-    m6_wake_display(mtmp);
+    delmon(mtmp);
     return 0;
 }
 
@@ -604,13 +546,13 @@ int teleporter_hook(int when)
     if (rn2(10) != 0)
         return 0;
     if (rn2(4) != 0) {
-        m6_teleport_mon(mtmp);
+        rloc(mtmp);
         return 0;
     }
     oldpos = mtmp->mpos;
-    m6_relocate_near(mtmp);
+    mnexto(mtmp);
     if (levl[oldpos].scrsym == (unsigned char)mtmp->mdat.mlet)
-        m6_erase_glyph(oldpos);
+        show_background(oldpos);
     return 0;
 }
 
@@ -634,7 +576,7 @@ int mimic_hook(int when)
         mtmp->mb4 &= ~(MB4_HIDING | MB4_INVIS);
         mtmp->mdat.mflags &= (unsigned short)~MF_BUMP_HOOK;
         u_stuck = mtmp;
-        m6_redisplay(mtmp);
+        mon_display(mtmp);
     }
     return 0;
 }
@@ -644,7 +586,7 @@ int xerp_hook(int when)
 {
     (void)when;
     if (rn2(3) != 0)
-        m6_zap_ray(0);                       /* EXE f88de: monster breath/zap, ray type 0 */
+        m_throw(0);                       /* EXE f88de: monster breath/zap, ray type 0 */
     return 0;
 }
 
@@ -663,11 +605,11 @@ int phase_shifter_hook(int when)
             b4 = mtmp->mb4;
             mtmp->mb4 |= MB4_INVIS;
             if ((b4 & MB4_X40) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CELL_FL_20) != 0)
-                m6_erase_glyph(p);
+                show_background(p);
         } else {
             mtmp->mb4 = (unsigned char)(b4 & ~MB4_INVIS);
             if ((LEVL(p).fl & CELL_FL_20) != 0)
-                m6_show_glyph(p, mtmp->mdat.mlet);
+                set_glyph(p, mtmp->mdat.mlet);
         }
     }
     return 0;
@@ -683,7 +625,7 @@ int vampire_hook(int when)
             return 0;
         mtmp->data = &mon_extra[0];        /* vampire bat template, DS:2632 */
         mtmp->mdat = mon_extra[0];
-        m6_redisplay(mtmp);
+        mon_display(mtmp);
     }
     return 0;
 }
@@ -720,7 +662,7 @@ int dragon_hook(int when)
         mtmp->orig_hp = 0x50;
     } else if (when == 0) {
         if (rn2(2) != 0)
-            m6_zap_ray(1);
+            m_throw(1);
     }
     return 0;
 }
@@ -738,11 +680,11 @@ int energar_hook(int when)
             u_hp -= dmg;
             if (u_hp < 1)
                 killer = mtmp->mdat.mname;
-            m6_nomul(0);
+            nomul(0);
         }
     } else if (when == 0) {
         if (rn2(4) != 0)
-            m6_zap_ray(5);
+            m_throw(5);
     }
     return 0;
 }
@@ -752,7 +694,7 @@ int shock_paralyze_effect(void)
 {
     if (rn2(3) != 0) {
         monnam("%s%s's shocks have paralyzed you!", mtmp);
-        m6_nomul(-rn1(10, 4));
+        nomul(-rn1(10, 4));
     }
     return 0;
 }
@@ -764,7 +706,7 @@ int floor_fiend_hook(int when)
         youswld("%s%s crushes you!", 20 - u_ac, 5);
     } else if (when == 2) {
         mtmp->mb4 |= (MB4_HIDING | MB4_INVIS);
-        m6_teleport_mon(mtmp);
+        rloc(mtmp);
     } else if (when == 1) {
         engulf_you();
     }
@@ -785,29 +727,29 @@ int argus_hook(int when)
 
     if (when == 2) {
         mkobj('*');                      /* EXE fcdee: make an object of class '*' on the floor list */
-        first = FLOOR_OBJ_HEAD();          /* move that new object into the monster's pack */
+        first = fobj;          /* move that new object into the monster's pack */
         {
-            struct obj *oldinv = minvent_get(mtmp);
+            struct obj *oldinv = mtmp->minvent;
             struct obj *next = first->nobj;
-            minvent_set(mtmp, first);
+            mtmp->minvent = first;
             first->nobj = oldinv;
-            SET_FLOOR_OBJ_HEAD(next);
+            fobj = next;
         }
         set_mode(mtmp, MODE_FLEE);
     } else if (when == 0) {
         if ((mtmp->mb5 & MB5_MODE_MASK) != MODE_FLEE)
             set_mode(mtmp, MODE_FLEE);
-        if (m6_dir_to_you(4) != 0) {
+        if (mon_line_to_you(4) != 0) {
             if (rn2(10) == 0) {
                 monnam("%s%s plays its flute and puts you to sleep.", mtmp);
-                m6_nomul(rn1(20, 20));     /* sic: positive count in the EXE */
-                m6_teleport_mon(mtmp);
+                nomul(rn1(20, 20));     /* sic: positive count in the EXE */
+                rloc(mtmp);
                 return 0;
             }
         }
         if (mtmp->mhp < (mtmp->orig_hp >> 1)) {
-            if (m6_dir_to_you(2) != 0) {
-                m6_teleport_mon(mtmp);
+            if (mon_line_to_you(2) != 0) {
+                rloc(mtmp);
                 return 0;
             }
         }
@@ -859,7 +801,7 @@ int vampire_bat_hook(int when)
             return 0;
         mtmp->data = &mon[6][2];           /* vampire template, DS:2566 */
         mtmp->mdat = mon[6][2];
-        m6_redisplay(mtmp);
+        mon_display(mtmp);
     }
     return 0;
 }
@@ -892,13 +834,13 @@ int shopkeeper_hook(int when)
             if (((mtmp->mb5 & MB5_KIND_MASK) >> 2) != 0)
                 return 0;
             if (rn2(3) != 0)
-                m6_zap_ray(4);
+                m_throw(4);
             maybe_summon_clone();
             if (rn2(3) == 0) {
                 p = mtmp->mpos;
-                m6_relocate_near(mtmp);
+                mnexto(mtmp);
                 if (levl[p].scrsym == (unsigned char)mtmp->mdat.mlet)
-                    m6_erase_glyph(p);
+                    show_background(p);
             }
         }
         return 0;
@@ -929,7 +871,7 @@ int guard_hook(int when)
         archer_hook(2);
     } else if (when == 0) {
         if (rn2(5) == 0)
-            m6_zap_ray(0);
+            m_throw(0);
         else
             archer_hook(0);
     }
@@ -970,20 +912,20 @@ static void archer_hook(int when)
             random_enchant(o);
         minvent_push(mtmp, o);
     } else if (when == 0) {
-        if (m6_dir_to_you(1) != 0)
+        if (mon_line_to_you(1) != 0)
             return;                        /* adjacent: melee instead */
-        dir = m6_dir_to_you(10);
+        dir = mon_line_to_you(10);
         if (dir == 0)
             return;
         first = bhit(-dir, 10, &scanend);
         if (mtmp != first)
             return;
-        for (bow = minvent_get(mtmp); bow != NULL; bow = bow->nobj)
+        for (bow = mtmp->minvent; bow != NULL; bow = bow->nobj)
             if (bow->olet == ')' && bow->otyp == 11)
                 break;
         if (bow == NULL)
             return;
-        for (arrows = minvent_get(mtmp); arrows != NULL; arrows = arrows->nobj)
+        for (arrows = mtmp->minvent; arrows != NULL; arrows = arrows->nobj)
             if (arrows->olet == ')' && arrows->otyp == 0)
                 break;
         if (arrows == NULL)
@@ -992,14 +934,14 @@ static void archer_hook(int when)
             arrows = PTRCAST(struct obj *, splitobj(arrows));   /* EXE f5222: split one arrow off the stack */
         minvent_remove(mtmp, arrows);
         spe = obj_spe(bow) + obj_spe(arrows);
-        m6_nomul(0);
+        nomul(0);
         tlev = spe + mtmp->mdat.mhd;
         hit = mhitu_roll(tlev, spe + rnd(6), 0);   /* EXE f3d9e: does the missile hit you? (applies damage) */
         if (hit == 0) {
             monnam("%s%s's arrow missed you.", mtmp);
             addobj(arrows, &fobj, u_pos);     /* arrow lands on the floor list at your feet */
             if (u_invisible != 0)
-                m6_show_glyph(u_pos, arrows->olet);
+                set_glyph(u_pos, arrows->olet);
         } else {
             monnam("%s%s shot you!", mtmp);
             if (u_hp < 1)
@@ -1023,12 +965,12 @@ static void give_random_object(void)
     struct obj *oldinv, *first, *next;
 
     mkobj(0);                            /* EXE fcdee: create an object; it is linked at the head of the floor list */
-    oldinv = minvent_get(mtmp);
-    first = FLOOR_OBJ_HEAD();
-    minvent_set(mtmp, first);
+    oldinv = mtmp->minvent;
+    first = fobj;
+    mtmp->minvent = first;
     next = first->nobj;
     first->nobj = oldinv;
-    SET_FLOOR_OBJ_HEAD(next);
+    fobj = next;
 }
 
 /* EXE fa4a7: 1 in 10 (and you are within 3): spawn a copy of this monster
@@ -1036,10 +978,10 @@ static void give_random_object(void)
 static void maybe_summon_clone(void)
 {
     if (rn2(10) == 0) {
-        if (m6_dir_to_you(3) != 0) {
+        if (mon_line_to_you(3) != 0) {
             set_mode(mtmp, MODE_DORMANT);
             makemon(mtmp->data);
-            m6_relocate_near(fmon);
+            mnexto(fmon);
         }
     }
 }
@@ -1051,7 +993,7 @@ static void place_hidden_mimic(int force_door)
     struct room *rm;
     int *first, *dp, *scan_end;
     int count, idx;
-    struct obj *g;
+    struct gen *g;
 
     if (xdnstair != 0 && (force_door != 0 || rn2(2) != 0)) {
         rm = &rooms[rn2(nroom)];
@@ -1066,14 +1008,14 @@ static void place_hidden_mimic(int force_door)
             idx = rn2((int)(dp - first));   /* never selects the last door (as in the EXE) */
             dp = first + idx;
         }
-        if (m6_m_at((pos_t)*dp) == NULL)
+        if (mon_at((pos_t)*dp) == NULL)
             mtmp->mpos = (pos_t)*dp;
         else
             place_hidden_mimic(0);
         return;
     }
     count = 0;
-    for (g = GOLD_LIST_HEAD(); g != NULL; g = g->nobj)
+    for (g = fgold; g != NULL; g = g->ngen)
         count++;
     if (count == 0) {
         if (xdnstair != 0)
@@ -1081,11 +1023,11 @@ static void place_hidden_mimic(int force_door)
         return;
     }
     count = rn2(count);
-    g = GOLD_LIST_HEAD();
+    g = fgold;
     for (; g != NULL && count != 0; count--)
-        g = g->nobj;
-    if (m6_m_at(g->opos) == NULL) {
-        mtmp->mpos = g->opos;
+        g = g->ngen;
+    if (mon_at(g->gpos) == NULL) {
+        mtmp->mpos = g->gpos;
         return;
     }
     place_hidden_mimic(0);
