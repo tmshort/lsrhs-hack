@@ -115,12 +115,6 @@ static int monster_speed(const struct monst *m)   /* word at monst+0xb */
     return m->mdat.m5 | (m->mdat.m6 << 8);
 }
 
-static int manhattan(pos_t a, pos_t b)            /* EXE f7c55 (inlined) */
-{
-    int dx = POS_X(a) - POS_X(b), dy = POS_Y(a) - POS_Y(b);
-    return abs(dx) + abs(dy);
-}
-
 static int is_fought(const struct monst *m)
 {
     return m == fight_target;
@@ -227,7 +221,7 @@ static int door_goals(const struct room *r, pos_t from, struct cand *out)
 
     for (i = 0; i < 6 && r->w[i] != 0; i++) {
         if (CF_TYPE(r->w[i]) != CT_SDOOR) {
-            out[n].dist = manhattan(r->w[i], from);
+            out[n].dist = dist_manhattan(r->w[i], from);
             out[n].pos = r->w[i];
             n++;
         }
@@ -260,7 +254,7 @@ pos_t m_goal(void)
             for (k = 0; k < NDIR; k++) {
                 q = mpos + dirs[k];
                 if (m_cellcheck(q) == 0) {
-                    list[n].dist = manhattan(q, u_pos);
+                    list[n].dist = dist_manhattan(q, u_pos);
                     list[n].pos = q;
                     n++;
                 }
@@ -350,7 +344,7 @@ static int m_move(void)
             r = m_cellcheck(omp + delta);
             if (r == 0 || (r == 2 && rn2(0x18 - m->mdat.mhd) == 0)) {
                 list[n].pos = delta;
-                list[n].dist = manhattan(omp + delta, goal);
+                list[n].dist = dist_manhattan(omp + delta, goal);
                 n++;
             }
         }
