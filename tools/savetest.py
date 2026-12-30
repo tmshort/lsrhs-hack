@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Save/restore round trip: play, save with S, restart (restores), compare status lines, keep playing."""
 import os, pty, sys, time, select, re, shutil, signal, random
+import pyte   # needs the tools virtualenv: .venv/bin/python tools/savetest.py
 binp = sys.argv[1] if len(sys.argv) > 1 else "./hack"
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 d = os.getcwd() + "/run/save_%d" % seed
@@ -36,12 +37,14 @@ def session(keys, wait_exit=False, nrand=0):
         status = st if p else "alive"
     if status == "alive":
         os.kill(pid, signal.SIGKILL); os.waitpid(pid, 0)
-    txt = re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", out).decode("latin1")
-    return txt, status
+    return out, status
 
-def last_status(txt):
-    m = re.findall(r"Level \d+\s+Gold \d+\s+Hp\s+\d+\(\d+\)\s+Ac\s+-?\d+\s+Str\s+\d+\s+Exp\s+\d+/\d+", txt)
-    return m[-1] if m else None
+def last_status(raw):
+    """The status line as it is on the screen: bot() redraws only the fields that changed, so the last
+    complete line in the byte stream can be stale.  Render the stream with a terminal emulator instead."""
+    scr = pyte.Screen(80, 25); pyte.ByteStream(scr).feed(raw)
+    m = re.search(r"Level \d+\s+Gold \d+\s+Hp\s+-?\d+\(\d+\)\s+Ac\s+-?\d+\s+Str\s+\d+\s+Exp\s+\d+/\d+", scr.display[24])
+    return m.group(0) if m else None
 
 t1, s1 = session(["Q\r"], nrand=40)
 st1 = last_status(t1)
@@ -65,12 +68,25 @@ def drain(t=0.1):
         if not x: return
         out += x
 drain(0.5)
+def send(b):
+    try:
+        os.write(fd, b); return True
+    except OSError:
+        return False
 os.write(fd, b"Q\r"); drain(0.5)
 random.seed(seed)
 for _ in range(30):
-    os.write(fd, random.choice("hjklyubn").encode()); drain(0.02)
-before = last_status(re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", out).decode("latin1"))
-os.write(fd, b"S"); drain(0.8)
+    if not send(random.choice("hjklyubn").encode()): break
+    drain(0.02)
+drain(0.5)                       # let the game finish the last move
+for _ in range(5):               # clear a pending --More--
+    shown = pyte.Screen(80, 25); pyte.ByteStream(shown).feed(out)
+    if "--More--" not in shown.display[0]: break
+    send(b" "); drain(0.3)
+before = last_status(out)
+if not send(b"S"):
+    sys.exit("SKIP: the game ended before it could be saved")
+drain(0.8)
 time.sleep(0.3); drain(0.3)
 p, st = os.waitpid(pid, os.WNOHANG)
 files = sorted(os.listdir(d))
