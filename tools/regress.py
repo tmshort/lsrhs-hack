@@ -27,7 +27,7 @@ def sessions():
     return out
 
 def keys_of(s):
-    return open(os.path.join(root, 'tools/sessions', s['name'] + '.keys')).read().strip()
+    return open(os.path.join(root, 'tools/sessions', s['name'] + '.keys')).read().rstrip('\r\n')   # keys may end in spaces
 
 def golden(s, refresh):
     g = os.path.join(root, 'run/golden', s['name'] + '.json')

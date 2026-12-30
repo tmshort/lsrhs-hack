@@ -18,3 +18,5 @@ r11         21:10:20.30   0     0    0
 r41         10:00:00.00   0     0    0
 r44         07:07:07.07   0     0    0
 r33         12:34:56.78   0     0    0
+# The help screen (the '?' command, paged with spaces): reads data/moves
+help        12:00:00.00   0     0    0
