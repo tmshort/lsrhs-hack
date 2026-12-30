@@ -961,14 +961,14 @@ int doredraw(struct obj *unused_obj UNUSED)   /* EXE fd32b */
                     put_map_char(x, y, r->scrsym);
             } else {
                 int ch;
-                r->fl &= 0xbf;
+                r->fl &= BITS_NOT(CF_NEW);
                 ch = r->scrsym;
                 put_map_char(x, y, ch);
                 if (ch == ' ') {
-                    r->fl &= 0xf7;
+                    r->fl &= BITS_NOT(CF_SEEN);
                     r->scrsym = (unsigned char)back_to_glyph(XY2POS(x, y));
                 } else {
-                    r->fl |= 8;
+                    r->fl |= CF_SEEN;
                 }
             }
         }
@@ -1121,13 +1121,13 @@ void flush_dirty(void)   /* EXE fd7cb */
         for (x = x0; x <= dirty_hx; x++) {
             struct rm *r = &levl[XY2POS(x, y)];
             if (r->fl & CF_NEW) {
-                r->fl &= 0xbf;
+                r->fl &= BITS_NOT(CF_NEW);
                 put_map_char(x, y, r->scrsym);
                 if (r->scrsym == ' ') {
-                    r->fl &= 0xd7;        /* clears 0x20 and 0x08 (EXE leaves the earlier 0xdf store dead) */
+                    r->fl &= BITS_NOT(CF_CANSEE | CF_SEEN);   /* (the EXE leaves an earlier store of ~CF_CANSEE dead) */
                     r->scrsym = (unsigned char)back_to_glyph(XY2POS(x, y));
                 } else {
-                    r->fl |= 8;
+                    r->fl |= CF_SEEN;
                 }
             }
         }

@@ -541,7 +541,7 @@ static void c_fix_new(pos_t p)
     if ((c->fl & CF_NEW) == 0)
         return;
     if (c->scrsym == ' ') {
-        c->fl &= 0x97;
+        c->fl &= BITS_NOT(CF_NEW | CF_CANSEE | CF_SEEN);
         c->scrsym = (unsigned char)back_to_glyph(p);
     } else {
         c->fl &= (unsigned char)BITS_NOT(CF_NEW);
