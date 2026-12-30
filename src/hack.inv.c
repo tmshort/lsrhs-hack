@@ -114,12 +114,6 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
  * Small local helpers (EXE library routines)
  * ---------------------------------------------------------------------------------- */
 
-/* cell type bits at levl[p].fl & 7, 0 outside the map */
-static int cell_typ(pos_t p)
-{
-    return (p >= 0 && p < NCELLS) ? (levl[p].fl & 7) : 0;
-}
-
 /* ------------------------------------------------------------------------------------
  * getdir  EXE fbbda
  * ---------------------------------------------------------------------------------- */

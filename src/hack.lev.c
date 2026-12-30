@@ -99,7 +99,7 @@ static const int dir4[4] = { 1, -1, ROWNO, -ROWNO };
 static int in_levl(int idx) { return idx >= 0 && idx < NCELLS; }
 
 /* cell type with out-of-range cells handled the way the EXE saw them (EXE read raw DS memory) */
-static int cell_typ(int idx)
+static int cell_typ_exe(int idx)
 {
     if (idx >= 0 && idx < NCELLS)
         return levl[idx].fl & 7;
@@ -339,7 +339,7 @@ int create_room(int lowx, int hix, int lowy, int hiy)
     /* every cell x in lowx-2..hix+2, y in lowy-2..hiy+3 must be stone */
     for (x = lowx - 2; x <= hix + 2; x++)
         for (y = lowy - 2; y <= hiy + 3; y++)
-            if (cell_typ(x * ROWNO + y) != CT_STONE)
+            if (cell_typ_exe(x * ROWNO + y) != CT_STONE)
                 return 0;
 
     if (dlevel / 2 < rn2(14)) {     /* (dlevel >> 1) < rn2(14): lit room, walls included */
@@ -486,7 +486,7 @@ pos_t dig_corridor(struct room *a, struct room *b)
             make_corr(p);
             first = 0;
             for (k = 0; k < 4; k++)
-                if (cell_typ(p + dir4[k]) > 2)
+                if (cell_typ_exe(p + dir4[k]) > 2)
                     nbr++;
             if (nbr > 1)
                 return p;
@@ -495,12 +495,12 @@ pos_t dig_corridor(struct room *a, struct room *b)
         case CT_CORNER:
             /* ran into a room corner: slip round it along the wall */
             if (dx == 0) {
-                if (cell_typ(p + dy + ROWNO) == CT_ROOM)
+                if (cell_typ_exe(p + dy + ROWNO) == CT_ROOM)
                     p += ROWNO - dy;
                 else
                     p += -ROWNO - dy;
             } else {
-                if (cell_typ(p + dx * ROWNO + 1) == CT_ROOM)
+                if (cell_typ_exe(p + dx * ROWNO + 1) == CT_ROOM)
                     p += -dx * ROWNO + 1;
                 else
                     p += -dx * ROWNO - 1;
@@ -677,11 +677,11 @@ void mkshop(void)
 
     first = XY2POS(r->lx + 1, r->ly + 1);       /* top-left floor cell */
     last = XY2POS(r->hx - 1, r->hy - 1);        /* bottom-right floor cell */
-    if (cell_typ(door + ROWNO) == CT_ROOM)
+    if (cell_typ_exe(door + ROWNO) == CT_ROOM)
         first += ROWNO;             /* door in the left wall: keep the entrance column free */
-    else if (cell_typ(door - ROWNO) == CT_ROOM)
+    else if (cell_typ_exe(door - ROWNO) == CT_ROOM)
         last -= ROWNO;              /* door in the right wall */
-    else if (cell_typ(door + 1) == CT_ROOM)
+    else if (cell_typ_exe(door + 1) == CT_ROOM)
         first += 1;                 /* door in the top wall */
     else
         last -= 1;                  /* door in the bottom wall */

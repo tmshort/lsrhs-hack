@@ -124,15 +124,6 @@ static const char *const getobj_classes[10] = {
     0, "-", "+", "]", "%", "!", "?", "(", "/", "=/?!"
 };
 
-/* bounds-safe reads of the flag/glyph bytes (the EXE read whatever lay in DS) */
-static unsigned cell_fl(pos_t p)
-{
-    return (p >= 0 && p < NCELLS) ? levl[p].fl : 0;
-}
-static unsigned cell_ch(pos_t p)
-{
-    return (p >= 0 && p < NCELLS) ? levl[p].scrsym : 0;
-}
 #define CTYPE(p) (cell_fl(p) & 7)
 
 #define obj_at(p)       ((struct obj *)find_by_pos((p), floor_list))        /* floor objects (DS:4608 list) */

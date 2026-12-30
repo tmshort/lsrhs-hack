@@ -71,7 +71,7 @@
 #define MON_FLAGS(m)    ((m)->mdat.mflags)
 
 /* cell flag byte (levl[].fl) */
-#define CELL_TYPE(p)    (cell_flags(p) & 7)  /* <5: wall/rock, >=5: open */
+#define CELL_TYPE(p)    (cell_fl(p) & 7)  /* <5: wall/rock, >=5: open */
 #define CELL_OPEN_MIN   5
 #define CELL_SEEN       0x08    /* scrsym is the remembered glyph */
 #define CELL_LIT        0x20    /* visible (monster / object can be seen) */
@@ -106,13 +106,6 @@ static const unsigned char scroll_vanish_tab[18] = { 7, 9, 1, 1, 6, 9, 6, 6, 6, 
 /* CP437 line-drawing glyphs used for ray symbols */
 #define RAY_VERT  0xb3
 #define RAY_HORIZ 0xc4
-
-static int cell_flags(pos_t p)
-{
-    if (p < 0 || p >= NCELLS)   /* the EXE would read neighbouring memory */
-        return 0;
-    return levl[p].fl;
-}
 
 static void obj_set_count(struct obj *o, int n)
 {
@@ -356,7 +349,7 @@ void buzz(int type, pos_t pos, int delta, int range)
             if (ntrail < 64) {
                 trail[ntrail].x = cx;
                 trail[ntrail].y = cy;
-                trail[ntrail].ch = (cell_flags(pos) & CELL_SEEN) ? levl[pos].scrsym : ' ';
+                trail[ntrail].ch = (cell_fl(pos) & CELL_SEEN) ? levl[pos].scrsym : ' ';
                 ntrail++;
             }
             if (CELL_TYPE(pos) >= CELL_OPEN_MIN)
@@ -364,7 +357,7 @@ void buzz(int type, pos_t pos, int delta, int range)
             break;
         }
         /* hit a wall: bounce */
-        if (cell_flags(pos) & CELL_LIT)
+        if (cell_fl(pos) & CELL_LIT)
             pline("The %s bounces!", ray_name[type]);
         adelta = delta < 0 ? -delta : delta;
         switch (adelta) {
@@ -741,7 +734,7 @@ void attack(struct monst *mp, struct obj *weapon)
     if (u_confuse_touch != 0 && (mp->mb4 & MB4_CONF_MASK) != MB4_CONFUSED) {
         if (--u_confuse_touch == 0)
             pline("Your hands stop glowing blue.");
-        if (cell_flags(mp->mpos) & CELL_LIT)
+        if (cell_fl(mp->mpos) & CELL_LIT)
             pline("The %s seems confused.", MON_NAME(mp));
         mp->mb4 = (unsigned char)((mp->mb4 & ~MB4_CONF_MASK) | MB4_CONFUSED);
     }
@@ -823,7 +816,7 @@ void killed(struct monst *mp)
 /* EXE f3d28: "The <weapon> hits it." / "... hits the <monster>." */
 void hit_msg(const char *what, struct monst *mp)
 {
-    if (!(cell_flags(mp->mpos) & CELL_LIT))
+    if (!(cell_fl(mp->mpos) & CELL_LIT))
         pline("The %s hits it.", what);
     else
         pline("The %s hits the %s.", what, MON_NAME(mp));
@@ -832,7 +825,7 @@ void hit_msg(const char *what, struct monst *mp)
 /* EXE f3d63: "The <weapon> misses it." / "... misses the <monster>." */
 void miss_msg(const char *what, struct monst *mp)
 {
-    if (!(cell_flags(mp->mpos) & CELL_LIT))
+    if (!(cell_fl(mp->mpos) & CELL_LIT))
         pline("The %s misses it.", what);
     else
         pline("The %s misses the %s.", what, MON_NAME(mp));
@@ -932,7 +925,7 @@ int dothrow(struct obj *obj)
             return 0;
         }
         addobj(obj, floor_objs(), endpos);
-        if (!(cell_flags(endpos) & CELL_LIT) || endpos == u_pos)
+        if (!(cell_fl(endpos) & CELL_LIT) || endpos == u_pos)
             levl[endpos].fl |= CELL_REDRAW;
         else
             show_background(endpos);

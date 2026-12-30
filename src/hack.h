@@ -146,6 +146,13 @@ extern int gv_3668;  /* DS:3668 L */
 extern int gv_366a;  /* DS:366a L */
 extern int gv_366c;  /* DS:366c L */
 extern struct rm levl[NCELLS];  /* DS:379e H 80x23 cells x 2 bytes (DS:379e..45fe); pos = cell pointer */
+
+/* Bounds-safe reads of a map cell's flag byte, glyph and type bits (0 outside the map; the EXE would read whatever
+ * lay next to levl[] in its data segment). */
+static inline unsigned cell_fl(pos_t p) { return (p >= 0 && p < NCELLS) ? levl[p].fl : 0; }
+static inline unsigned cell_ch(pos_t p) { return (p >= 0 && p < NCELLS) ? levl[p].scrsym : 0; }
+static inline int cell_typ(pos_t p) { return (int)(cell_fl(p) & 7); }
+
 extern int gv_45a2;  /* DS:45a2 L */
 extern int gv_45fd;  /* DS:45fd L */
 extern pos_t xupstair;  /* DS:45fe H up staircase cell; u.pos starts here (main_loop); 'up' cmd compares */
