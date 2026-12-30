@@ -43,8 +43,10 @@ fuzz and level-generation tests listed at the end.
    and frees it at the start of the next monster pass, which reproduces the EXE without touching freed memory.
 6. **Sizes**: structs are natural C structs (not the EXE's packed 16-bit layouts); allocations use `sizeof`.
    Positions are indices into `levl[]` (`pos_t`), not DS addresses.
-7. **Function-pointer tables** (commands, timers, monster hooks) hold `anyfn_t` and are cast back to the real type
-   to call; handlers that take no argument are called with one (harmless on cdecl/AAPCS/SysV, as in the EXE).
+7. **Function-pointer tables** (commands, timers, monster hooks and effects) hold one exact type each, so no call goes
+   through a cast: commands are `int f(struct obj *)` (NULL when the command takes no object), timers `void f(intptr_t)`,
+   monster hooks and attack effects `int f(int)`. The EXE called handlers with the wrong number of arguments, which its
+   calling convention allowed; four command handlers that returned nothing now return 0.
 8. The 16-bit LFSR `rn2` is bit-exact with the EXE; the seed comes from the host clock instead of the DOS clock.
 9. `done()` compares its cause string with `strcmp` (the EXE compared string addresses).
 10. **`rn2(0)` does not crash** (the EXE dies with a DOS divide error, e.g. in the falling-boulder trap with armor

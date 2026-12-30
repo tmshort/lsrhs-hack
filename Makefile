@@ -51,12 +51,11 @@ asan:
 
 # every warning clang has, as errors, except the ones that do not apply to this code:
 #   -Wpadded                      struct layout is not something to tune here
-#   -Wcast-function-type-strict   the command and monster-hook tables hold generic function pointers (anyfn_t)
 #   -Wimplicit-void-ptr-cast      C++ compatibility; this is C
 #   -Wdeclaration-after-statement C99 allows it
 #   -Wreserved-macro-identifier   config.h must define _POSIX_C_SOURCE
 #   -Wpoison-system-directories   about the toolchain's include paths, not the code
-WARN_CLANG := -Weverything -Wpedantic -Wno-padded -Wno-cast-function-type-strict -Wno-implicit-void-ptr-cast \
+WARN_CLANG := -Weverything -Wpedantic -Wno-padded -Wno-implicit-void-ptr-cast \
               -Wno-declaration-after-statement -Wno-reserved-macro-identifier -Wno-poison-system-directories
 WARN_GCC   := -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Wcast-align -Wwrite-strings -Wundef -Wredundant-decls \
               -Wnull-dereference -Wduplicated-cond -Wlogical-op
@@ -67,8 +66,7 @@ DATADIR_DEF := -DHACK_DATADIR='"$(CURDIR)/data"'
 warn:
 	@set -e; for f in $(CSRCS); do $(CC) -std=c99 -O2 -c -o /dev/null $(WARNFLAGS) -Werror -Isrc $(DATADIR_DEF) $$f; done; echo "no warnings"
 
-# clang's static analyzer.  Expected: five dead stores that follow the EXE's structure, and one call through a
-# generic function pointer in hack.mon.c (call_effect), which the analyzer follows into the room timers.
+# clang's static analyzer.  Expected: five dead stores that follow the EXE's structure; nothing else.
 analyze:
 	@set -e; for f in $(CSRCS); do $(CC) -std=c99 --analyze -Xanalyzer -analyzer-output=text -o /dev/null -Isrc $(DATADIR_DEF) $$f; done
 
