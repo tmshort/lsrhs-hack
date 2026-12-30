@@ -114,7 +114,7 @@ static void spring_trap(pos_t newpos, struct gen *trap)
     int i, n;
 
     nomul(0);
-    type = trap->gflag & 0xfeff;
+    type = trap->gflag & TRAP_TYPE_MASK;
     if ((trap->gflag & TRAP_SEEN) != 0 && rn2(6) == 0) {
         pline("You escape a%s.", trapname[type]);
         return;

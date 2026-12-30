@@ -32,18 +32,6 @@
 #include <string.h>
 
 /* ------------------------------------------------------------------ constants/tables */
-#define MSGLEN_MAX   0x45        /* messages are cut to 69 characters */
-#define MSG_COLS     0x46        /* a message fits if col + len < 70 */
-#define STATUS_ROW   0x18
-#define GFLAG_SEEN   0x100       /* trap.gflag bit: trap discovered */
-
-/* shopkeeper "mood": 2-bit field at bits 2..3 of monst byte +5 (mb5).  0 = angry (charges +1/3,
- * must be calmed with gold), 2 = calm.  GUESS for the name; behaviour is exact. */
-#define SHK_MOOD(m)       (((m)->mb5 & 0x0c) >> 2)
-#define SHK_SET_CALM(m)   ((m)->mb5 = (unsigned char)(((m)->mb5 & 0xf3) | 8))
-#define SHK_SET_ANGRY(m)  ((m)->mb5 = (unsigned char)((m)->mb5 & 0xf3))
-#define SHK_GOLD(m)       ((m)->mw1c)    /* shopkeeper's cash: monst +0x1c */
-
 static const char more_str[] = "--More--";                       /* DS:4e8e */
 static const char hunger_name_ok[] = "        ";                 /* DS:34ce */
 static const char *const hunger_text[4] = {                      /* DS:34f2 */
@@ -662,15 +650,15 @@ void search_cell(pos_t p)
     trap = (struct gen *)find_by_pos(p, ftrap);
     if (trap == NULL)
         return;
-    if (u_searching != 0 && (trap->gflag & GFLAG_SEEN) != 0) {
+    if (u_searching != 0 && (trap->gflag & TRAP_SEEN) != 0) {
         if (rn2(8) != 0)
             return;
     }
     nomul(0);
     score_add(1);
-    pline("You find a%s", trapname[trap->gflag & 0xfeff]);
-    if ((trap->gflag & GFLAG_SEEN) == 0) {
-        trap->gflag |= GFLAG_SEEN;
+    pline("You find a%s", trapname[trap->gflag & TRAP_TYPE_MASK]);
+    if ((trap->gflag & TRAP_SEEN) == 0) {
+        trap->gflag |= TRAP_SEEN;
         set_glyph(p, '^');
     }
 }
@@ -984,8 +972,6 @@ void dopay(void)
  * can repaint the map cells underneath (or redraw everything).  After 22 lines it asks for
  * a key and starts over at the top.
  * ===================================================================================== */
-#define CORN_MAXLINES 0x16
-#define CORN_MAXWIDTH 0x4e
 static int corner_ext[24];                       /* EXE DS:4f73: width of text on each row (0 = untouched) */
 static const char corner_more[] = "--Type space to continue--";   /* DS:4f58 */
 

@@ -5,6 +5,20 @@
 
 #include "hack.h"
 
+#define MSGLEN_MAX   0x45        /* messages are cut to 69 characters */
+#define MSG_COLS     0x46        /* a message fits if col + len < 70 */
+#define STATUS_ROW   0x18
+
+/* shopkeeper "mood": 2-bit field at bits 2..3 of monst byte +5 (mb5).  0 = angry (charges +1/3,
+ * must be calmed with gold), 2 = calm.  GUESS for the name; behaviour is exact. */
+#define SHK_MOOD(m)       (((m)->mb5 & 0x0c) >> 2)
+#define SHK_SET_CALM(m)   ((m)->mb5 = (unsigned char)(((m)->mb5 & 0xf3) | 8))
+#define SHK_SET_ANGRY(m)  ((m)->mb5 = (unsigned char)((m)->mb5 & 0xf3))
+#define SHK_GOLD(m)       ((m)->mw1c)    /* shopkeeper's cash: monst +0x1c */
+
+/* corner text list limits */
+#define CORN_MAXLINES 0x16
+#define CORN_MAXWIDTH 0x4e
 
 void bot(void);                          /* 0xd8b5 status line (redraw_flags bits) */
 void clear_dirty_rect(void);             /* 0xdab9 */
