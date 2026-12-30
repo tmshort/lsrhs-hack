@@ -53,19 +53,6 @@
 static struct gen *gold_piles(void) { return fgold; }
 
 /* score is a 32-bit quantity kept in two 16-bit words (DS:4886/4888) */
-static void add_score(unsigned n)
-{
-    unsigned old = u_score_lo & 0xffff;
-    u_score_lo = (old + n) & 0xffff;
-    if (old + n > 0xffff)
-        u_score_hi++;
-}
-
-static long score_value(void)
-{
-    return ((long)u_score_hi << 16) | (long)(u_score_lo & 0xffff);
-}
-
 /* timer-slot helper: make the timer in `slot` fire on the next turn (EXE: timers[slot].when = moves+1) */
 static void fire_timer_next_turn(int slot)
 {
@@ -318,7 +305,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
     kb = *known;
     if ((kb & TRIED_POTION) == 0) {
         *known = kb | TRIED_POTION;
-        add_score(10);
+        score_add(10);
         if ((kb & ID_POTION) == 0) {
             if (otyp < 4) {
                 if (called_potion[otyp] == NULL)
@@ -581,7 +568,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
     kb = *known;
     if ((kb & TRIED_SCROLL) == 0) {
         *known = kb | TRIED_SCROLL;
-        add_score(10);
+        score_add(10);
         if ((kb & ID_SCROLL) == 0) {
             if (obj->otyp > 8)
                 *known |= ID_SCROLL;
@@ -676,7 +663,7 @@ int donull(void)                                   /* EXE f1186: 'nothing'/'rest
 
 int doscore(void)                                  /* EXE f118b */
 {
-    pline("Your current score is %ld", score_value());
+    pline("Your current score is %ld", score_get());
     return 0;
 }
 
@@ -942,7 +929,7 @@ int doputon(struct obj *obj)                       /* EXE f1660 */
     otyp = obj->otyp;
     if ((objknown[otyp] & TRIED_RING) == 0) {
         objknown[otyp] |= TRIED_RING;
-        add_score(10);
+        score_add(10);
     }
     if (otyp < 0xe || otyp > 0x11) {
         slot = ring_slot(otyp);
@@ -1251,7 +1238,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
     set_spe(obj, spe - 1);
     if ((objknown[otyp] & TRIED_WAND) == 0) {
         objknown[otyp] |= TRIED_WAND;
-        add_score(10);
+        score_add(10);
         if (otyp < 5 || otyp > 11)
             objknown[otyp] |= ID_WAND;
     }

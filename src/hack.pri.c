@@ -665,8 +665,7 @@ void search_cell(pos_t p)
         set_glyph(p, 0xce);
         if (u_blind == 0)
             levl[p].fl |= CF_CANSEE;
-        if (++u_score_lo == 0)
-            u_score_hi++;
+        score_add(1);
         nomul(0);
         return;
     }
@@ -678,8 +677,7 @@ void search_cell(pos_t p)
             return;
     }
     nomul(0);
-    if (++u_score_lo == 0)
-        u_score_hi++;
+    score_add(1);
     pline("You find a%s", trapname[trap->gflag & 0xfeff]);
     if ((trap->gflag & GFLAG_SEEN) == 0) {
         trap->gflag |= GFLAG_SEEN;

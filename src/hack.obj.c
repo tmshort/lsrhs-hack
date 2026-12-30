@@ -752,14 +752,7 @@ void killed(struct monst *mp)
 
     gain = MON_EXP(mp);
     u_exp += gain;
-    {   /* 32-bit score kept as lo/hi words; the *4 is a 16-bit multiply sign-extended */
-        unsigned short add = (unsigned short)(gain * 4);
-        int ext = ((short)add < 0) ? -1 : 0;
-        unsigned lo = (u_score_lo + add) & 0xffff;
-        int carry = (lo < (u_score_lo & 0xffff)) ? 1 : 0;
-        u_score_lo = lo;
-        u_score_hi = u_score_hi + ext + carry;
-    }
+    score_add((short)(gain * 4));       /* the *4 is a 16-bit multiply, sign-extended to the 32-bit score */
     redraw_flags |= RD_EXP;
     if (u_swallowed == 0) {
         monnam("You destroy %s%s!", mp);

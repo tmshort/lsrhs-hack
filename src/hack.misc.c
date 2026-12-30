@@ -519,12 +519,12 @@ int merged(const struct obj *a, const struct obj *b)
  * ---------------------------------------------------------------------------------------- */
 
 /* the score is a 32-bit value kept as two 16-bit words at DS:4886/4888 */
-static long score_get(void)
+long score_get(void)
 {
     return (long)(((unsigned long)(unsigned)u_score_hi << 16) | (u_score_lo & 0xffffu));
 }
 
-static void score_add(long n)
+void score_add(long n)
 {
     unsigned long v = (unsigned long)score_get() + (unsigned long)n;
     u_score_lo = (unsigned)(v & 0xffff);

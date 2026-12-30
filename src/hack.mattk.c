@@ -154,7 +154,6 @@ int pickpocket_init(int when)
 int steal_gold_effect(void)
 {
     unsigned amount;
-    long score;
 
     if (u_gold != 0) {
         if (rn2(2) == 0) {
@@ -166,12 +165,8 @@ int steal_gold_effect(void)
             }
             u_gold -= amount;
             mtmp->mw1c += (int)amount;
-            score = ((long)u_score_hi << 16) | u_score_lo;
-            if (score > (long)(int)amount) {      /* EXE long compare via f819 */
-                score -= (long)(int)amount;
-                u_score_lo = (unsigned)(score & 0xffff);
-                u_score_hi = (int)(score >> 16);
-            }
+            if (score_get() > (long)(int)amount)      /* EXE long compare via f819 */
+                score_add(-(long)(int)amount);
             redraw_flags |= REDRAW_GOLD;
             rloc(mtmp);
             set_mode(mtmp, MODE_FLEE);

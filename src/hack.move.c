@@ -589,11 +589,8 @@ int domove(void)   /* EXE fa665 */
     g = gen_at(fgold, newpos);
     if (g != NULL) {
         unsigned amt = g->gflag;
-        unsigned lo;
         pline("%u gold pieces.", amt);
-        lo = (u_score_lo & 0xffff) + amt;
-        if (lo > 0xffff) u_score_hi++;
-        u_score_lo = lo & 0xffff;
+        score_add((long)amt);
         u_gold = (u_gold + amt) & 0xffff;
         redraw_flags |= 2;
         list_unlink_free(&fgold, g);

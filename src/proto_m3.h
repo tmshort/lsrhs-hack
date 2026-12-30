@@ -7,6 +7,9 @@
  * See analysis/NOTES_m3.md. */
 #ifndef PROTO_M3_H
 #define PROTO_M3_H
+
+long score_get(void);        /* the score: a 32-bit value kept as two 16-bit words (DS:4886 low, DS:4888 high) */
+void score_add(long n);      /* add n (may be negative) to the score */
 #include <stdint.h>
 struct obj; struct monst;
 
