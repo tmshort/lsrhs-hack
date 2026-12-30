@@ -52,7 +52,6 @@ static int give_object_hook(int when);
 #define KIND_SHOPKEEPER  2
 
 
-#define DOOR_GLYPH       0xb0   /* CP437 shade char: shop door glyph (GUESS) */
 
 /* globals used under descriptive names (offsets from names.tsv / decomp) */
 
@@ -834,10 +833,10 @@ static int shopkeeper_hook(int when)
     door = shop_door;
     if (shop_bill != 0)
         return door;
-    if (levl[door + 24].scrsym == DOOR_GLYPH) return door + 24;
-    if (levl[door - 22].scrsym == DOOR_GLYPH) return door - 22;
-    if (levl[door - 24].scrsym == DOOR_GLYPH) return door - 24;
-    if (levl[door + 22].scrsym == DOOR_GLYPH) return door + 22;
+    if (levl[door + 24].scrsym == G_FLOOR) return door + 24;
+    if (levl[door - 22].scrsym == G_FLOOR) return door - 22;
+    if (levl[door - 24].scrsym == G_FLOOR) return door - 24;
+    if (levl[door + 22].scrsym == G_FLOOR) return door + 22;
     if ((levl[door + 24].fl & 7) == 7) return door + 24;
     if ((levl[door - 22].fl & 7) == 7) return door - 22;
     if ((levl[door + 22].fl & 7) == 7) return door + 22;

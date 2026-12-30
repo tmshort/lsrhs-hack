@@ -35,17 +35,6 @@ static void mkcorr_line(pos_t a, pos_t b, int step);
 /* ---- cell flag bits (levl[p].fl & ~7) ------------------------------------------------------ */
 #define CF_MARK    CF_CANSEE   /* scratch mark while building (corridor search / maze "unvisited"); display code reuses it */
 
-/* ---- glyphs (code page 437) ---------------------------------------------------------------- */
-#define G_CORR     0xb1
-#define G_DOOR     0xce
-#define G_FLOOR    0xb0
-#define G_HWALL    0xc4
-#define G_VWALL    0xb3
-#define G_TL       0xda
-#define G_BL       0xc0
-#define G_TR       0xbf
-#define G_BR       0xd9
-
 
 
 /* Cell pre-image: the 24 cells before levl[0] (x=-1 column) lie in the EXE's DS string pool and are read by

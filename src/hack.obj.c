@@ -64,10 +64,6 @@ static const int weapon_dmg_small[14] = { 6, 4, 4, 3, 6, 6, 6, 8, 10, 4, 6, 4, 6
 static const int weapon_dmg_large[14] = { 6, 6, 6, 2, 6, 4, 4, 12, 6, 3, 8, 6, 6, 6 };
 /* DS:0c6e: monster to-hit base by monster level (0..16) */
 static const int mon_tohit_base[17] = { 9, 10, 13, 14, 15, 16, 17, 17, 18, 19, 20, 20, 21, 21, 22, 22, 23 };
-/* CP437 line-drawing glyphs used for ray symbols */
-#define RAY_VERT  0xb3
-#define RAY_HORIZ 0xc4
-
 static void obj_set_count(struct obj *o, int n)
 {
     o->ofl = (unsigned short)((o->ofl & 0xffc0) | n);
@@ -235,8 +231,8 @@ void buzz(int type, pos_t pos, int delta, int range)
     }
     adelta = delta < 0 ? -delta : delta;
     switch (adelta) {
-    case 1:  sym = RAY_VERT;  break;
-    case 23: sym = RAY_HORIZ; break;
+    case 1:  sym = G_VWALL;  break;
+    case 23: sym = G_HWALL; break;
     case 24: sym = '\\';      break;
     case 22: sym = '/';       break;
     }

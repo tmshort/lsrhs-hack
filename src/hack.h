@@ -43,6 +43,17 @@ enum {                       /* cell types: levl[p].fl & CF_TYPE */
 #define CF_NEW    0x40       /* changed since it was drawn: needs a redraw */
 #define CF_OBJ    0x80       /* an object or gold lies here (remembered when out of sight) */
 
+/* Glyphs of the map, as IBM PC code page 437 bytes (port_putch translates them for the terminal). */
+#define G_FLOOR    0xb0     /* room floor (shade) */
+#define G_CORR     0xb1     /* corridor, doorway */
+#define G_VWALL    0xb3
+#define G_HWALL    0xc4
+#define G_TL       0xda     /* wall corners */
+#define G_BL       0xc0
+#define G_TR       0xbf
+#define G_BR       0xd9
+#define G_DOOR     0xce
+
 #define MAXROOM 15
 struct room {            /* 0x18 bytes, array at DS:460a, nroom at DS:4dfc */
     int lx, hx, ly, hy;  /* +0,+2,+4,+6 (f7af7 containment test) */
