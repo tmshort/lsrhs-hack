@@ -27,8 +27,6 @@
 #include "hack.pri.h"
 #include "port.h"
 
-#define TIMER_HUNGER      (timers[0])   /* DS:4780 */
-#define TIMER_REGEN       (timers[1])   /* DS:478a */
 
 /* ------------------------------------------------------------------------------------------
  * Small output helpers standing in for the Lattice runtime (EXE f0127 printf, f6d3 puts)

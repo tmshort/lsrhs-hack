@@ -17,7 +17,6 @@
 #include "hack.pri.h"
 #include "port.h"
 
-#define hunger_clock    (timers[0].when)  /* DS:4780: timer slot 0 = next hunger step */
 
 /* redraw_flags bits seen in this module */
 
@@ -371,7 +370,7 @@ void strange_feeling(struct obj *obj)
 void add_nutrition(int nutrition)
 {
     unsigned slow = (u_hunger_ring == 0 && u_regeneration == 0) ? 0 : 1;
-    int newclock = (int)hunger_clock + nutrition;
+    int newclock = (int)TIMER_HUNGER.when + nutrition;
     int lim;
 
     switch (u_hunger_state) {
@@ -412,10 +411,10 @@ void add_nutrition(int nutrition)
         break;
     }
     if ((unsigned)(newclock - (int)moves) < 0xabf) {
-        hunger_clock = (unsigned)newclock;
+        TIMER_HUNGER.when = (unsigned)newclock;
     } else {
         pline("You overate!  You vomit.");
-        hunger_clock = moves + 500;
+        TIMER_HUNGER.when = moves + 500;
     }
 }
 

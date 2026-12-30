@@ -665,7 +665,7 @@ int dohunger(void)                                 /* EXE f11a1 */
 
     switch (u_hunger_state) {
     case 0: {
-        unsigned idx = (unsigned short)(timers[0].when - moves) / 500u;
+        unsigned idx = (unsigned short)(TIMER_HUNGER.when - moves) / 500u;
         if (idx > 5)
             idx = 5;
         state = hunger_text[idx];
@@ -1153,7 +1153,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
         return 0;
     }
     if (otyp == 0) {
-        int left = (int)timers[0].when - (int)moves;    /* hunger clock: turns until hungry */
+        int left = (int)TIMER_HUNGER.when - (int)moves;    /* hunger clock: turns until hungry */
         if (u_hunger_state == 0) {
             if (left < 500) {
                 pline("That food really hit the spot!");

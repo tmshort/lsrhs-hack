@@ -195,6 +195,8 @@ struct timer {           /* 10 bytes at DS:4780 + 10*i; main_loop scans for when
     int *flagp;          /* cleared when it fires */
 };
 #define NTIMER 20
+#define TIMER_HUNGER (timers[0])    /* DS:4780: next hunger step (starts at turn 1000) */
+#define TIMER_REGEN  (timers[1])    /* DS:478a: next hit point regeneration */
 
 struct cmd {             /* 6 bytes at DS:286e; keymap[] maps an ASCII code to an index */
     const char *name;
