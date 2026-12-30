@@ -53,7 +53,7 @@ static void prinv_wearing(struct obj *obj);
  * Small helpers shared by the handlers
  * --------------------------------------------------------------------------------------- */
 
-static struct gen *gold_piles(void) { return fgold; }
+static struct gold *gold_piles(void) { return fgold; }
 
 /* score is a 32-bit quantity kept in two 16-bit words (DS:4886/4888) */
 /* timer-slot helper: make the timer in `slot` fire on the next turn (EXE: timers[slot].when = moves+1) */
@@ -462,12 +462,12 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         tele();
         break;
     case SC_GOLD_DETECTION: {
-        struct gen *g;
+        struct gold *g;
         if (gold_piles() == NULL) {
             strange_feeling(obj);
             return 0;
         }
-        for (g = gold_piles(); g != NULL; g = g->ngen)
+        for (g = gold_piles(); g != NULL; g = g->ngold)
             if ((levl[g->gpos].fl & CF_SEEN) == 0)
                 set_glyph(g->gpos, '$');
         pline("You sense gold!");
@@ -1032,7 +1032,8 @@ int dofight(struct obj *unused_obj UNUSED)                                  /* E
  * --------------------------------------------------------------------------------------- */
 static void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
 {
-    struct gen *tr, *g;
+    struct trap *tr;
+    struct gold *g;
     struct monst *m;
     struct obj *o;
     int found;
@@ -1053,10 +1054,10 @@ static void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
         dodescribe_under(xdnstair);
         found++;
     }
-    for (tr = ftrap; tr != NULL; tr = tr->ngen) {
-        if (pred(tr->gpos) != 0 && (tr->gflag & TRAP_SEEN) != 0) {
-            pline("You see a%s.  (^).", trapname[tr->gflag & TRAP_TYPE_MASK]);
-            dodescribe_under(tr->gpos);
+    for (tr = ftrap; tr != NULL; tr = tr->ntrap) {
+        if (pred(tr->tpos) != 0 && (tr->ttype & TRAP_SEEN) != 0) {
+            pline("You see a%s.  (^).", trapname[tr->ttype & TRAP_TYPE_MASK]);
+            dodescribe_under(tr->tpos);
             found++;
         }
     }
@@ -1083,9 +1084,9 @@ static void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
             found++;
         }
     }
-    for (g = gold_piles(); g != NULL; g = g->ngen) {
+    for (g = gold_piles(); g != NULL; g = g->ngold) {
         if (pred(g->gpos) != 0) {
-            pline("You see %u gold pieces.  ($).", g->gflag);
+            pline("You see %u gold pieces.  ($).", g->amount);
             dodescribe_under(g->gpos);
             found++;
         }
@@ -1266,11 +1267,11 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         if (ftrap == NULL) {
             pline("You have a strange feeling, but it passes.");
         } else {
-            struct gen *t;
-            for (t = ftrap; t != NULL; t = t->ngen) {
-                t->gflag |= TRAP_SEEN;
-                if (levl[t->gpos].scrsym == G_FLOOR || levl[t->gpos].scrsym == G_CORR)
-                    set_glyph(t->gpos, '^');
+            struct trap *t;
+            for (t = ftrap; t != NULL; t = t->ntrap) {
+                t->ttype |= TRAP_SEEN;
+                if (levl[t->tpos].scrsym == G_FLOOR || levl[t->tpos].scrsym == G_CORR)
+                    set_glyph(t->tpos, '^');
             }
         }
         break;

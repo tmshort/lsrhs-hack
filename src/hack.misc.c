@@ -227,7 +227,8 @@ void savelev(void)
     int fd, i;
     struct monst *m, *nm;
     struct obj *o, *no;
-    struct gen *g, *ng;
+    struct gold *g, *ng;
+    struct trap *tr, *ntr;
     struct timer *t;
     int roomidx;
 
@@ -268,17 +269,17 @@ void savelev(void)
     write_monster_end(fd);
 
     for (g = fgold; g; g = ng) {                 /* gold: pos, amount */
-        ng = g->ngen;
+        ng = g->ngold;
         wr16(fd, g->gpos);
-        wr16(fd, (int)g->gflag);
+        wr16(fd, (int)g->amount);
         free(g);
     }
     wr16(fd, 0); wr16(fd, 0);
-    for (g = ftrap; g; g = ng) {                 /* pos, flag word */
-        ng = g->ngen;
-        wr16(fd, g->gpos);
-        wr16(fd, (int)g->gflag);
-        free(g);
+    for (tr = ftrap; tr; tr = ntr) {             /* pos, type word */
+        ntr = tr->ntrap;
+        wr16(fd, tr->tpos);
+        wr16(fd, (int)tr->ttype);
+        free(tr);
     }
     wr16(fd, 0); wr16(fd, 0);
     for (o = fobj; o; o = no) {                  /* floor objects: pos, olet, otyp, ofl */
@@ -406,7 +407,8 @@ void getlev(void)
     int fd, i, k, saved_moves, roomidx, have_shk;
     unsigned elapsed, v;
     struct obj *o;
-    struct gen *g;
+    struct gold *g;
+    struct trap *tr;
 
     set_levelname(dlevel);
     fd = port_open(levelname, 'r');
@@ -446,22 +448,20 @@ void getlev(void)
         v = urd16(fd);
         if (v == 0) break;
         g = alloc(sizeof *g);
-        g->ngen = fgold;
+        g->ngold = fgold;
         g->gpos = pos;
-        g->gflag = v;
-        g->gamt = 0;
+        g->amount = v;
         fgold = g;
     }
     for (;;) {                                   /* "ftrap" list: pos, flag word */
         int pos = rd16(fd);
         v = urd16(fd);
         if (v == 0) break;
-        g = alloc(sizeof *g);
-        g->ngen = ftrap;
-        g->gpos = pos;
-        g->gflag = v;
-        g->gamt = 0;
-        ftrap = g;
+        tr = alloc(sizeof *tr);
+        tr->ntrap = ftrap;
+        tr->tpos = pos;
+        tr->ttype = v;
+        ftrap = tr;
     }
     for (;;) {                                   /* floor objects: pos, olet, otyp, ofl */
         int pos = rd16(fd);
@@ -1168,12 +1168,6 @@ static int pos_in_mons(pos_t p)
     return 0;
 }
 
-static int pos_in_gens(pos_t p, const struct gen *g)
-{
-    for (; g; g = g->ngen) if (g->gpos == p) return 1;
-    return 0;
-}
-
 static int pos_in_objs(pos_t p)
 {
     const struct obj *o;
@@ -1196,8 +1190,8 @@ void teleds_random(void)
             room = roomat(cell);
     } while ((levl[cell].fl & CF_TYPE) < CT_DOOR
              || pos_in_mons(cell)
-             || pos_in_gens(cell, ftrap)
-             || pos_in_gens(cell, fgold)
+             || trap_at(cell) != NULL
+             || gold_at(cell) != NULL
              || pos_in_objs(cell)
              || (room != NULL && room->rtype != ROOM_ORDINARY));
     u_pos = cell;

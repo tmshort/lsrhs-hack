@@ -231,32 +231,32 @@ void movemon(void)
 static void mktrap(pos_t p)
 {
     int type;
-    struct gen *t;
+    struct trap *t;
 
     if (maze_level == 0)
         type = rnd(9);
     else
         type = rn2(10);
-    t = alloc(sizeof(struct gen));
-    t->gflag = (unsigned)type;
-    t->gpos = p;
-    t->ngen = ftrap;
+    t = alloc(sizeof(struct trap));
+    t->ttype = (unsigned)type;
+    t->tpos = p;
+    t->ntrap = ftrap;
     ftrap = t;
 }
 
 /* EXE f72ef: add a pile of gold at cell p (amount rnd(dlevel+1)*rnd(20)+1) */
 static void mkgold(pos_t p)
 {
-    struct gen *g;
+    struct gold *g;
     int a, b;
 
-    g = alloc(sizeof(struct gen));
-    g->ngen = fgold;
+    g = alloc(sizeof(struct gold));
+    g->ngold = fgold;
     g->gpos = p;
     levl[p].fl |= CF_OBJ;
     a = rnd(dlevel + 1);
     b = rnd(20);
-    g->gflag = (unsigned)(a * b + 1);
+    g->amount = (unsigned)(a * b + 1);
     fgold = g;
 }
 

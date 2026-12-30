@@ -1049,7 +1049,7 @@ void newsym(pos_t p)   /* EXE fd4cf */
 int back_to_glyph(pos_t p)   /* EXE fd5eb */
 {
     struct obj *o;
-    struct gen *g;
+    struct trap *g;
     int typ;
 
     o = find_by_pos(p, fobj);
@@ -1058,7 +1058,7 @@ int back_to_glyph(pos_t p)   /* EXE fd5eb */
     if (find_by_pos(p, fgold) != NULL)     /* gold list (DS:4604) */
         return '$';
     g = find_by_pos(p, ftrap);
-    if (g != NULL && (g->gflag & TRAP_SEEN) != 0)
+    if (g != NULL && (g->ttype & TRAP_SEEN) != 0)
         return '^';
 
     typ = levl[p].fl & CF_TYPE;

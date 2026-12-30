@@ -109,20 +109,20 @@ static void fight_target_gone(void)
 }
 
 /* ------------------------------------------------------------------------------------------------
- * Traps: what happens when you step on one (tail of domove).  trap->gflag low byte = type.
+ * Traps: what happens when you step on one (tail of domove).  trap->ttype low byte = type.
  * ------------------------------------------------------------------------------------------------ */
-static void spring_trap(pos_t newpos, struct gen *trap)
+static void spring_trap(pos_t newpos, struct trap *trap)
 {
     unsigned type;
     int i, n;
 
     nomul(0);
-    type = trap->gflag & TRAP_TYPE_MASK;
-    if ((trap->gflag & TRAP_SEEN) != 0 && rn2(6) == 0) {
+    type = trap->ttype & TRAP_TYPE_MASK;
+    if ((trap->ttype & TRAP_SEEN) != 0 && rn2(6) == 0) {
         pline("You escape a%s.", trapname[type]);
         return;
     }
-    trap->gflag |= TRAP_SEEN;
+    trap->ttype |= TRAP_SEEN;
     if (u_invisible != 0)
         show_background(newpos);
 
@@ -410,7 +410,8 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
 {
     pos_t oldpos, newpos;
     struct monst *mtarget;
-    struct gen *trap, *g;
+    struct trap *trap;
+    struct gold *g;
     unsigned from_type, to_type;
     int entering_door, leaving_door;
 
@@ -476,8 +477,8 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
     }
 
     /* running stops in front of a known trap */
-    trap = gen_at(ftrap, newpos);
-    if (trap != NULL && (trap->gflag & TRAP_SEEN) != 0 && moved_flag != 0) {
+    trap = trap_at(newpos);
+    if (trap != NULL && (trap->ttype & TRAP_SEEN) != 0 && moved_flag != 0) {
         run_mode = 0;
         multi = 0;
         show_you();
@@ -568,9 +569,9 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
         show_you();
 
     /* gold on the floor */
-    g = gen_at(fgold, newpos);
+    g = gold_at(newpos);
     if (g != NULL) {
-        unsigned amt = g->gflag;
+        unsigned amt = g->amount;
         pline("%u gold pieces.", amt);
         score_add((long)amt);
         u_gold = (u_gold + amt) & 0xffff;
@@ -644,7 +645,8 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
 
     for (; start != far_end + step; start += step) {
         unsigned fl = levl[start].fl;
-        struct gen *g;
+        struct gold *g;
+        struct trap *tr;
         struct obj *o;
         struct monst *m;
 
@@ -675,12 +677,12 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
             else
                 rloc(m);
         }
-        g = gen_at(fgold, start);
+        g = gold_at(start);
         if (g != NULL)
             list_unlink_free(&fgold, g);
-        g = gen_at(ftrap, start);
-        if (g != NULL)
-            list_unlink_free(&ftrap, g);
+        tr = trap_at(start);
+        if (tr != NULL)
+            list_unlink_free(&ftrap, tr);
 
         if (u_pos == start) {
             unsigned fl2;

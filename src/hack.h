@@ -345,11 +345,17 @@ enum {                       /* keys (olet ','): the material */
 #define REDRAW_EXP    0x080
 #define REDRAW_HUNGER 0x100
 
-struct gen {             /* gold piles and traps: next,pos,... */
-    struct gen *ngen;    /* +0 */
-    pos_t gpos;          /* +2 */
-    unsigned gflag;      /* +4: trap type (masked 0xfeff) / gold */
-    unsigned gamt;       /* +6 */
+/* Traps and gold piles are lists that start {next, pos} like the object and monster lists (find_by_pos and
+ * unlink_node work on that common prefix). */
+struct trap {
+    struct trap *ntrap;
+    pos_t tpos;
+    unsigned ttype;      /* the trap type (TR_*), with TRAP_SEEN set once you have found it */
+};
+struct gold {
+    struct gold *ngold;
+    pos_t gpos;
+    unsigned amount;     /* gold pieces in the pile */
 };
 
 /* The lists of objects, monsters, gold and traps all start {next, pos}; the EXE's two list routines work on
@@ -433,8 +439,8 @@ static inline int cell_typ(pos_t p) { return (int)(cell_fl(p) & 7); }
 extern pos_t xupstair;  /* DS:45fe H up staircase cell; u.pos starts here (main_loop); 'up' cmd compares */
 extern pos_t xdnstair;  /* DS:4600 H down staircase cell; 'down' cmd compares */
 extern struct monst * fmon;  /* DS:4602 H monster list head */
-extern struct gen * fgold;  /* DS:4604 gold pile list head (6-byte nodes: next,pos,amount at +4) */
-extern struct gen * ftrap;  /* DS:4606 M trap list head (look: names via trapname[]) */
+extern struct gold * fgold;  /* DS:4604 gold pile list head (6-byte nodes: next,pos,amount at +4) */
+extern struct trap * ftrap;  /* DS:4606 M trap list head (look: names via trapname[]) */
 extern struct obj * fobj;  /* DS:4608 floor object list head (addobj merges here) */
 extern struct room rooms[MAXROOM];  /* DS:460a H 15 rooms x 0x18 bytes (written to level file with 0x168 bytes) */
 extern int shop_markup;  /* DS:4772 price surcharge accumulated while shopping; -1 = you robbed the shop */
@@ -591,15 +597,16 @@ enum {
     ROOM_END = -200        /* room.fl of the entry after the last room */
 };
 
-/* trap types (struct gen.gflag & 0xfeff); bit 0x100 = already discovered */
+/* trap types (struct trap.ttype & 0xfeff); bit 0x100 = already discovered */
 enum { TR_TRAPDOOR, TR_WATER, TR_SLEEPGAS, TR_BEARTRAP, TR_ARROW, TR_DART, TR_TELEP, TR_PIT,
        TR_ROCK, TR_MONSTER };
 #define TRAP_SEEN 0x100
-#define TRAP_TYPE_MASK 0xfeff   /* gflag & TRAP_TYPE_MASK = the trap type (TR_*) */
+#define TRAP_TYPE_MASK 0xfeff   /* ttype & TRAP_TYPE_MASK = the trap type (TR_*) */
 
 /* lookups on the {next, pos} lists (floor objects, traps/gold) */
 #define obj_at(p)       ((struct obj *)find_by_pos((p), fobj))        /* floor object on cell p */
-#define gen_at(head, p) ((struct gen *)find_by_pos((p), (head)))      /* gold pile / trap on cell p in list head */
+#define trap_at(p)      ((struct trap *)find_by_pos((p), ftrap))      /* the trap on cell p */
+#define gold_at(p)      ((struct gold *)find_by_pos((p), fgold))      /* the gold pile on cell p */
 /* unlink a list node (EXE f560) and free it (EXE f514); `headp` is the address of the list-head variable */
 #define list_unlink_free(headp, node) do { unlink_node((node), (headp)); free(node); } while (0)
 

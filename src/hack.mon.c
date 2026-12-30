@@ -232,11 +232,11 @@ pos_t m_goal(void)
 pos_t gold_goal(void)
 {
     struct room *room = roomat(mtmp->mpos);
-    struct gen *g;
+    struct gold *g;
 
     if (room == NULL)
         return m_goal();
-    for (g = fgold; g; g = g->ngen)
+    for (g = fgold; g; g = g->ngold)
         if (roomat(g->gpos) == room)
             return g->gpos;
     return u_pos;
@@ -732,19 +732,19 @@ void delmon(struct monst *m)
     struct monst **pp;
 
     if (m->mw1c != 0) {
-        struct gen *g;
-        for (g = fgold; g; g = g->ngen)
+        struct gold *g;
+        for (g = fgold; g; g = g->ngold)
             if (g->gpos == p)
                 break;
         if (g == NULL) {
-            g = alloc(sizeof(struct gen));
+            g = alloc(sizeof(struct gold));
             memset(g, 0, sizeof *g);
-            g->ngen = fgold;
+            g->ngold = fgold;
             g->gpos = p;
-            g->gflag = (unsigned)m->mw1c;            /* gold amount lives in the word at +4 */
+            g->amount = (unsigned)m->mw1c;            /* gold amount lives in the word at +4 */
             fgold = g;
         } else {
-            g->gflag += (unsigned)m->mw1c;
+            g->amount += (unsigned)m->mw1c;
         }
         if (!(levl[p].fl & CF_CANSEE))
             levl[p].fl |= CF_OBJ;

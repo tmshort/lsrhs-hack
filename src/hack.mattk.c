@@ -959,7 +959,7 @@ static void place_hidden_mimic(int force_door)
     struct room *rm;
     int *first, *dp, *scan_end;
     int count, idx;
-    struct gen *g;
+    struct gold *g;
 
     if (xdnstair != 0 && (force_door != 0 || rn2(2) != 0)) {
         rm = &rooms[rn2(nroom)];
@@ -981,7 +981,7 @@ static void place_hidden_mimic(int force_door)
         return;
     }
     count = 0;
-    for (g = fgold; g != NULL; g = g->ngen)
+    for (g = fgold; g != NULL; g = g->ngold)
         count++;
     if (count == 0) {
         if (xdnstair != 0)
@@ -991,7 +991,7 @@ static void place_hidden_mimic(int force_door)
     count = rn2(count);
     g = fgold;
     for (; g != NULL && count != 0; count--)
-        g = g->ngen;
+        g = g->ngold;
     if (g == NULL)                                   /* cannot happen: count < the length of the list */
         return;
     if (mon_at(g->gpos) == NULL) {

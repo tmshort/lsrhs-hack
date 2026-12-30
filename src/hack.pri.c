@@ -642,7 +642,7 @@ void vision_on(void)
  * ===================================================================================== */
 void search_cell(pos_t p)
 {
-    struct gen *trap;
+    struct trap *trap;
 
     if (rn2(7) != 0)
         return;
@@ -658,15 +658,15 @@ void search_cell(pos_t p)
     trap = find_by_pos(p, ftrap);
     if (trap == NULL)
         return;
-    if (u_searching != 0 && (trap->gflag & TRAP_SEEN) != 0) {
+    if (u_searching != 0 && (trap->ttype & TRAP_SEEN) != 0) {
         if (rn2(8) != 0)
             return;
     }
     nomul(0);
     score_add(1);
-    pline("You find a%s", trapname[trap->gflag & TRAP_TYPE_MASK]);
-    if ((trap->gflag & TRAP_SEEN) == 0) {
-        trap->gflag |= TRAP_SEEN;
+    pline("You find a%s", trapname[trap->ttype & TRAP_TYPE_MASK]);
+    if ((trap->ttype & TRAP_SEEN) == 0) {
+        trap->ttype |= TRAP_SEEN;
         set_glyph(p, '^');
     }
 }
