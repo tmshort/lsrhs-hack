@@ -6,7 +6,11 @@
 #   make OBJDIR=obj2 BIN=hack2   build into a separate place (does not touch ./hack)
 CC      ?= cc
 CFLAGS  ?= -std=c99 -O2 -g -Wall -Wextra
-override CFLAGS += -fno-common -Isrc
+# Header discipline: a non-static function or variable needs a prior declaration (in a header), and
+# definitions must use prototypes.  -Wmissing-variable-declarations is clang (and gcc 14+) only.
+STRICT  := -Wmissing-prototypes -Wstrict-prototypes -Wold-style-definition
+STRICT  += $(shell $(CC) -Wmissing-variable-declarations -fsyntax-only -x c /dev/null >/dev/null 2>&1 && echo -Wmissing-variable-declarations)
+override CFLAGS += -fno-common $(STRICT) -Isrc
 LDLIBS  ?=
 OBJDIR  ?= obj
 BIN     ?= hack
