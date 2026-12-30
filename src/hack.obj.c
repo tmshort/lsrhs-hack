@@ -612,7 +612,7 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
     } else if (state == MSTAT_FLEE) {
         tmp += 2;
     }
-    if ((mp->mb5 & MB5_PEACE_MASK) >> 2 != 0) {
+    if ((mp->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT != 0) {
         monnam("%s%s gets angry.", mp);
         mp->mb5 &= ~MB5_PEACE_MASK;
     }

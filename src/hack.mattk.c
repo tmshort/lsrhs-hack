@@ -797,7 +797,7 @@ static int shopkeeper_hook(int when)
             give_random_object();
             mtmp->mw1c = d(dlevel, 1500) + 3000;
         } else if (when == 0) {
-            if (((mtmp->mb5 & MB5_PEACE_MASK) >> 2) != 0)
+            if (((mtmp->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT) != 0)
                 return 0;
             if (rn2(3) != 0)
                 m_throw(4);
@@ -812,7 +812,7 @@ static int shopkeeper_hook(int when)
         return 0;
     }
     /* hook 5 */
-    if (((mtmp->mb5 & MB5_PEACE_MASK) >> 2) != KIND_SHOPKEEPER)
+    if (((mtmp->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT) != KIND_SHOPKEEPER)
         return m_goal();
     door = shop_door;
     if (shop_bill != 0)

@@ -138,6 +138,7 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define MSTAT_SLEEP    2        /* asleep / busy */
 #define MSTAT_FROZ     3        /* frozen / helpless */
 #define MB5_PEACE_MASK 0x0c     /* GUESS: nonzero = does not attack (shopkeeper mood: 0 angry, 2 calm) */
+#define MB5_PEACE_SHIFT 2
 #define MB5_CALM       0x08     /* the peace field set to 2: calm */
 
 /* permonst.mflags (monster template +12) */

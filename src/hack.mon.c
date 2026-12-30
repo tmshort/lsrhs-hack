@@ -415,7 +415,7 @@ void dochug(void)
 
     /* attack */
     ap = mtmp->mdat.attacks;
-    if (((mtmp->mb5 & MB5_PEACE_MASK) >> 2) == 0 && dir != 0 &&
+    if (((mtmp->mb5 & MB5_PEACE_MASK) >> MB5_PEACE_SHIFT) == 0 && dir != 0 &&
         ap->sides != 0 &&
         (u_invisible == 0 || rn2(8) == 0) && u_swallowed == 0) {
         int fought = is_fought(mtmp);
