@@ -68,6 +68,8 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
+Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason and others (see Credits).
+
 The source in `src/`, the tools and the documentation of this repository are licensed under the Creative Commons
 Attribution-NonCommercial-ShareAlike 4.0 International license: see `LICENSE`, or
 https://creativecommons.org/licenses/by-nc-sa/4.0/.  You may share and adapt it for non-commercial purposes if you give
@@ -78,6 +80,24 @@ credit (including to Hack and its authors, see below) and distribute your change
 - The license covers only what was written for this repository.  It grants no rights in `HACK.EXE`, in Hack itself, or in
   the data in `analysis/` that was extracted from the EXE; those remain with their authors.
 
+## Credits
+
+Hack was written in 1981-82 at Lincoln-Sudbury Regional High School by Jay Fenlason.  In the `READ_ME` of the
+original source he says "Most of hack was written by me, with help from":
+- Kenny Woodland: "general random things including the original BUZZ()" (the ray code);
+- Mike Thome: "the original chamelian" (the chameleon monster);
+- Jon Payne: "the original lock file kludge and the massive CURS()" (the screen and cursor handling).
+
+He also thanks the SFSU Logo Workshop ("this entire program would not have been possible without" it), "all of our
+students" (without whom he would never have seen Rogue) and Mike Clancy (without whose help he would never have got to
+play it).  The original source
+was preserved by Brian Harvey and published by Dan Stormont (see the references below).  Hack was later rewritten by
+Andries Brouwer (Hack 1.0, CWI Amsterdam, 1984) and extended by Huisjes and de Wilde (VU Amsterdam); this reconstruction
+descends from Fenlason's original program, not from those versions.
+
+The files do not say who made the DOS port that `HACK.EXE` is.  `data/HACKINFO.TXT`, its manual, is credited to Todd Short.
+The reconstruction (`src/`, `tools/`) is by Todd Short.
+
 ## Provenance and references
 
 This reconstruction was written from the decompilation of the supplied `HACK.EXE`.  The recovered 1982 source of Jay Fenlason's
@@ -85,8 +105,6 @@ original Hack (below) was consulted only for vocabulary, that is for names and t
 example `struct monst` and the names in `hack.vars`); the game logic and the data tables were taken from the EXE, which is a
 much later and much larger program than that source.  `analysis/` contains data extracted from the EXE and a decompilation
 of it.
-
-Hack was written by Jay Fenlason with Kenny Woodland, Mike Thome and Jon Payne at Lincoln-Sudbury Regional High School.
 
 Sources I read:
 - https://github.com/Critlist/protoHack: the original 1981-82 Hack restored to run on modern systems.  Its README gives the
