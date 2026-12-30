@@ -26,3 +26,10 @@ levtest.dSYM/
 obj2/
 obj_fuzz/
 obj_asan/
+
+# extracted from HACK.EXE: regenerate with tools/regen_analysis.sh (see analysis/README.md)
+analysis/code.bin
+analysis/ds.bin
+analysis/ds_image.c
+analysis/ds_strings.txt
+analysis/decomp.c
