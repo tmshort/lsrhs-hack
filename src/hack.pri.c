@@ -1,4 +1,4 @@
-/* hack.pri.c -- module m9: status line, top-line messages (pline), dirty-rectangle
+/* hack.pri.c -- status line, top-line messages (pline), dirty-rectangle
  * screen bookkeeping, lamp / room-lighting vision helpers, search, and the shop
  * bill code (pay, add/remove bill entries, selling, prices).
  *

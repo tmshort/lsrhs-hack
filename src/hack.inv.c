@@ -1,4 +1,4 @@
-/* hack.inv.c -- module m8 of the HACK.EXE reconstruction (EXE code 0xbbda..0xd8b5).
+/* hack.inv.c -- inventory, getobj, map glyph drawing (EXE code 0xbbda..0xd8b5).
  *
  * Contents: getdir, key (re)binding, object naming (objnam), useup, getobj and
  * inventory listing, object generation (mkobj), object weights, discoveries

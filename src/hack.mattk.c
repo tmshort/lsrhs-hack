@@ -1,4 +1,4 @@
-/* hack.mattk.c -- monster special-attack / hook handlers (module m6).
+/* hack.mattk.c -- monster special-attack / hook handlers.
  *
  * EXE code range 0x9049..0xa665.  Reconstructed from analysis/decomp.c.
  *

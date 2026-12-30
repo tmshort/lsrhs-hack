@@ -1,4 +1,4 @@
-/* hack.obj.c -- object use + fighting (module m2, EXE 0x2aa8-0x41da).
+/* hack.obj.c -- object use + fighting (EXE 0x2aa8-0x41da).
  *
  * Ring removal effects, thrown/zapped missiles and rays, calling object types,
  * food/hunger adjustment, picking things up, the to-hit and damage rolls for

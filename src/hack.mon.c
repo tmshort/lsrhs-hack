@@ -1,4 +1,4 @@
-/* hack.mon.c -- monster turn / movement / creation  (module m5, EXE 0x7d0e-0x9049)
+/* hack.mon.c -- monster turn / movement / creation  (EXE 0x7d0e-0x9049)
  *
  * Reconstructed from HACK.EXE (Jay Fenlason's Hack, DOS port, Lattice C 2.1).
  * Behaviour, messages and RNG call order follow the EXE; the original small-model

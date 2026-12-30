@@ -1,4 +1,4 @@
-/* hack.move.c -- module m7 of the HACK.EXE reconstruction (code 0xa665-0xbbda).
+/* hack.move.c -- movement, traps, room effects, command dispatch (code 0xa665-0xbbda).
  *
  *   domove        EXE fa665   move / run / fight one step; door+room entry effects; traps
  *   room timers   EXE fb839 (explosion), fb93c (boulder), fba2e (monster summon), fb492 (sliding wall)

@@ -1,4 +1,4 @@
-/* hack.misc.c -- module m3 of the HACK.EXE reconstruction (EXE 0x41da..0x5f55).
+/* hack.misc.c -- level files, score list, options, hunger, start-of-game shop (EXE 0x41da..0x5f55).
  *
  * Level-file I/O, done()/score list, quit, alloc, names, poison, HACK= option parsing, timers,
  * lamp burn, hunger, regeneration, player stat set-up, rust, level loss, teleport, object stack

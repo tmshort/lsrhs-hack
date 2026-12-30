@@ -1,4 +1,4 @@
-/* hack.lev.c -- module m4 of the HACK.EXE reconstruction (EXE code 0x5f55..0x7d0e).
+/* hack.lev.c -- level generation, main() and the main loop (EXE code 0x5f55..0x7d0e).
  *
  * Level generation (rooms, corridors, doors, shops, the bottom "maze" level), gold/trap creation,
  * the main program loop (EXE f76f6, the original main), the monster-move driver, and a few small

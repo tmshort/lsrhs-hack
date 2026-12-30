@@ -1,4 +1,4 @@
-/* hack.cmd.c -- command handlers (module m1, EXE 0x043c..0x2aa8)
+/* hack.cmd.c -- command handlers (EXE 0x043c..0x2aa8)
  *
  * Reconstructed from HACK.EXE (Jay Fenlason's Hack, DOS port, Lattice C 2.1, small model).
  * Every function carries an `EXE f<addr>` tag.  Messages are the data-segment strings, the RNG
