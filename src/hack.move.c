@@ -142,7 +142,7 @@ static void spring_trap(pos_t newpos, struct gen *trap)
         redraw_flags |= 4;
         if (u_hp < 1) u_hp = 1;
         teleds_random();
-        doredraw();
+        doredraw(NULL);
         pline("You fell through a trap door!");
         break;
     case TR_WATER:
@@ -406,7 +406,7 @@ static void run_stop_checks(pos_t newpos, unsigned to_type, int entering_door)
  * domove -- EXE fa665.  Called for every movement command (cmdtab arg 0x10..0x50), also for each
  * repeat step of a run (via rhack).
  * ------------------------------------------------------------------------------------------------ */
-int domove(void)   /* EXE fa665 */
+int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
 {
     pos_t oldpos, newpos;
     struct monst *mtarget;
@@ -792,7 +792,7 @@ int rhack(void)   /* EXE fba8a */
     struct obj *obj = NULL;
     unsigned w;
 
-    if (multi == 0 || (last_cmd != NULL && last_cmd->fn == CMD_FN(donumber))) {
+    if (multi == 0 || (last_cmd != NULL && last_cmd->fn == donumber)) {
         int key;
         run_mode = 0;
         moved_flag = 0;
@@ -807,7 +807,7 @@ int rhack(void)   /* EXE fba8a */
         cmd = &cmdtab[keymap[key]];
     } else {
         if (run_mode != 0) {
-            domove();
+            domove(NULL);
             return 0;
         }
         cmd = last_cmd;
@@ -842,6 +842,6 @@ int rhack(void)   /* EXE fba8a */
     if ((w & 0x4000) == 0)
         multi = 0;
     last_cmd = cmd;
-    return ((cmdfn_t)cmd->fn)(obj);
+    return cmd->fn(obj);
 }
 

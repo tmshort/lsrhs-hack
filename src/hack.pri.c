@@ -876,7 +876,7 @@ void sellobj(struct obj *o)
 /* =====================================================================================
  * dopay -- the 'pay' command.   EXE f e7c2
  * ===================================================================================== */
-void dopay(void)
+int dopay(struct obj *unused_obj UNUSED)
 {
     struct monst *shk = shopkeeper;
     struct bill *b, *next;
@@ -884,12 +884,12 @@ void dopay(void)
     if (u_inshop == 0) {
         pline("You are not in a shop.");
         nomul(0);
-        return;
+        return 0;
     }
     if (shop_room != roomat(shk->mpos)) {
         pline("%s isn't here.", shk_name);
         nomul(0);
-        return;
+        return 0;
     }
     if (shop_bill != NULL) {
         for (b = shop_bill; b != NULL; b = next) {
@@ -935,22 +935,22 @@ void dopay(void)
                 } else {
                     shop_markup += dlevel * 6;
                     if (c == 0x1b)
-                        return;
+                        return 0;
                 }
             }
         }
-        return;
+        return 0;
     }
 
     /* nothing on the bill */
     nomul(0);
     if (SHK_MOOD(shk) != 0) {
         pline("You don't owe %s anything.", shk_name);
-        return;
+        return 0;
     }
     if (u_gold == 0) {
         pline("You have no money.");
-        return;
+        return 0;
     }
     {
         const char *what;
@@ -972,6 +972,7 @@ void dopay(void)
         pline("%s calms down.", shk_name);
         SHK_SET_CALM(shk);
     }
+    return 0;
 }
 
 /* =====================================================================================
@@ -1057,7 +1058,7 @@ void cornline(const char *fmt, ...)
         if (u_swallowed != 0 || (corner_overlay != 0 && opt_clear != 0)) {
             for (row = 0; row < 0x18; row++)
                 corner_ext[row] = 0;
-            doredraw();
+            doredraw(NULL);
             return;
         }
         for (row = 0; row < ROWNO; row++) {

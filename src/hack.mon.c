@@ -595,7 +595,7 @@ void rloc(struct monst *m)
         if (u_swallowed != 0) {
             m->mpos = 0;
             u_swallowed = 0;
-            doredraw();
+            doredraw(NULL);
         }
     }
     old = m->mpos;

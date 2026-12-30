@@ -654,13 +654,14 @@ void done(const char *how)
 }
 
 /* EXE f4bc0: the 'quit' command. */
-void doquit(void)
+int doquit(struct obj *unused_obj UNUSED)
 {
     int c;
     pline("Really quit?");
     c = ask_key("NnYy");
     if (c == -1 || c == 'y' || c == 'Y')
         done("quit");
+    return 0;
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -1138,11 +1139,12 @@ void losexp(void)
 }
 
 /* EXE f5752: the 'shell' command. */
-void doshell(void)
+int doshell(struct obj *unused_obj UNUSED)
 {
     port_cls();                                  /* EXE f4ef39 */
     port_shell();
-    doredraw();
+    doredraw(NULL);
+    return 0;
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -1212,7 +1214,7 @@ void tele(void)
     u_trap_turns = 0;
     teleds_random();
     if (was_swallowed != 0)
-        doredraw();
+        doredraw(NULL);
 }
 
 /* ------------------------------------------------------------------------------------------

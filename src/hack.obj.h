@@ -26,7 +26,7 @@ void strange_feeling(struct obj *obj);                     /* 0x3127: no-effect 
 void add_nutrition(int nutrition);                         /* 0x31dd: eat: advance hunger clock */
 void obj_uncurse_plus(struct obj *obj);                    /* 0x332d: uncurse, spe+1 (max +4) */
 void obj_enchant_minus(struct obj *obj);                   /* 0x336c: spe-1 */
-void docall(struct obj *obj);                              /* 0x3396 'call' an object type */
+int docall(struct obj *obj);                              /* 0x3396 'call' an object type */
 int  cantdrop(struct obj *obj);                            /* 0x3465: worn/cursed? 1 = can't get rid of it */
 void pickup(void);                                         /* 0x3515: pick up things at your feet */
 int  attmon_to_hit(struct monst *mp, struct obj *weapon, int bonus); /* 0x37d8 to-hit roll (thitmonst) */

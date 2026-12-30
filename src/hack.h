@@ -193,8 +193,7 @@ typedef void (*anyfn_t)(void);
 typedef anyfn_t mattk_fn_t;      /* monster hook (int when) or attack effect (void); cast back before calling */
 typedef void (*cellfn)(pos_t);   /* per-cell callback (for_each_cell, prl1) */
 typedef void (*timer_fn_t)(intptr_t);   /* timer callback: one int-or-pointer argument, so every callback has this exact type */
-typedef int (*cmdfn_t)(struct obj *);             /* command handler: dispatcher passes the chosen object */
-#define CMD_FN(f)    ((anyfn_t)(f))
+typedef int (*cmdfn_t)(struct obj *);             /* command handler: every one takes an object (NULL if unused) and returns an int */
 struct obj;
 struct timer {           /* 10 bytes at DS:4780 + 10*i; main_loop scans for when == moves */
     unsigned when;       /* turn on which it fires (0 = unused) */
@@ -211,7 +210,7 @@ struct cmd {             /* 6 bytes at DS:286e; keymap[] maps an ASCII code to a
     const char *name;
     unsigned char arg;   /* 0x10 move, 0x20 run, 0x30 walk, 0x40 fight, 0x50 kill, or object-class arg (1..9) */
     unsigned char key;   /* scan-code (0xc8..0xcf arrows, 0xd0 = ?) / argument-kind flags (0x80,0x60,0xe0..) */
-    anyfn_t fn;
+    cmdfn_t fn;          /* the handler; gets the chosen object, or NULL if the command takes none */
 };
 extern struct cmd cmdtab[74];
 extern unsigned char keymap[128];

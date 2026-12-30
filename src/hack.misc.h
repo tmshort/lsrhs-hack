@@ -34,7 +34,7 @@ void getlev(void);                                /* 0x44bb read level.N (or mkl
 void delete_levelfiles(void);                     /* 0x481f remove level.1 .. level.N */
 void obj_add_count(struct obj *o, int n);         /* 0x4849 add n to the stack count (low 6 bits of ofl) */
 NORETURN void done(const char *how);                       /* 0x4871 game over: "died", "quit" or "escaped"; score list; exits */
-void doquit(void);                                /* 0x4bc0 'quit' command */
+int doquit(struct obj *obj);                                /* 0x4bc0 'quit' command */
 void nomul(int nval);                             /* 0x4bf9 set multi (stop running) */
 const char *an(const char *s);                    /* 0x4c43 "an" or "a" */
 void shuffle(const char **tab, int n);            /* 0x4c6b shuffle pointer table */
@@ -53,7 +53,7 @@ void regen_hp(void);                              /* 0x5500 */
 void setup_you(void);                             /* 0x5584 recompute strength-derived values */
 int rust(void);                                   /* 0x5639 returns 1 if nothing rusted */
 void losexp(void);                                /* 0x56f4 lose a level ("Goodbye level %d.") */
-void doshell(void);                               /* 0x5752 */
+int doshell(struct obj *obj);                               /* 0x5752 */
 int merged(const struct obj *a, const struct obj *b); /* 0x5766 can the two stacks merge? */
 void tele(void);                                  /* 0x582b teleport (the EXE's analysis label was docrt) */
 void teleds_random(void);                         /* 0x5881 put you on a random free spot */

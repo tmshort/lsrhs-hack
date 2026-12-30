@@ -96,7 +96,7 @@ static const char *const hunger_text[6] = {
 /* ---------------------------------------------------------------------------------------
  * 0x043c  'save'
  * --------------------------------------------------------------------------------------- */
-int dosave(void)                                   /* EXE f043c */
+int dosave(struct obj *unused_obj UNUSED)                                   /* EXE f043c */
 {
     pline("Save begins...");
     if (port_savegame() == 0) {
@@ -187,7 +187,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
             if ((levl[p].fl & 0x20) == 0 && (levl[p].fl & 8) != 0)
                 levl[p].fl &= 0xf7;
         }
-        doredraw();
+        doredraw(NULL);
         pline("You feel very forgetful.");
         useup(obj);
         return 0;
@@ -585,7 +585,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
 /* ---------------------------------------------------------------------------------------
  * 0x1049  'search'
  * --------------------------------------------------------------------------------------- */
-int dosearch(void)                                 /* EXE f1049 */
+int dosearch(struct obj *unused_obj UNUSED)                                 /* EXE f1049 */
 {
     for_each_cell(u_pos - (ROWNO + 1), u_pos + (ROWNO + 1), search_cell);
     return 0;
@@ -633,7 +633,7 @@ int dowear(struct obj *obj)                        /* EXE f106c */
 /* ---------------------------------------------------------------------------------------
  * 0x1134  unbound key
  * --------------------------------------------------------------------------------------- */
-int donocmd(void)                                  /* EXE f1134 */
+int donocmd(struct obj *unused_obj UNUSED)                                  /* EXE f1134 */
 {
     if (last_key < 0x20)
         pline("Unknown command '^%c'", last_key + 0x40);
@@ -642,31 +642,31 @@ int donocmd(void)                                  /* EXE f1134 */
     return 0;
 }
 
-int doreprint(void)                                /* EXE f1163: pline(NULL) repeats the last message */
+int doreprint(struct obj *unused_obj UNUSED)                                /* EXE f1163: pline(NULL) repeats the last message */
 {
     pline(NULL);
     return 0;
 }
 
-int doversion(void)                                /* EXE f1170 */
+int doversion(struct obj *unused_obj UNUSED)                                /* EXE f1170 */
 {
     pline("Hack version %d.%02d (Slak was here!)", hack_version_major, hack_version_minor);
     return 0;
 }
 
-int donull(void)                                   /* EXE f1186: 'nothing'/'rest' */
+int donull(struct obj *unused_obj UNUSED)                                   /* EXE f1186: 'nothing'/'rest' */
 {
     return 0;
 }
 
-int doscore(void)                                  /* EXE f118b */
+int doscore(struct obj *unused_obj UNUSED)                                  /* EXE f118b */
 {
     pline("Your current score is %ld", score_get());
     return 0;
 }
 
 /* 0x11a1  'hunger' */
-int dohunger(void)                                 /* EXE f11a1 */
+int dohunger(struct obj *unused_obj UNUSED)                                 /* EXE f11a1 */
 {
     const char *state = "";
 
@@ -688,7 +688,7 @@ int dohunger(void)                                 /* EXE f11a1 */
     return 0;
 }
 
-int dowieldq(void)                                 /* EXE f1216: 'weapon' */
+int dowieldq(struct obj *unused_obj UNUSED)                                 /* EXE f1216: 'weapon' */
 {
     if (uwep == NULL)
         pline("You aren't wielding anything.");
@@ -697,7 +697,7 @@ int dowieldq(void)                                 /* EXE f1216: 'weapon' */
     return 0;
 }
 
-int donumber(void)                                 /* EXE f1236: digit typed as a repeat count */
+int donumber(struct obj *unused_obj UNUSED)                                 /* EXE f1236: digit typed as a repeat count */
 {
     multi = multi * 10 + last_key - 0x2f;
     return 0;
@@ -706,7 +706,7 @@ int donumber(void)                                 /* EXE f1236: digit typed as 
 /* ---------------------------------------------------------------------------------------
  * 0x1253  'down' / 0x12f9 'up'
  * --------------------------------------------------------------------------------------- */
-int dodown(void)                                   /* EXE f1253 */
+int dodown(struct obj *unused_obj UNUSED)                                   /* EXE f1253 */
 {
     if (u_stuck == NULL && u_pos == xdnstair) {
         movemon();
@@ -721,14 +721,14 @@ int dodown(void)                                   /* EXE f1253 */
         u_oldy = cy;
         u_oldx = cx;
         vision_on();
-        doredraw();
+        doredraw(NULL);
         return 0;
     }
     pline("You can't go down now.");
     return 0;
 }
 
-int dorings(void)                                  /* EXE f12be */
+int dorings(struct obj *unused_obj UNUSED)                                  /* EXE f12be */
 {
     if (uleft != NULL)
         prinv(uleft);
@@ -739,7 +739,7 @@ int dorings(void)                                  /* EXE f12be */
     return 0;
 }
 
-int doup(void)                                     /* EXE f12f9 */
+int doup(struct obj *unused_obj UNUSED)                                     /* EXE f12f9 */
 {
     if (u_stuck != NULL || u_pos != xupstair) {
         pline("You can't go up now.");
@@ -759,7 +759,7 @@ int doup(void)                                     /* EXE f12f9 */
     u_oldy = cy;
     u_oldx = cx;
     vision_on();
-    doredraw();
+    doredraw(NULL);
     return 0;
 }
 
@@ -801,7 +801,7 @@ int douse(struct obj *obj)                         /* EXE f1374 */
         break;
     case '[':
         if (obj == uarm) {
-            doremove();
+            doremove(NULL);
         } else if (obj == uarms) {
             if ((obj->ofl & OF_CURSED) != 0) {
                 pline("Its cursed!  You can't.");
@@ -969,7 +969,7 @@ int doputon(struct obj *obj)                       /* EXE f1660 */
     return 0;
 }
 
-int doremove(void)                                 /* EXE f17f4: take off the body armor */
+int doremove(struct obj *unused_obj UNUSED)                                 /* EXE f17f4: take off the body armor */
 {
     struct obj *a = uarm;
 
@@ -994,13 +994,13 @@ int doremove(void)                                 /* EXE f17f4: take off the bo
 /* ---------------------------------------------------------------------------------------
  * 0x186a 'small view', 0x187c 'view'
  * --------------------------------------------------------------------------------------- */
-int dosmallview(void)                              /* EXE f186a */
+int dosmallview(struct obj *unused_obj UNUSED)                              /* EXE f186a */
 {
     dolook(pos_is_you, 0);
     return 0;
 }
 
-int doview(void)                                   /* EXE f187c */
+int doview(struct obj *unused_obj UNUSED)                                   /* EXE f187c */
 {
     dolook(pos_in_view, 1);
     return 0;
@@ -1009,7 +1009,7 @@ int doview(void)                                   /* EXE f187c */
 /* ---------------------------------------------------------------------------------------
  * 0x18d1  'fight' / 'kill'
  * --------------------------------------------------------------------------------------- */
-int dofight(void)                                  /* EXE f18d1 */
+int dofight(struct obj *unused_obj UNUSED)                                  /* EXE f18d1 */
 {
     pos_t target = u_pos + u_dir;
     struct monst *m = mon_at(target);
@@ -1023,7 +1023,7 @@ int dofight(void)                                  /* EXE f18d1 */
     fight_target = m;
     if (u_berserk != 0)
         run_mode = 5;
-    domove();
+    domove(NULL);
     return 0;
 }
 
@@ -1117,7 +1117,7 @@ static void dodescribe_under(pos_t p)                     /* EXE f1b82 */
 }
 
 /* 0x1bd6  'describe' (discoveries) */
-int dodescribe(void)                               /* EXE f1bd6 */
+int dodescribe(struct obj *unused_obj UNUSED)                               /* EXE f1bd6 */
 {
     int c;
 
@@ -1512,7 +1512,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
 /* ---------------------------------------------------------------------------------------
  * 0x2668  'help'
  * --------------------------------------------------------------------------------------- */
-int dohelp(void)                                   /* EXE f2668 */
+int dohelp(struct obj *unused_obj UNUSED)                                   /* EXE f2668 */
 {
     int fd;
     int eof, lines, len = 0, pos = 0, n;
@@ -1555,12 +1555,12 @@ int dohelp(void)                                   /* EXE f2668 */
     port_close(fd);
     port_puts("--Type space to continue--");
     wait_for_space();
-    doredraw();
+    doredraw(NULL);
     return 0;
 }
 
 /* 0x270a  'get' */
-int doget(void)                                    /* EXE f270a */
+int doget(struct obj *unused_obj UNUSED)                                    /* EXE f270a */
 {
     pickup();
     if (topl_state < 2)
@@ -1568,13 +1568,13 @@ int doget(void)                                    /* EXE f270a */
     return 0;
 }
 
-int doweight(void)                                 /* EXE f2728 */
+int doweight(struct obj *unused_obj UNUSED)                                 /* EXE f2728 */
 {
     pline("You are carrying %d (%d max)", u_wtcur, u_wtmax);
     return 0;
 }
 
-int doinv(void)                                    /* EXE f273e */
+int doinv(struct obj *unused_obj UNUSED)                                    /* EXE f273e */
 {
     if (invent == NULL) {
         pline("You are empty handed.");
@@ -1585,7 +1585,7 @@ int doinv(void)                                    /* EXE f273e */
     return 0;
 }
 
-int dounpaid(void)                                 /* EXE f2772 */
+int dounpaid(struct obj *unused_obj UNUSED)                                 /* EXE f2772 */
 {
     listinv("$");
     if (corner_lines == 0)
@@ -1661,7 +1661,7 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
 }
 
 /* 0x297e  'options' */
-int dooptions(void)                                /* EXE f297e */
+int dooptions(struct obj *unused_obj UNUSED)                                /* EXE f297e */
 {
     pline("Set:  ");
     getlin();
@@ -1669,7 +1669,7 @@ int dooptions(void)                                /* EXE f297e */
     return 0;
 }
 
-int doarmor(void)                                  /* EXE f2998 */
+int doarmor(struct obj *unused_obj UNUSED)                                  /* EXE f2998 */
 {
     if (uarm != NULL)
         prinv(uarm);

@@ -11,9 +11,9 @@
 struct obj; struct monst;
 
 int getdir(int prompt);                          /* 0xbbda  read a direction key -> dirs[] delta (also u_dir) */
-int dokey(void);                                 /* 0xbc62  'key' command */
-int dosavekeys(void);                            /* 0xbd02  'savekeys' command */
-int doloadkeys(void);                            /* 0xbd8d  'loadkeys' command */
+int dokey(struct obj *obj);                                 /* 0xbc62  'key' command */
+int dosavekeys(struct obj *obj);                            /* 0xbd02  'savekeys' command */
+int doloadkeys(struct obj *obj);                            /* 0xbd8d  'loadkeys' command */
 void loadkeys(const char *name);                 /* 0xbdb9  read key map file (also HACK= keys=) */
 void objnam(const struct obj *obj, char *buf);   /* 0xbe27  describe object into buf */
 void useup(struct obj *obj);                     /* 0xc5ab  consume one of an inventory object */
@@ -27,7 +27,7 @@ void discover_class(int n, unsigned flagbit, const char *const *names,
 void set_glyph(pos_t p, int ch);                 /* 0xd278  set cell glyph + mark dirty */
 void mark_cell_dirty(pos_t p);                   /* 0xd28b  flag cell for redraw, grow dirty rect */
 void put_map_char(int x, int y, int ch);         /* 0xd304  draw map glyph at (x, y+1) */
-int doredraw(void);                              /* 0xd32b  'redraw' command */
+int doredraw(struct obj *obj);                              /* 0xd32b  'redraw' command */
 void timer_show_you(intptr_t arg);                  /* show_you as a timer callback */
 void show_you(void);                             /* 0xd41c  mark hero cell */
 void newsym(pos_t p);                            /* 0xd4cf  update what the hero sees at p */

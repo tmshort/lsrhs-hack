@@ -144,7 +144,7 @@ int getdir(int prompt)   /* EXE fbbda */
  * ---------------------------------------------------------------------------------- */
 
 /* 'key' command: bind a command (by name) to a key.  EXE fbc62 */
-int dokey(void)   /* EXE fbc62 */
+int dokey(struct obj *unused_obj UNUSED)   /* EXE fbc62 */
 {
     int i;
     int c;
@@ -170,7 +170,7 @@ int dokey(void)   /* EXE fbc62 */
 }
 
 /* 'savekeys' command: write the 128-entry key map (16-bit command indices) to a file. EXE fbd02 */
-int dosavekeys(void)   /* EXE fbd02 */
+int dosavekeys(struct obj *unused_obj UNUSED)   /* EXE fbd02 */
 {
     int fd, k;
 
@@ -194,7 +194,7 @@ int dosavekeys(void)   /* EXE fbd02 */
 }
 
 /* 'loadkeys' command.  EXE fbd8d */
-int doloadkeys(void)   /* EXE fbd8d */
+int doloadkeys(struct obj *unused_obj UNUSED)   /* EXE fbd8d */
 {
     pline("Load keys from:  ");
     getlin();
@@ -944,7 +944,7 @@ void put_map_char(int x, int y, int ch)   /* EXE fd304 */
 }
 
 /* 'redraw' command: repaint the whole map from the remembered glyphs.  EXE fd32b */
-int doredraw(void)   /* EXE fd32b */
+int doredraw(struct obj *unused_obj UNUSED)   /* EXE fd32b */
 {
     int x, y;
 

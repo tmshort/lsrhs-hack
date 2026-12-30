@@ -11,11 +11,13 @@
 #define NORETURN                __attribute__((noreturn))
 #define MALLOC_LIKE             __attribute__((malloc, alloc_size(1)))       /* new memory of argument-1 bytes */
 #define FALLTHROUGH             __attribute__((fallthrough))                 /* intended case fall-through */
+#define UNUSED                  __attribute__((unused))                      /* a parameter that is not used */
 #else
 #define PRINTF_LIKE(fmt, args)
 #define NORETURN
 #define MALLOC_LIKE
 #define FALLTHROUGH             ((void)0)
+#define UNUSED
 #endif
 
 #endif

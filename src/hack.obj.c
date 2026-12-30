@@ -421,7 +421,7 @@ void obj_enchant_minus(struct obj *obj)
 
 /* EXE f3396: the 'call' command: ask for a name and store it for the object's type
  * (only !, ?, / and = objects have name tables). */
-void docall(struct obj *obj)
+int docall(struct obj *obj)
 {
     char *name;
     char **slot;
@@ -443,11 +443,12 @@ void docall(struct obj *obj)
         /* GUESS: the EXE leaves the slot pointer uninitialised for other classes
          * (callers only pass !?/=); drop the name instead of crashing */
         free(name);
-        return;
+        return 0;
     }
     if (*slot != NULL)
         free((void *)*slot);
     *slot = name;
+    return 0;
 }
 
 /* EXE f3465: may the player get rid of `obj` (drop/throw)?  Returns 1 and prints a
@@ -723,7 +724,7 @@ void killed(struct monst *mp)
         monnam("You destroy %s%s!", mp);
     } else {
         u_swallowed = 0;
-        doredraw();
+        doredraw(NULL);
         pline("You cut your way out!");
     }
     delmon(mp);                                      /* unlink and free the monster */

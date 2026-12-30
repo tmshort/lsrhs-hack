@@ -990,7 +990,7 @@ static int main_loop(void)
     }
 
     if (lib_check_savefile() == 0) {
-        doredraw();                 /* restored an old game: just repaint */
+        doredraw(NULL);                 /* restored an old game: just repaint */
     } else {
         int strength;
 
@@ -1047,7 +1047,7 @@ static int main_loop(void)
                 if (u_teleportitis != 0 && rn2(95) == 0)
                     tele();
                 if (u_searching != 0)
-                    dosearch();
+                    dosearch(NULL);
 
                 /* timers */
                 for (i = 0; i < NTIMER; i++) {
