@@ -838,6 +838,17 @@ struct monst *makemon(const struct permonst *pm)
 /* ------------------------------------------------------------------------------------
  * Removal of a monster
  * ------------------------------------------------------------------------------------ */
+#define GRAVE_MAX 8
+static struct monst *graveyard[GRAVE_MAX];
+static int ngrave;
+
+/* free the monster records kept alive by delmon() (called at the start of every monster pass) */
+void free_dead_monsters(void)
+{
+    while (ngrave > 0)
+        free(graveyard[--ngrave]);
+}
+
 /* EXE f8ef6: unlink and free monster m, dropping its gold and loot on its cell */
 void delmon(struct monst *m)
 {
@@ -889,9 +900,15 @@ void delmon(struct monst *m)
         ;
     if (*pp)
         *pp = m->nmon;
-    if (mtmp == m)
-        mtmp = NULL;
-    free(m);
+    /* The EXE frees the record but leaves `mtmp` (DS:1770) pointing at it, and the memory is still intact when
+     * the rest of that monster's turn runs (e.g. a xerp whose own bouncing missile killed it still gets to
+     * attack: "The xerp misses").  Keep the record valid until the next monster pass, then free it. */
+    if (ngrave == GRAVE_MAX) {
+        free(graveyard[0]);
+        memmove(graveyard, graveyard + 1, (GRAVE_MAX - 1) * sizeof graveyard[0]);
+        ngrave--;
+    }
+    graveyard[ngrave++] = m;
 
     if (!(mb4 & MB4_ONMEM)) {
         if (levl[p].scrsym == mlet || (mb4 & MB4_CHAM))

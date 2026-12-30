@@ -8,3 +8,5 @@ __pycache__/
 run/
 hack_test
 obj_test/
+hack_tasan
+obj_tasan/

@@ -18,3 +18,5 @@ struct monst *makemon(const struct permonst *pm); /* EXE f8cdb: create monster (
 void mon_display(struct monst *m); /* EXE f8e54: draw monster at its cell */
 void delmon(struct monst *m);      /* EXE f8ef6: unlink+free monster, drop its gold/loot */
 #endif
+
+void free_dead_monsters(void);   /* frees records delmon() kept alive for the rest of the turn */

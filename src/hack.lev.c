@@ -302,6 +302,7 @@ int dist_manhattan(pos_t a, pos_t b)
  * 0,1 = one move, 2 = one move on odd turns only, 3 = two moves. */
 void movemon(void)
 {
+    free_dead_monsters();
     mtmp = fmon;
     while (mtmp != NULL) {
         switch (mtmp->mb4 & 3) {
