@@ -91,10 +91,6 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
 /* ------------------------------------------------------------------------------------
  * ofl bit names
  * ---------------------------------------------------------------------------------- */
-#define OF_LIT      0x40
-#define OF_UNPAID   0x80
-#define OF_KNOWN    0x100
-#define OF_NEG      0x200
 
 /* generic list node: every list in the game starts {next, pos} (EXE f546 walks them) */
 
@@ -776,7 +772,7 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
             t = rnd(3);
             if (rn2(3) == 0) {
                 t = -t;
-                o->ofl |= OF_NEG;
+                o->ofl |= OF_CURSED;
             }
             set_spe(o, t);
         }
@@ -795,7 +791,7 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
             t = rnd(3);
             if (rn2(3) == 0) {
                 t = -t;
-                o->ofl |= OF_NEG;
+                o->ofl |= OF_CURSED;
             }
             set_spe(o, t);
         }
@@ -826,14 +822,14 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
         o->otyp = (unsigned char)otyp;
         t = otyp;
         if (t < 5) {
-            o->ofl |= OF_NEG;
+            o->ofl |= OF_CURSED;
         } else if (t > 13) {
             if (t == 0x11)
                 t = rn1(7, 6);
             else
                 t = rnd(3);
             if (rn2(3) == 0) {
-                o->ofl |= OF_NEG;
+                o->ofl |= OF_CURSED;
                 t = -t;
             }
             set_spe(o, t);

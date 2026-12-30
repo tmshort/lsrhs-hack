@@ -13,11 +13,6 @@
 #define hunger_clock    (timers[0].when)  /* DS:4780: timer slot 0 = next hunger step */
 
 /* redraw_flags bits seen in this module */
-#define RD_HP     0x04
-#define RD_AC     0x20
-#define RD_HPMAX  0x08
-#define RD_EXP    0x80
-#define RD_HUNGER 0x100
 
 /* object flag word (struct obj.ofl); bits 10..15 are the signed enchantment/charges */
 #define OBJ_COUNT_MASK 0x003f   /* stack count (low 6 bits) */
@@ -28,17 +23,8 @@
 #define OBJ_COUNT(o)   ((o)->ofl & OBJ_COUNT_MASK)
 
 /* monster state bytes: mb4 and mb5 */
-#define MB4_CONF_MASK   0x03    /* ==1: confused */
-#define MB4_CONFUSED    0x01
-#define MB4_CHAMELEON   0x10    /* GUESS: shape-changed chameleon: reverts to chameleon template when killed */
-#define MB5_STATE_MASK  0x03    /* 0 normal, 1 fleeing, 2 busy (eating/asleep), 3 helpless */
-#define MB5_FLEEING     1
-#define MB5_BUSY        2
-#define MB5_HELPLESS    3
-#define MB5_ANGER_MASK  0x0c    /* non-zero: peaceful; cleared (with a message) when attacked */
 
 /* monster template flags (permonst.mflags), meanings guessed from the ray/fire code */
-#define MF_ITEMLIKE     0x0003  /* what kind of thrown object it likes to catch (0..3) */
 #define MF_COLD_LO      0x0400  /* GUESS: weak vs. cold (3d6) */
 #define MF_COLD_HI      0x0800  /* GUESS: very weak vs. cold (6d6) */
 #define MF_FIRE_LO      0x1000  /* GUESS: weak vs. fire (3d6 / d8 oil) */
@@ -142,7 +128,7 @@ void ringoff_effects(struct obj *ring)
         break;
     case 16:
         u_ac -= spe;
-        redraw_flags |= RD_AC;
+        redraw_flags |= REDRAW_AC;
         break;
     case 17: {
         int newhp = u_hp - spe;
@@ -150,7 +136,7 @@ void ringoff_effects(struct obj *ring)
         u_hp = newhp;
         if (newhp < 1)
             killer = "ring";
-        redraw_flags |= RD_HP | RD_HPMAX;
+        redraw_flags |= REDRAW_HP | REDRAW_HPMAX;
         break;
     }
     }
@@ -207,7 +193,7 @@ void zhitm(struct monst *mp, int type)
         break;
     case 2:
         if (!(flags & MF_NOSLEEPDEATH))
-            mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_STATE_MASK) | MB5_HELPLESS);
+            mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_FROZ);
         break;
     case 3:
         if (flags & MF_COLD_HI)
@@ -269,7 +255,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                         case 0:
                             if (u_magic_prot == 0) {
                                 u_hp -= d(2, 6);
-                                redraw_flags |= RD_HP;
+                                redraw_flags |= REDRAW_HP;
                             }
                             break;
                         case 1:
@@ -279,7 +265,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                                 pline("You don't feel hot!");
                                 u_hp -= rnd(6);
                             }
-                            redraw_flags |= RD_HP;
+                            redraw_flags |= REDRAW_HP;
                             break;
                         case 2:
                             if (u_magic_prot == 0)
@@ -292,7 +278,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                                 u_hp -= rnd(6);
                                 pline("You don't feel cold!");
                             }
-                            redraw_flags |= RD_HP;
+                            redraw_flags |= REDRAW_HP;
                             break;
                         case 4:
                             if (u_magic_prot == 0 || rn2(2) != 0)
@@ -300,7 +286,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                             break;
                         case 5:
                             u_hp -= d(6, 6);
-                            redraw_flags |= RD_HP;
+                            redraw_flags |= REDRAW_HP;
                             break;
                         }
                         if (u_hp < 1)
@@ -392,7 +378,7 @@ void add_nutrition(int nutrition)
     case 1:
         pline("You feel ok now.");
         u_hunger_state = 0;
-        redraw_flags |= RD_HUNGER;
+        redraw_flags |= REDRAW_HUNGER;
         break;
     case 2:
         /* the original computes (condition ? 0x4b : 0x96) and then tests it against 0:
@@ -406,7 +392,7 @@ void add_nutrition(int nutrition)
             u_hunger_state = 1;
         }
         losestr(-1);
-        redraw_flags |= RD_HUNGER;
+        redraw_flags |= REDRAW_HUNGER;
         break;
     case 3:
         if (nutrition < (slow == 0 ? 0x32 : 0x19)) {
@@ -421,7 +407,7 @@ void add_nutrition(int nutrition)
             losestr(-1);
             pline("You feel alert now.");
         }
-        redraw_flags |= RD_HUNGER;
+        redraw_flags |= REDRAW_HUNGER;
         newclock = (int)moves + nutrition;
         break;
     }
@@ -504,7 +490,7 @@ int cantdrop(struct obj *obj)
         }
         u_ac -= obj_spe(obj) + 2;
         uarms = NULL;
-        redraw_flags |= RD_AC;
+        redraw_flags |= REDRAW_AC;
     }
     if (obj->ofl & OBJ_LIT)
         unlight(obj);                               /* put out the light, cancel its timer */
@@ -631,20 +617,20 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
                 tmp += 2;
         }
     }
-    state = mp->mb5 & MB5_STATE_MASK;
-    if (state == MB5_HELPLESS) {
+    state = mp->mb5 & MB5_MSTAT_MASK;
+    if (state == MSTAT_FROZ) {
         tmp += 4;
         if (rn2(26) == 0)
-            mp->mb5 &= ~MB5_STATE_MASK;
-    } else if (state == MB5_BUSY) {
-        mp->mb5 &= ~MB5_STATE_MASK;
+            mp->mb5 &= ~MB5_MSTAT_MASK;
+    } else if (state == MSTAT_SLEEP) {
+        mp->mb5 &= ~MB5_MSTAT_MASK;
         tmp += 2;
-    } else if (state == MB5_FLEEING) {
+    } else if (state == MSTAT_FLEE) {
         tmp += 2;
     }
-    if ((mp->mb5 & MB5_ANGER_MASK) >> 2 != 0) {
+    if ((mp->mb5 & MB5_PEACE_MASK) >> 2 != 0) {
         monnam("%s%s gets angry.", mp);
-        mp->mb5 &= ~MB5_ANGER_MASK;
+        mp->mb5 &= ~MB5_PEACE_MASK;
     }
     if (rnd(20) <= tmp)
         return 1;
@@ -701,13 +687,13 @@ void attack(struct monst *mp, struct obj *weapon)
             hit_msg(weapon_name[weapon->otyp], mp);
     }
     if (rn2(25) == 0 && mp->mhp < mp->orig_hp / 2 && mp != u_stuck)
-        mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_STATE_MASK) | MB5_FLEEING);
-    if (u_confuse_touch != 0 && (mp->mb4 & MB4_CONF_MASK) != MB4_CONFUSED) {
+        mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_FLEE);
+    if (u_confuse_touch != 0 && (mp->mb4 & MB4_SPEED_MASK) != MSPEED_CONF) {
         if (--u_confuse_touch == 0)
             pline("Your hands stop glowing blue.");
         if (cell_fl(mp->mpos) & CF_CANSEE)
             pline("The %s seems confused.", MON_NAME(mp));
-        mp->mb4 = (unsigned char)((mp->mb4 & ~MB4_CONF_MASK) | MB4_CONFUSED);
+        mp->mb4 = (unsigned char)((mp->mb4 & ~MB4_SPEED_MASK) | MSPEED_CONF);
     }
 }
 
@@ -719,7 +705,7 @@ void killed(struct monst *mp)
 
     if (run_mode > 3)
         nomul(0);                                  /* nomul(0) */
-    if (mp->mb4 & MB4_CHAMELEON)
+    if (mp->mb4 & MB4_CHAM)
         mp->data = &mon[6][6];                       /* DS:25a6, the chameleon template */
     if (mp->data == &mon_extra[2]) {                 /* guard: DS:2662 */
         if (rn2(10) == 0) {
@@ -740,7 +726,7 @@ void killed(struct monst *mp)
         shop_walk_out();
         u_inshop = 0;
     }
-    if (u_confuse_touch != 0 && (mp->mb4 & MB4_CONF_MASK) != MB4_CONFUSED) {
+    if (u_confuse_touch != 0 && (mp->mb4 & MB4_SPEED_MASK) != MSPEED_CONF) {
         if (--u_confuse_touch == 0)
             pline("Your hands stop glowing blue.");
     }
@@ -750,7 +736,7 @@ void killed(struct monst *mp)
     gain = MON_EXP(mp);
     u_exp += gain;
     score_add((short)(gain * 4));       /* the *4 is a 16-bit multiply, sign-extended to the 32-bit score */
-    redraw_flags |= RD_EXP;
+    redraw_flags |= REDRAW_EXP;
     if (u_swallowed == 0) {
         monnam("You destroy %s%s!", mp);
     } else {
@@ -771,7 +757,7 @@ void killed(struct monst *mp)
     u_hpmax += gain;
     if (u_hp > 0)
         u_hp += gain;
-    redraw_flags |= RD_HP | RD_HPMAX | 0x40;
+    redraw_flags |= REDRAW_HP | REDRAW_HPMAX | 0x40;
     u_tohit++;
     u_lev++;
     pline("Welcome to level %d.", u_lev);
@@ -818,7 +804,7 @@ int mhitu_roll(int mlev, int dmg, int count_hit)
     if (r <= tmp) {
         if (dmg != 0) {
             u_hp -= dmg;
-            redraw_flags |= RD_HP;
+            redraw_flags |= REDRAW_HP;
         }
         if (count_hit != 0)
             hit_count++;
@@ -832,7 +818,7 @@ int mhitu_roll(int mlev, int dmg, int count_hit)
             u_ac -= obj_spe(shield) + 2;
             useup(shield);
             uarms = NULL;
-            redraw_flags |= RD_AC;
+            redraw_flags |= REDRAW_AC;
         } else {
             obj_set_count(uarms, (int)wear);
         }
@@ -938,7 +924,7 @@ int dothrow(struct obj *obj)
                 return 0;
             break;
         }
-        mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_STATE_MASK) | MB5_BUSY);
+        mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_SLEEP);
         return 0;
     }
 

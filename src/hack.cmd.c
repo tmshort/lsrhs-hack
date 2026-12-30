@@ -24,27 +24,10 @@
  * --------------------------------------------------------------------------------------- */
 
 /* object flag bits in ofl */
-#define OF_LIT      0x40
-#define OF_UNPAID   0x80     /* GUESS: shop-owned/unpaid; also "can't light" */
-#define OF_KNOWN    0x100
-#define OF_CURSED   0x200
-#define OF_QUANMASK 0x3f
 
 /* oiden-style bits in objknown[otyp] (DS:4de8): low nibble = identified, high nibble = "tried" */
-#define ID_POTION 0x01
-#define ID_SCROLL 0x02
-#define ID_WAND   0x04
-#define ID_RING   0x08
-#define TRIED_POTION 0x10
-#define TRIED_SCROLL 0x20
-#define TRIED_WAND   0x40
-#define TRIED_RING   0x80
 
 /* redraw_flags bits (bot()) */
-#define REDRAW_HP    0x04
-#define REDRAW_HPMAX 0x08
-#define REDRAW_LEVEL 0x10
-#define REDRAW_AC    0x20
 
 /* ---------------------------------------------------------------------------------------
  * Small helpers shared by the handlers

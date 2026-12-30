@@ -73,6 +73,67 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
     struct obj *minvent; /* +0x1e: objects the monster carries (stolen/amulet), was int mw1e */
 };
 
+/* ---- flag bits shared by all modules --------------------------------------------------------- */
+
+/* monst.mb4 (+4).  The low two bits are the speed class (the original Hack's mspeed). */
+#define MB4_SPEED_MASK 0x03
+#define MSPEED_CONF    1        /* confused: wanders at random */
+#define MSPEED_SLOW    2        /* slow: moves on odd turns only */
+#define MSPEED_FAST    3        /* fast: moves twice */
+#define MB4_SINV       0x04     /* hidden / inert: dochug returns at once (the original's sinv) */
+#define MB4_INVIS      0x08     /* invisible (seen only with see invisible) */
+#define MB4_CHAM       0x10     /* shape changer (chameleon, vampire): changes shape 1 turn in 6 */
+#define MB4_CANCELLED  0x20     /* cancelled: no special abilities */
+#define MB4_SHOWN      0x40     /* GUESS: drawn regardless of sight (detected/remembered monster) */
+#define MB4_ONMEM      0x80     /* GUESS: the glyph shown sits on a remembered/unseen cell */
+
+/* monst.mb5 (+5) */
+#define MB5_MSTAT_MASK 0x03     /* monster state: */
+#define MSTAT_NORMAL   0
+#define MSTAT_FLEE     1        /* fleeing */
+#define MSTAT_SLEEP    2        /* asleep / busy */
+#define MSTAT_FROZ     3        /* frozen / helpless */
+#define MB5_PEACE_MASK 0x0c     /* GUESS: nonzero = does not attack (shopkeeper mood: 0 angry, 2 calm) */
+
+/* permonst.mflags (monster template +12) */
+#define MF_ITEMLIKE     0x0003  /* what kind of thrown object it likes to catch (0..3) */
+#define MF_HOOK_TURN    0x0004  /* special function called with 0 every turn (unless cancelled) */
+#define MF_HOOK_BUMP    0x0008  /* special function called with 1 when you bump or hit it */
+#define MF_HOOK_CREATE  0x0010  /* special function called with 2 when it is created (and 0 after it changes shape) */
+#define MF_HOOK_SWALLOW 0x0020  /* special function called with 3 while it holds you (instead of digesting) */
+#define MF_HOOK_EVENT   0x0040  /* special function called with 4 for broadcast events */
+#define MF_HOOK_GOAL    0x0080  /* special function called with 5 returns the monster's movement goal */
+#define MF_REGEN        0x0100  /* regenerates 1 hp every turn */
+#define MF_REGEN2       0x0200  /* regenerates 2 more hp every turn */
+
+/* obj.ofl: low 6 bits = quantity, bits 10..15 = enchantment (see obj_spe) */
+#define OF_QUANMASK 0x3f
+#define OF_LIT      0x40        /* burning */
+#define OF_UNPAID   0x80        /* on the shop bill / shop property */
+#define OF_KNOWN    0x100       /* enchantment / charges known */
+#define OF_CURSED   0x200       /* cursed (the generator also gives cursed objects a negative enchantment) */
+
+/* objknown[otyp]: low nibble = identified (by class), high nibble = tried */
+#define ID_POTION    0x01
+#define ID_SCROLL    0x02
+#define ID_WAND      0x04
+#define ID_RING      0x08
+#define TRIED_POTION 0x10
+#define TRIED_SCROLL 0x20
+#define TRIED_WAND   0x40
+#define TRIED_RING   0x80
+
+/* redraw_flags: which parts of the status line bot() redraws */
+#define REDRAW_ALL    0x001
+#define REDRAW_GOLD   0x002
+#define REDRAW_HP     0x004
+#define REDRAW_HPMAX  0x008
+#define REDRAW_STR    0x010
+#define REDRAW_AC     0x020
+#define REDRAW_LEVEL  0x040
+#define REDRAW_EXP    0x080
+#define REDRAW_HUNGER 0x100
+
 struct gen {             /* gold piles and traps: next,pos,... */
     struct gen *ngen;    /* +0 */
     pos_t gpos;          /* +2 */

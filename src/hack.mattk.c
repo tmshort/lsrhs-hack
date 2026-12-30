@@ -36,28 +36,10 @@
 /* ------------------------------------------------------------------------ */
 /* local names for flag bits and for globals whose role is known here         */
 
-#define MF_TURN_HOOK     0x0004
-#define MF_BUMP_HOOK     0x0008
-#define MF_CREATE_HOOK   0x0010
-#define MF_SWALLOW_HOOK  0x0020
-#define MF_EVENT_HOOK    0x0040
 
-#define MB4_HIDING       0x04
-#define MB4_INVIS        0x08
-#define MB4_SHAPESHIFTED 0x10
-#define MB4_X20          0x20   /* "cancelled" per m5 (no special abilities); tested by stalactoid and dochug */
-#define MB4_X40          0x40   /* unknown; tested by phase-shifter invisibility */
 
-#define MODE_NORMAL      0
-#define MODE_FLEE        1      /* GUESS: set after a thief teleports away */
-#define MODE_DORMANT     2
-#define MODE_FROZEN      3
-#define MB5_MODE_MASK    0x03
-#define MB5_KIND_MASK    0x0c
 #define KIND_SHOPKEEPER  2
 
-#define REDRAW_GOLD      0x02
-#define REDRAW_HP        0x04
 
 #define DOOR_GLYPH       0xb0   /* CP437 shade char: shop door glyph (GUESS) */
 
@@ -75,7 +57,7 @@ static const char *const weapon_name[14] = {
 
 static void set_mode(struct monst *m, int mode)
 {
-    m->mb5 = (unsigned char)((m->mb5 & ~MB5_MODE_MASK) | mode);
+    m->mb5 = (unsigned char)((m->mb5 & ~MB5_MSTAT_MASK) | mode);
 }
 
 /* subtract damage from your hit points, flag the status line */
@@ -164,7 +146,7 @@ int steal_gold_effect(void)
                 score_add(-(long)(int)amount);
             redraw_flags |= REDRAW_GOLD;
             rloc(mtmp);
-            set_mode(mtmp, MODE_FLEE);
+            set_mode(mtmp, MSTAT_FLEE);
             pline("Your purse feels lighter.");
         }
     }
@@ -207,10 +189,10 @@ int acid_blob_hook(int when)
 int evil_eye_hook(int when)
 {
     if (when == 4) {
-        if (rn2(3) != 0 || (mtmp->mb5 & MB5_MODE_MASK) == MODE_FROZEN)
+        if (rn2(3) != 0 || (mtmp->mb5 & MB5_MSTAT_MASK) == MSTAT_FROZ)
             return 0;
         monnam("%s%s transfixes itself.", mtmp);
-        set_mode(mtmp, MODE_FROZEN);
+        set_mode(mtmp, MSTAT_FROZ);
     } else if (when == 0) {
         if ((LEVL(mtmp->mpos).fl & CF_CANSEE) != 0 && multi >= 0 && u_magic_prot == 0) {
             if (rn2(3) == 0) {
@@ -280,7 +262,7 @@ int steal_object_effect(void)
         if (rn2(3) != 0) {
             steal();
             rloc(mtmp);
-            set_mode(mtmp, MODE_FLEE);
+            set_mode(mtmp, MSTAT_FLEE);
         }
     }
     return 0;
@@ -292,13 +274,13 @@ int stalactoid_hook(int when)
     int ac, dmg;
 
     if (when == 2) {
-        mtmp->mb4 |= (MB4_HIDING | MB4_INVIS);
+        mtmp->mb4 |= (MB4_SINV | MB4_INVIS);
         rloc(mtmp);
     } else if (when == 1) {
         ac = u_ac;
         if (rnd(20) < 15 - ac
             && LEVL(mtmp->mpos).scrsym != (unsigned char)mtmp->mdat.mlet
-            && (mtmp->mb4 & MB4_X20) == 0) {
+            && (mtmp->mb4 & MB4_CANCELLED) == 0) {
             dmg = d(4, 6);
             hurt_you(dmg);
             if (u_hp < 1)
@@ -307,8 +289,8 @@ int stalactoid_hook(int when)
         } else {
             pline("You duck a falling stalactoid!");
         }
-        mtmp->mb4 &= ~(MB4_HIDING | MB4_INVIS);
-        mtmp->mdat.mflags &= (unsigned short)~MF_BUMP_HOOK;
+        mtmp->mb4 &= ~(MB4_SINV | MB4_INVIS);
+        mtmp->mdat.mflags &= (unsigned short)~MF_HOOK_BUMP;
         mon_display(mtmp);
     }
     return 0;
@@ -558,13 +540,13 @@ int level_change_effect(void)
 int mimic_hook(int when)
 {
     if (when == 2) {
-        mtmp->mb4 |= (MB4_HIDING | MB4_INVIS);
+        mtmp->mb4 |= (MB4_SINV | MB4_INVIS);
         place_hidden_mimic(0);
     } else if (when == 1) {
         if ((LEVL(mtmp->mpos).fl & CF_CANSEE) != 0)
             pline("That's a %s!", mtmp->mdat.mname);
-        mtmp->mb4 &= ~(MB4_HIDING | MB4_INVIS);
-        mtmp->mdat.mflags &= (unsigned short)~MF_BUMP_HOOK;
+        mtmp->mb4 &= ~(MB4_SINV | MB4_INVIS);
+        mtmp->mdat.mflags &= (unsigned short)~MF_HOOK_BUMP;
         u_stuck = mtmp;
         mon_display(mtmp);
     }
@@ -594,7 +576,7 @@ int phase_shifter_hook(int when)
         if ((b4 & MB4_INVIS) == 0) {
             b4 = mtmp->mb4;
             mtmp->mb4 |= MB4_INVIS;
-            if ((b4 & MB4_X40) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CF_CANSEE) != 0)
+            if ((b4 & MB4_SHOWN) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CF_CANSEE) != 0)
                 show_background(p);
         } else {
             mtmp->mb4 = (unsigned char)(b4 & ~MB4_INVIS);
@@ -635,7 +617,7 @@ int chameleon_hook(int when)
     int lev, idx;
     (void)when;
 
-    mtmp->mb4 |= MB4_SHAPESHIFTED;
+    mtmp->mb4 |= MB4_CHAM;
     lev = rn1(6, 2);
     idx = rn2(7);
     newcham(mtmp, &mon[lev][idx]);        /* EXE f8bfc: change monster form to the template */
@@ -695,7 +677,7 @@ int floor_fiend_hook(int when)
     if (when == 3) {
         youswld("%s%s crushes you!", 20 - u_ac, 5);
     } else if (when == 2) {
-        mtmp->mb4 |= (MB4_HIDING | MB4_INVIS);
+        mtmp->mb4 |= (MB4_SINV | MB4_INVIS);
         rloc(mtmp);
     } else if (when == 1) {
         engulf_you();
@@ -725,10 +707,10 @@ int argus_hook(int when)
             first->nobj = oldinv;
             fobj = next;
         }
-        set_mode(mtmp, MODE_FLEE);
+        set_mode(mtmp, MSTAT_FLEE);
     } else if (when == 0) {
-        if ((mtmp->mb5 & MB5_MODE_MASK) != MODE_FLEE)
-            set_mode(mtmp, MODE_FLEE);
+        if ((mtmp->mb5 & MB5_MSTAT_MASK) != MSTAT_FLEE)
+            set_mode(mtmp, MSTAT_FLEE);
         if (mon_line_to_you(4) != 0) {
             if (rn2(10) == 0) {
                 monnam("%s%s plays its flute and puts you to sleep.", mtmp);
@@ -821,7 +803,7 @@ int shopkeeper_hook(int when)
             give_random_object();
             mtmp->mw1c = d(dlevel, 1500) + 3000;
         } else if (when == 0) {
-            if (((mtmp->mb5 & MB5_KIND_MASK) >> 2) != 0)
+            if (((mtmp->mb5 & MB5_PEACE_MASK) >> 2) != 0)
                 return 0;
             if (rn2(3) != 0)
                 m_throw(4);
@@ -836,7 +818,7 @@ int shopkeeper_hook(int when)
         return 0;
     }
     /* hook 5 */
-    if (((mtmp->mb5 & MB5_KIND_MASK) >> 2) != KIND_SHOPKEEPER)
+    if (((mtmp->mb5 & MB5_PEACE_MASK) >> 2) != KIND_SHOPKEEPER)
         return m_goal();
     door = shop_door;
     if (shop_bill != 0)
@@ -944,8 +926,8 @@ static void archer_hook(int when)
 /* EXE fa448: stop being a hidden/bump monster and engulf you */
 static void engulf_you(void)
 {
-    mtmp->mdat.mflags &= (unsigned short)~MF_BUMP_HOOK;
-    mtmp->mb4 &= ~(MB4_HIDING | MB4_INVIS);
+    mtmp->mdat.mflags &= (unsigned short)~MF_HOOK_BUMP;
+    mtmp->mb4 &= ~(MB4_SINV | MB4_INVIS);
     justswld("%s%s engulfs you!");
 }
 
@@ -969,7 +951,7 @@ static void maybe_summon_clone(void)
 {
     if (rn2(10) == 0) {
         if (mon_line_to_you(3) != 0) {
-            set_mode(mtmp, MODE_DORMANT);
+            set_mode(mtmp, MSTAT_SLEEP);
             makemon(mtmp->data);
             mnexto(fmon);
         }

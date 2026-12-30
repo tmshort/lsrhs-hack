@@ -24,27 +24,9 @@
  * ------------------------------------------------------------------------------------ */
 
 /* monst.mb4 */
-#define MB4_MODE_MASK  0x03   /* 1 => wanders randomly in m_move (GUESS: slowed/erratic) */
-#define MB4_SINV       0x04   /* hidden / inert: dochug returns immediately */
-#define MB4_INVIS      0x08   /* invisible (visible only if u_see_invisible, see-invisible, is set) */
-#define MB4_CHAM       0x10   /* shape changer: newcham() 1 turn in 6 */
-#define MB4_CANCELLED  0x20   /* no special abilities */
-#define MB4_SHOWN      0x40   /* GUESS: drawn regardless of sight (detected/remembered monster) */
-#define MB4_ONMEM      0x80   /* GUESS: glyph currently shown sits on a remembered/unseen cell */
 /* monst.mb5 */
-#define MB5_MSTAT_MASK 0x03   /* 0 normal, 1 fleeing, 2 asleep, 3 frozen */
-#define MSTAT_FLEE     1
-#define MSTAT_SLEEP    2
-#define MSTAT_FROZ     3
-#define MB5_PEACE_MASK 0x0c   /* GUESS: nonzero => monster does not attack */
 
 /* permonst.mflags (copied to monst.mdat.mflags) */
-#define MF_ATTKFN_INIT  0x0010   /* call special fn(2) at creation, fn(0) after newcham */
-#define MF_SWALLOWER    0x0020   /* special fn(3) is called while it holds you (instead of digest) */
-#define MF_ATTKFN_TURN  0x0004   /* call special fn(0) every turn (if not cancelled) */
-#define MF_ATTKFN_GOAL  0x0080   /* special fn(5) returns the monster's movement goal */
-#define MF_REGEN        0x0100   /* regenerates 1 hp every turn */
-#define MF_REGEN2       0x0200   /* regenerates 2 more hp every turn */
 
 /* attack-list word (attk_tab) */
 #define AT_SIDES(w)     ((w) & 0x0f)
@@ -317,14 +299,14 @@ static int m_move(void)
         return 0;
     omp = m->mpos;
 
-    if ((m->mb4 & MB4_MODE_MASK) == 1 || (u_invisible != 0 && m->data != &mon_extra[1])) {
+    if ((m->mb4 & MB4_SPEED_MASK) == 1 || (u_invisible != 0 && m->data != &mon_extra[1])) {
         /* random walk */
         int d9 = dirs[rn2(9)];
         if (m_cellcheck(omp + d9) != 0)
             return 1;
         nmp = omp + d9;
     } else {
-        if (!(m->mdat.mflags & MF_ATTKFN_GOAL))
+        if (!(m->mdat.mflags & MF_HOOK_GOAL))
             goal = m_goal();
         else
             goal = call_special(m, 5);
@@ -442,7 +424,7 @@ void dochug(void)
 
     /* the monster holding / swallowing you */
     if (mtmp == u_stuck) {
-        if (!(mtmp->mdat.mflags & MF_SWALLOWER)) {
+        if (!(mtmp->mdat.mflags & MF_HOOK_SWALLOW)) {
             if (u_swallowed != 0)
                 youswld("%s%s digests you!", d(2, 4), 12);
         } else {
@@ -452,7 +434,7 @@ void dochug(void)
             killer = mtmp->mdat.mname;
     }
 
-    if (!(mtmp->mb4 & MB4_CANCELLED) && (mtmp->mdat.mflags & MF_ATTKFN_TURN))
+    if (!(mtmp->mb4 & MB4_CANCELLED) && (mtmp->mdat.mflags & MF_HOOK_TURN))
         call_special(mtmp, 0);
 
     dir = mon_line_to_you(1);                    /* nonzero if you are adjacent */
@@ -461,7 +443,7 @@ void dochug(void)
     tmp = rn2(20);
     if (tmp < speed) {
         int skip = 0;
-        if (dir != 0 && (mtmp->mb4 & MB4_MODE_MASK) != 1 &&
+        if (dir != 0 && (mtmp->mb4 & MB4_SPEED_MASK) != 1 &&
             (mtmp->mb5 & MB5_MSTAT_MASK) != MSTAT_FLEE) {
             if (rn2((mtmp->mb4 & MB4_INVIS) ? 2 : 15) != 0)
                 skip = 1;
@@ -711,7 +693,7 @@ void newcham(struct monst *m, const struct permonst *t)
     hp = (t->mhd == 0) ? rnd(4) : d(t->mhd, 8);
     m->orig_hp = hp;
     m->mhp = hp;
-    if (m->mdat.mflags & MF_ATTKFN_INIT)
+    if (m->mdat.mflags & MF_HOOK_CREATE)
         call_special(m, 0);
     if (m->mpos != 0)
         mon_display(m);
@@ -763,7 +745,7 @@ struct monst *makemon(const struct permonst *pm)
     hp = (pm->mhd == 0) ? rnd(4) : d(pm->mhd, 8);
     m->orig_hp = hp;
     m->mhp = hp;
-    if (m->mdat.mflags & MF_ATTKFN_INIT) {
+    if (m->mdat.mflags & MF_HOOK_CREATE) {
         saved = mtmp;
         mtmp = m;
         call_special(m, 2);

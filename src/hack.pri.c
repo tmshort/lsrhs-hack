@@ -31,7 +31,6 @@
 #define MSGLEN_MAX   0x45        /* messages are cut to 69 characters */
 #define MSG_COLS     0x46        /* a message fits if col + len < 70 */
 #define STATUS_ROW   0x18
-#define OFL_UNPAID   0x80        /* obj.ofl bit: object is on the shop bill / marked */
 #define GFLAG_SEEN   0x100       /* trap.gflag bit: trap discovered */
 
 /* shopkeeper "mood": 2-bit field at bits 2..3 of monst byte +5 (mb5).  0 = angry (charges +1/3,
@@ -700,15 +699,15 @@ void shop_walk_out(void)
 
     for (b = shop_bill; b != NULL; b = next) {
         next = b->next;
-        if ((b->obj->ofl & OFL_UNPAID) == 0)
+        if ((b->obj->ofl & OF_UNPAID) == 0)
             free(b->obj);
         else
-            b->obj->ofl &= (unsigned short)~OFL_UNPAID;
+            b->obj->ofl &= (unsigned short)~OF_UNPAID;
         free(b);
     }
     shop_bill = NULL;
     for (struct obj *fo = fobj; fo != NULL; fo = fo->nobj)
-        fo->ofl &= (unsigned short)~OFL_UNPAID;      /* floor objects (DS:4608) lose the unpaid mark */
+        fo->ofl &= (unsigned short)~OF_UNPAID;      /* floor objects (DS:4608) lose the unpaid mark */
     if (shopkeeper != NULL)
         SHK_SET_ANGRY(shopkeeper);
 }
@@ -787,10 +786,10 @@ void subfrombill(struct obj *o)
         prev->next = b->next;
     if (shop_bill == NULL)
         shop_room->w[6] = 0;
-    if ((o->ofl & OFL_UNPAID) == 0)
+    if ((o->ofl & OF_UNPAID) == 0)
         free(o);
     else
-        o->ofl &= (unsigned short)~OFL_UNPAID;
+        o->ofl &= (unsigned short)~OF_UNPAID;
     free(b);
 }
 
@@ -801,8 +800,8 @@ void addtobill(struct obj *o)
     struct room *r;
     unsigned short price;
 
-    if (o->ofl & OFL_UNPAID) {
-        o->ofl &= (unsigned short)~OFL_UNPAID;
+    if (o->ofl & OF_UNPAID) {
+        o->ofl &= (unsigned short)~OF_UNPAID;
         return;
     }
     b = (struct bill *)alloc(sizeof *b);
@@ -817,7 +816,7 @@ void addtobill(struct obj *o)
         price = (unsigned short)(price + 10000);
     price = (unsigned short)(price + (price >> 2) + dlevel * 5 + shop_markup);
     b->price = price;
-    o->ofl |= OFL_UNPAID;
+    o->ofl |= OF_UNPAID;
 }
 
 /* EXE f eb01: the player drops/sells obj; the shopkeeper offers to buy it */
@@ -828,19 +827,19 @@ void sellobj(struct obj *o)
     int c;
 
     if ((levl[u_pos].fl & CF_TYPE) != 7 || u_room != roomat(shk->mpos) || shop_markup == -1) {
-        if ((o->ofl & OFL_UNPAID) == 0)
-            o->ofl |= OFL_UNPAID;
+        if ((o->ofl & OF_UNPAID) == 0)
+            o->ofl |= OF_UNPAID;
         else
             subfrombill(o);
         return;
     }
-    if (o->ofl & OFL_UNPAID) {
+    if (o->ofl & OF_UNPAID) {
         subfrombill(o);
         return;
     }
     if (SHK_GOLD(shk) == 0) {
         pline("%s is broke!", shk_name);
-        o->ofl |= OFL_UNPAID;
+        o->ofl |= OF_UNPAID;
         return;
     }
     offer = (unsigned short)(getprice(o) - shop_markup);
@@ -868,7 +867,7 @@ void sellobj(struct obj *o)
         u_gold += offer;
         redraw_flags |= 2;
     } else {
-        o->ofl |= OFL_UNPAID;
+        o->ofl |= OF_UNPAID;
         shop_markup += dlevel * 6;
     }
 }
@@ -903,10 +902,10 @@ void dopay(void)
             if (u_gold < price) {
                 strcpy(linebuf, "You can't afford ");
                 saved = o->ofl;
-                o->ofl &= (unsigned short)~OFL_UNPAID;
+                o->ofl &= (unsigned short)~OF_UNPAID;
                 objnam(o, linebuf + 17);
-                if (saved & OFL_UNPAID)
-                    o->ofl |= OFL_UNPAID;
+                if (saved & OF_UNPAID)
+                    o->ofl |= OF_UNPAID;
                 pline(linebuf);
                 if (b->price > 10) {
                     shop_markup++;
@@ -917,10 +916,10 @@ void dopay(void)
 
                 snprintf(linebuf, sizeof linebuf, "You owe %u for ", (unsigned)price);
                 saved = o->ofl;
-                o->ofl &= (unsigned short)~OFL_UNPAID;
+                o->ofl &= (unsigned short)~OF_UNPAID;
                 objnam(o, linebuf + strlen(linebuf));
-                if (saved & OFL_UNPAID)
-                    o->ofl |= OFL_UNPAID;
+                if (saved & OF_UNPAID)
+                    o->ofl |= OF_UNPAID;
                 strcat(linebuf, "  Pay it?");
                 pline(linebuf);
                 c = ask_key(yn_keys);
