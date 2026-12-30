@@ -158,9 +158,9 @@ static void zhitm(struct monst *mp, int type)
         mp->mhp -= d(2, 6);
         break;
     case 1:
-        if (flags & MF_FIRE_HI)
+        if (flags & MF_FIRE_HEAVY)
             mp->mhp -= d(6, 6);
-        if (flags & MF_FIRE_LO)
+        if (flags & MF_FIRE_LIGHT)
             mp->mhp -= d(3, 6);
         break;
     case 2:
@@ -168,9 +168,9 @@ static void zhitm(struct monst *mp, int type)
             mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_FROZ);
         break;
     case 3:
-        if (flags & MF_COLD_HI)
+        if (flags & MF_COLD_HEAVY)
             mp->mhp -= d(6, 6);
-        if (flags & MF_COLD_LO)
+        if (flags & MF_COLD_LIGHT)
             mp->mhp -= d(3, 6);
         break;
     case 4:
@@ -870,9 +870,9 @@ int dothrow(struct obj *obj)
         if (attmon_to_hit(mp, obj, bonus) != 0) {
             free(obj);
             oil_dmg = 0;
-            if (MON_FLAGS(mp) & MF_FIRE_HI)
+            if (MON_FLAGS(mp) & MF_FIRE_HEAVY)
                 oil_dmg = d(2, 8);
-            if (MON_FLAGS(mp) & MF_FIRE_LO)
+            if (MON_FLAGS(mp) & MF_FIRE_LIGHT)
                 oil_dmg += rnd(8);
             if (mp->mhp < oil_dmg) {
                 killed(mp);

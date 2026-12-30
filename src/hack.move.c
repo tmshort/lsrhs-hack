@@ -727,9 +727,9 @@ void room_explode(intptr_t arg)   /* EXE fb839 */
     for (m = fmon; m != NULL; m = next) {
         next = m->nmon;
         if (roomat(m->mpos) == room) {
-            if ((m->mdat.mflags & MF_FIRE_HI) != 0)
+            if ((m->mdat.mflags & MF_FIRE_HEAVY) != 0)
                 m->mhp -= d(8, 8);
-            if ((m->mdat.mflags & MF_FIRE_LO) != 0)
+            if ((m->mdat.mflags & MF_FIRE_LIGHT) != 0)
                 m->mhp -= d(4, 8);
             if (m->mhp < 1)
                 delmon(m);

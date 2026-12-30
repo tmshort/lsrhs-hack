@@ -1293,114 +1293,114 @@ static const struct attack guard_attacks[] = {
 
 struct permonst mon[8][7] = {
   {
-    {"bat", 0x62, 0, 40, 2, bat_attacks, NULL, MF_COLD_HI | MF_FIRE_HI, 1},  /* 'b' */
-    {"lizard", 0x6c, 1, 12, 5, lizard_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HI | MF_FIRE_HI, 2},  /* 'l' */
-    {"goblin", 0x67, 1, 13, 4, goblin_attacks, NULL, MF_LIKES_MAGIC | MF_COLD_HI | MF_FIRE_HI, 2},  /* 'g' */
-    {"jackal", 0x6a, 0, 20, 3, jackal_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HI | MF_FIRE_HI, 1},  /* 'j' */
-    {"kobold", 0x6b, 1, 8, 3, kobold_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HI | MF_FIRE_HI, 1},  /* 'k' */
+    {"bat", 0x62, 0, 40, 2, bat_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY, 1},  /* 'b' */
+    {"lizard", 0x6c, 1, 12, 5, lizard_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HEAVY | MF_FIRE_HEAVY, 2},  /* 'l' */
+    {"goblin", 0x67, 1, 13, 4, goblin_attacks, NULL, MF_LIKES_MAGIC | MF_COLD_HEAVY | MF_FIRE_HEAVY, 2},  /* 'g' */
+    {"jackal", 0x6a, 0, 20, 3, jackal_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HEAVY | MF_FIRE_HEAVY, 1},  /* 'j' */
+    {"kobold", 0x6b, 1, 8, 3, kobold_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HEAVY | MF_FIRE_HEAVY, 1},  /* 'k' */
     {"pickpocket", 0x70, 1, 25, 2, pickpocket_attacks, pickpocket_init,
-        MF_LIKES_MAGIC | MF_HOOK_CREATE | MF_COLD_HI | MF_FIRE_HI, 2},  /* 'p' */
-    {"giant rat", 0x72, 0, 20, 3, giant_rat_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HI | MF_FIRE_HI, 1},  /* 'r' */
+        MF_LIKES_MAGIC | MF_HOOK_CREATE | MF_COLD_HEAVY | MF_FIRE_HEAVY, 2},  /* 'p' */
+    {"giant rat", 0x72, 0, 20, 3, giant_rat_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HEAVY | MF_FIRE_HEAVY, 1},  /* 'r' */
   },
   {
     {"acid blob", 0x61, 2, 3, 2, acid_blob_attacks, acid_blob_hook,
-        MF_HOOK_BUMP | MF_COLD_HI | MF_FIRE_HI, 13},  /* 'a' */
+        MF_HOOK_BUMP | MF_COLD_HEAVY | MF_FIRE_HEAVY, 13},  /* 'a' */
     {"evil eye", 0x65, 2, 1, 1, evil_eye_attacks, evil_eye_hook,
-        MF_HOOK_TURN | MF_HOOK_EVENT | MF_COLD_HI | MF_FIRE_HI, 5},  /* 'e' */
-    {"hurkle", 0x68, 2, 8, 4, hurkle_attacks, NULL, MF_COLD_HI | MF_FIRE_HI, 5},  /* 'h' */
+        MF_HOOK_TURN | MF_HOOK_EVENT | MF_COLD_HEAVY | MF_FIRE_HEAVY, 5},  /* 'e' */
+    {"hurkle", 0x68, 2, 8, 4, hurkle_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY, 5},  /* 'h' */
     {"neevil", 0x6e, 2, 10, 8, neevil_attacks, NULL, MF_LIKES_MAGIC, 15},  /* 'n' */
     {"orc", 0x6f, 2, 14, 4, orc_attacks, orc_archer_hook,
-        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_HOOK_CREATE | MF_HOOK_GOAL | MF_COLD_HI | MF_FIRE_HI, 5},  /* 'o' */
+        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_HOOK_CREATE | MF_HOOK_GOAL | MF_COLD_HEAVY | MF_FIRE_HEAVY, 5},  /* 'o' */
     {"yellow light", 0x79, 3, 22, 10, yellow_light_attacks, yellow_light_effect,
-        MF_HOOK_BUMP | MF_COLD_HI | MF_FIRE_HI, 24},  /* 'y' */
-    {"zombie", 0x7a, 2, 10, 2, zombie_attacks, NULL, MF_FIRE_HI | MF_UNDEAD, 5},  /* 'z' */
+        MF_HOOK_BUMP | MF_COLD_HEAVY | MF_FIRE_HEAVY, 24},  /* 'y' */
+    {"zombie", 0x7a, 2, 10, 2, zombie_attacks, NULL, MF_FIRE_HEAVY | MF_UNDEAD, 5},  /* 'z' */
   },
   {
-    {"giant ant", 0x41, 3, 28, 7, giant_ant_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HI | MF_FIRE_HI, 22},  /* 'A' */
-    {"fog cloud", 0x66, 3, 8, 10, fog_cloud_attacks, NULL, MF_COLD_LO, 24},  /* 'f' */
+    {"giant ant", 0x41, 3, 28, 7, giant_ant_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HEAVY | MF_FIRE_HEAVY, 22},  /* 'A' */
+    {"fog cloud", 0x66, 3, 8, 10, fog_cloud_attacks, NULL, MF_COLD_LIGHT, 24},  /* 'f' */
     {"robber", 0x52, 3, 21, 1, robber_attacks, give_object_hook,
-        MF_LIKES_MAGIC | MF_HOOK_CREATE | MF_COLD_HI | MF_FIRE_HI, 10},  /* 'R' */
+        MF_LIKES_MAGIC | MF_HOOK_CREATE | MF_COLD_HEAVY | MF_FIRE_HEAVY, 10},  /* 'R' */
     {"stalactoid", 0x73, 3, 1, 7, stalactoid_attacks, stalactoid_hook,
-        MF_HOOK_BUMP | MF_HOOK_CREATE | MF_COLD_LO | MF_FIRE_LO, 10},  /* 's' */
-    {"queevolt", 0x71, 3, 23, 7, queevolt_attacks, NULL, MF_LIKES_MAGIC | MF_REGEN | MF_COLD_HI, 10},  /* 'q' */
+        MF_HOOK_BUMP | MF_HOOK_CREATE | MF_COLD_LIGHT | MF_FIRE_LIGHT, 10},  /* 's' */
+    {"queevolt", 0x71, 3, 23, 7, queevolt_attacks, NULL, MF_LIKES_MAGIC | MF_REGEN | MF_COLD_HEAVY, 10},  /* 'q' */
     {"quivering blob", 0x51, 3, 1, 2, quivering_blob_attacks, blob_split_hook,
-        MF_HOOK_BUMP | MF_COLD_HI | MF_FIRE_HI, 10},  /* 'Q' */
+        MF_HOOK_BUMP | MF_COLD_HEAVY | MF_FIRE_HEAVY, 10},  /* 'Q' */
     {"grabber", 0x47, 3, 1, 3, grabber_attacks, digest_effect,
-        MF_HOOK_SWALLOW | MF_COLD_HI | MF_FIRE_HI, 10},  /* 'G' */
+        MF_HOOK_SWALLOW | MF_COLD_HEAVY | MF_FIRE_HEAVY, 10},  /* 'G' */
   },
   {
-    {"nepto", 0x4e, 4, 10, 6, nepto_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 17},  /* 'N' */
+    {"nepto", 0x4e, 4, 10, 6, nepto_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 17},  /* 'N' */
     {"centaur", 0x63, 4, 30, 6, centaur_attacks, centaur_hook,
-        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 17},  /* 'c' */
+        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 17},  /* 'c' */
     {"cockatrice", 0x43, 4, 12, 4, cockatrice_attacks, cockatrice_self_stone,
-        MF_LIKES_MAGIC | MF_HOOK_EVENT | MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 33},  /* 'C' */
-    {"ghost", 0x27, 4, 6, 2, ghost_attacks, ghost_hook, MF_HOOK_TURN | MF_FIRE_HI | MF_UNDEAD, 17},  /* ''' */
-    {"jaguar", 0x4a, 4, 26, 4, jaguar_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HI | MF_FIRE_HI, 17},  /* 'J' */
-    {"killer bee", 0x4b, 4, 6, 6, killer_bee_attacks, NULL, MF_COLD_HI | MF_FIRE_HI, 17},  /* 'K' */
-    {"viper", 0x76, 4, 28, 7, viper_attacks, NULL, MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 17},  /* 'v' */
+        MF_LIKES_MAGIC | MF_HOOK_EVENT | MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 33},  /* 'C' */
+    {"ghost", 0x27, 4, 6, 2, ghost_attacks, ghost_hook, MF_HOOK_TURN | MF_FIRE_HEAVY | MF_UNDEAD, 17},  /* ''' */
+    {"jaguar", 0x4a, 4, 26, 4, jaguar_attacks, NULL, MF_LIKES_FOOD | MF_COLD_HEAVY | MF_FIRE_HEAVY, 17},  /* 'J' */
+    {"killer bee", 0x4b, 4, 6, 6, killer_bee_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY, 17},  /* 'K' */
+    {"viper", 0x76, 4, 28, 7, viper_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 17},  /* 'v' */
   },
   {
     {"ice ball", 0x69, 2, 21, 6, ice_ball_attacks, ice_ball_explode_effect,
-        MF_HOOK_BUMP | MF_FIRE_LO | MF_FIRE_HI, 50},  /* 'i' */
+        MF_HOOK_BUMP | MF_FIRE_LIGHT | MF_FIRE_HEAVY, 50},  /* 'i' */
     {"giant bear", 0x42, 5, 20, 5, giant_bear_attacks, crush_effect,
-        MF_LIKES_FOOD | MF_HOOK_SWALLOW | MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 26},  /* 'B' */
-    {"oxidizer", 0x4f, 5, 33, 7, oxidizer_attacks, NULL, MF_LIKES_ARMOR | MF_COLD_HI | MF_FIRE_HI, 46},  /* 'O' */
+        MF_LIKES_FOOD | MF_HOOK_SWALLOW | MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 26},  /* 'B' */
+    {"oxidizer", 0x4f, 5, 33, 7, oxidizer_attacks, NULL, MF_LIKES_ARMOR | MF_COLD_HEAVY | MF_FIRE_HEAVY, 46},  /* 'O' */
     {"unox", 0x75, 5, 20, 7, unox_attacks, NULL,
-        MF_LIKES_FOOD | MF_REGEN | MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 46},  /* 'u' */
+        MF_LIKES_FOOD | MF_REGEN | MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 46},  /* 'u' */
     {"teleporter", 0x74, 5, 3, 5, teleporter_attacks, teleporter_hook,
-        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_COLD_HI | MF_FIRE_HI, 26},  /* 't' */
-    {"wraith", 0x77, 5, 19, 5, wraith_attacks, NULL, MF_FIRE_HI | MF_UNDEAD, 46},  /* 'w' */
+        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_COLD_HEAVY | MF_FIRE_HEAVY, 26},  /* 't' */
+    {"wraith", 0x77, 5, 19, 5, wraith_attacks, NULL, MF_FIRE_HEAVY | MF_UNDEAD, 46},  /* 'w' */
     {"snowman", 0x53, 5, 22, 4, snowman_attacks, NULL,
-        MF_LIKES_FOOD | MF_FIRE_LO | MF_FIRE_HI | MF_LARGE, 26},  /* 'S' */
+        MF_LIKES_FOOD | MF_FIRE_LIGHT | MF_FIRE_HEAVY | MF_LARGE, 26},  /* 'S' */
   },
   {
-    {"octopus", 0x30, 6, 27, 6, octopus_attacks, NULL, MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 37},  /* '0' */
+    {"octopus", 0x30, 6, 27, 6, octopus_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 37},  /* '0' */
     {"xyloman", 0x78, 6, 35, 6, xyloman_attacks, NULL,
-        MF_LIKES_MAGIC | MF_COLD_LO | MF_FIRE_LO | MF_FIRE_HI | MF_LARGE, 37},  /* 'x' */
+        MF_LIKES_MAGIC | MF_COLD_LIGHT | MF_FIRE_LIGHT | MF_FIRE_HEAVY | MF_LARGE, 37},  /* 'x' */
     {"faker", 0x46, 7, 3, 3, faker_attacks, mimic_hook,
-        MF_HOOK_BUMP | MF_HOOK_CREATE | MF_COLD_HI | MF_FIRE_HI, 100},  /* 'F' */
-    {"minotaur", 0x6d, 6, 20, 4, minotaur_attacks, NULL, MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 37},  /* 'm' */
+        MF_HOOK_BUMP | MF_HOOK_CREATE | MF_COLD_HEAVY | MF_FIRE_HEAVY, 100},  /* 'F' */
+    {"minotaur", 0x6d, 6, 20, 4, minotaur_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 37},  /* 'm' */
     {"troll", 0x54, 7, 20, 6, troll_attacks, give_object_hook,
-        MF_LIKES_MAGIC | MF_HOOK_CREATE | MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 128},  /* 'T' */
+        MF_LIKES_MAGIC | MF_HOOK_CREATE | MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 128},  /* 'T' */
     {"ugod", 0x55, 6, 18, 5, ugod_attacks, NULL,
-        MF_LIKES_MAGIC | MF_REGEN | MF_REGEN2 | MF_COLD_HI | MF_FIRE_HI, 37},  /* 'U' */
+        MF_LIKES_MAGIC | MF_REGEN | MF_REGEN2 | MF_COLD_HEAVY | MF_FIRE_HEAVY, 37},  /* 'U' */
     {"xerp", 0x58, 7, 6, 7, xerp_attacks, xerp_hook,
-        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_REGEN | MF_COLD_HI | MF_FIRE_HI, 100},  /* 'X' */
+        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_REGEN | MF_COLD_HEAVY | MF_FIRE_HEAVY, 100},  /* 'X' */
   },
   {
     {"phase shifter", 0x50, 8, 20, 7, phase_shifter_attacks, phase_shifter_hook,
-        MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_HI | MF_FIRE_HI, 147},  /* 'P' */
-    {"hydra", 0x48, 9, 6, 8, hydra_attacks, NULL, MF_COLD_HI | MF_FIRE_HI, 178},  /* 'H' */
+        MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_HEAVY | MF_FIRE_HEAVY, 147},  /* 'P' */
+    {"hydra", 0x48, 9, 6, 8, hydra_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY, 178},  /* 'H' */
     {"vampire", 0x56, 8, 20, 9, vampire_attacks, vampire_hook,
-        MF_HOOK_TURN | MF_HOOK_CREATE | MF_FIRE_HI | MF_UNDEAD, 239},  /* 'V' */
-    {"wumpus", 0x57, 8, 3, 8, wumpus_attacks, NULL, MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 125},  /* 'W' */
+        MF_HOOK_TURN | MF_HOOK_CREATE | MF_FIRE_HEAVY | MF_UNDEAD, 239},  /* 'V' */
+    {"wumpus", 0x57, 8, 3, 8, wumpus_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 125},  /* 'W' */
     {"rock lobster", 0x4c, 8, 20, 12, rock_lobster_attacks, NULL, MF_LIKES_MAGIC | MF_LARGE, 165},  /* 'L' */
-    {"zelomp", 0x5a, 9, 8, 7, zelomp_attacks, NULL, MF_COLD_HI | MF_FIRE_HI, 132},  /* 'Z' */
+    {"zelomp", 0x5a, 9, 8, 7, zelomp_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY, 132},  /* 'Z' */
     {"chameleon", 0x3a, 6, 5, 4, chameleon_attacks, chameleon_hook,
-        MF_HOOK_CREATE | MF_COLD_HI | MF_FIRE_HI, 61},  /* ':' */
+        MF_HOOK_CREATE | MF_COLD_HEAVY | MF_FIRE_HEAVY, 61},  /* ':' */
   },
   {
     {"dragon", 0x44, 10, 9, 11, dragon_attacks, dragon_hook,
-        MF_HOOK_TURN | MF_HOOK_CREATE | MF_HOOK_GOAL | MF_COLD_LO | MF_COLD_HI | MF_LARGE, 307},  /* 'D' */
+        MF_HOOK_TURN | MF_HOOK_CREATE | MF_HOOK_GOAL | MF_COLD_LIGHT | MF_COLD_HEAVY | MF_LARGE, 307},  /* 'D' */
     {"energar", 0x45, 10, 20, 7, energar_attacks, energar_hook,
-        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_HOOK_BUMP | MF_COLD_LO | MF_COLD_HI | MF_FIRE_LO | MF_FIRE_HI | MF_LARGE, 511},  /* 'E' */
+        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_HOOK_BUMP | MF_COLD_LIGHT | MF_COLD_HEAVY | MF_FIRE_LIGHT | MF_FIRE_HEAVY | MF_LARGE, 511},  /* 'E' */
     {"floor fiend", 0x3b, 10, 3, 7, floor_fiend_attacks, floor_fiend_hook,
-        MF_HOOK_BUMP | MF_HOOK_CREATE | MF_HOOK_SWALLOW | MF_COLD_LO | MF_FIRE_LO | MF_LARGE, 370},  /* ';' */
-    {"landshark", 0x26, 11, 8, 10, landshark_attacks, NULL, MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 230},  /* '&' */
+        MF_HOOK_BUMP | MF_HOOK_CREATE | MF_HOOK_SWALLOW | MF_COLD_LIGHT | MF_FIRE_LIGHT | MF_LARGE, 370},  /* ';' */
+    {"landshark", 0x26, 11, 8, 10, landshark_attacks, NULL, MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 230},  /* '&' */
     {"argus", 0x7d, 10, 25, 9, argus_attacks, argus_hook,
-        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_HI | MF_FIRE_LO | MF_LARGE, 532},  /* '}' */
+        MF_LIKES_MAGIC | MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_HEAVY | MF_FIRE_LIGHT | MF_LARGE, 532},  /* '}' */
     {"mega-worm", 0x4d, 15, 9, 4, mega_worm_attacks, worm_hook,
-        MF_HOOK_SWALLOW | MF_COLD_HI | MF_FIRE_HI | MF_LARGE, 486},  /* 'M' */
+        MF_HOOK_SWALLOW | MF_COLD_HEAVY | MF_FIRE_HEAVY | MF_LARGE, 486},  /* 'M' */
     {"demon", 0x64, 10, 9, 14, demon_attacks, demon_hook,
-        MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_LO | MF_FIRE_LO | MF_LARGE, 313},  /* 'd' */
+        MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_LIGHT | MF_FIRE_LIGHT | MF_LARGE, 313},  /* 'd' */
   },
 };
 
 struct permonst mon_extra[3] = {
     {"vampire bat", 0x62, 8, 40, 9, vampire_bat_attacks, vampire_bat_hook,
-        MF_HOOK_TURN | MF_HOOK_SWALLOW | MF_FIRE_HI | MF_UNDEAD, 127},
+        MF_HOOK_TURN | MF_HOOK_SWALLOW | MF_FIRE_HEAVY | MF_UNDEAD, 127},
     {"shopkeep", 0x01, 14, 36, 22, shopkeep_attacks, shopkeeper_hook,
         MF_HOOK_TURN | MF_HOOK_CREATE | MF_HOOK_GOAL | MF_REGEN | MF_REGEN2, 573},
     {"guard", 0x01, 15, 20, 12, guard_attacks, guard_hook,
-        MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_LO | MF_FIRE_LO, 294},
+        MF_HOOK_TURN | MF_HOOK_CREATE | MF_COLD_LIGHT | MF_FIRE_LIGHT, 294},
 };
