@@ -1,0 +1,17 @@
+# name      clock         godhp dive limit   (limit = number of screens to compare; 0 = all)
+# Sessions recorded from the stair-diving bot (tools/bot.py) playing HACK.EXE with god-mode HP and a dive hook.
+bt2         12:00:00.00   500   60   372     # EXE dies with a divide error on the next move (see NOTES_integration.md)
+bc1         09:09:09.09   500   60   803     # later screens: wraith level drain below level 0 (god-mode artefact)
+bc3         10:20:30.40   500   60   0
+bc4         15:45:30.30   500   60   0
+bc5         22:10:05.50   500   60   801
+bc6         03:33:33.33   500   60   641     # the game ends here (exit-screen cursor differs, harmless)
+bc7         06:06:06.06   500   60   0
+bc8         18:18:18.18   500   60   0
+bc9         00:30:15.25   500   60   0
+bc10        13:13:13.13   500   60   740
+# Random key sessions without test hooks (seeded by tools/randkeys.py)
+r11         21:10:20.30   0     0    0
+r41         10:00:00.00   0     0    0
+r44         07:07:07.07   0     0    0
+r33         12:34:56.78   0     0    0

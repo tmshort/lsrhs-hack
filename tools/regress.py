@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Regression test: replay recorded key sessions on ./hack_test and compare every screen with what
+HACK.EXE showed for the same keys.  The EXE's screens ("golden" files) are produced once by running the
+original EXE in the emulator (tools/dosrun.py) and cached in run/golden/ (not committed).
+
+usage: tools/regress.py [--refresh] [--quick] [--jobs N] [NAME ...]
+   --refresh   regenerate the golden files from HACK.EXE
+   --quick     only a few short sessions (fast check after each change)
+Exit status 0 if every compared screen is identical."""
+import argparse, json, os, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+py = os.path.join(root, '.venv/bin/python')
+env_hack = 'HACK=name Todd,takeask,passgo,istring bruvxxxAAA'
+QUICK = ['bc3', 'bc7', 'r41']
+
+def sessions():
+    out = []
+    for line in open(os.path.join(root, 'tools/sessions/manifest.txt')):
+        line = line.split('#')[0].split()
+        if len(line) == 5:
+            out.append(dict(name=line[0], time=line[1], godhp=line[2], dive=line[3], limit=int(line[4])))
+    return out
+
+def keys_of(s):
+    return open(os.path.join(root, 'tools/sessions', s['name'] + '.keys')).read().strip()
+
+def golden(s, refresh):
+    g = os.path.join(root, 'run/golden', s['name'] + '.json')
+    if os.path.exists(g) and not refresh:
+        return g
+    os.makedirs(os.path.dirname(g), exist_ok=True)
+    d = os.path.join(root, 'run/golden_work', s['name']); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    for f in ('HACKINFO.TXT', 'MOVES', 'MOVES.1'):
+        shutil.copy(os.path.join(root, '..', f), d)
+    cmd = [py, root + '/tools/dosrun.py', '--exe', root + '/../HACK.EXE', '--dir', d, '--keys', keys_of(s),
+           '--time', s['time'], '--env', env_hack, '--snap', g]
+    if s['godhp'] != '0': cmd += ['--godhp', s['godhp']]
+    if s['dive'] != '0': cmd += ['--dive', s['dive']]
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return g
+
+def run_new(s):
+    d = os.path.join(root, 'run/regress', s['name']); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    for f in os.listdir(os.path.join(root, 'data')):
+        shutil.copy(os.path.join(root, 'data', f), d)
+    out = d + '.json'
+    env = dict(os.environ)
+    for k in ('HACK_GODHP', 'HACK_DIVE'): env.pop(k, None)
+    if s['godhp'] != '0': env['HACK_GODHP'] = s['godhp']
+    if s['dive'] != '0': env['HACK_DIVE'] = s['dive']
+    subprocess.run([py, root + '/tools/ptyrun.py', '--bin', root + '/hack_test', '--dir', d, '--keys', keys_of(s),
+                    '--time', s['time'], '--env', env_hack, '--snap', out, '--delay', '0.04'],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+    return out
+
+def check(s, g, n):
+    E = json.load(open(g)); N = json.load(open(n))
+    lim = s['limit'] or min(len(E), len(N))
+    for i in range(min(lim, len(E), len(N))):
+        if E[i] != N[i]:
+            return '%-5s FAIL at screen %d of %d' % (s['name'], i, lim), (E[i], N[i])
+    if len(N) < min(lim, len(E)):
+        return '%-5s FAIL: new build stopped after %d screens (expected %d)' % (s['name'], len(N), lim), None
+    return '%-5s ok (%d screens)' % (s['name'], min(lim, len(E), len(N))), None
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('names', nargs='*'); ap.add_argument('--refresh', action='store_true')
+    ap.add_argument('--quick', action='store_true'); ap.add_argument('--jobs', type=int, default=4)
+    a = ap.parse_args()
+    ss = [s for s in sessions() if (not a.names or s['name'] in a.names) and (not a.quick or s['name'] in QUICK)]
+    if not os.path.exists(root + '/hack_test'):
+        sys.exit('hack_test not built: run `make testbin`')
+    with ThreadPoolExecutor(a.jobs) as ex:
+        gold = list(ex.map(lambda s: golden(s, a.refresh), ss))
+        news = list(ex.map(run_new, ss))
+    bad = 0
+    for s, g, n in zip(ss, gold, news):
+        msg, detail = check(s, g, n)
+        print(msg)
+        if detail:
+            bad += 1
+            e, nn = detail
+            for r, (x, y) in enumerate(zip(e.split('\n'), nn.split('\n'))):
+                if x != y: print('    row %2d EXE: %s\n           NEW: %s' % (r, x, y))
+        elif msg.split()[1] == 'FAIL': bad += 1
+    print('PASS' if not bad else 'FAILED (%d sessions)' % bad)
+    sys.exit(1 if bad else 0)
+
+if __name__ == '__main__':
+    main()
