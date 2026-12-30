@@ -58,3 +58,17 @@ fuzz and level-generation tests listed at the end.
   compiled in only by `make fuzz`).
 - `make levtest`: 4,500 generated levels, depths 1-30 (1,470 with shops, mazes at 25).
 - `tools/savetest.py`: play, save with S, restart, compare the status line.
+
+## Findings from running the EXE headless (tools/dosrun.py) and comparing
+
+- **Out-of-range map read (fixed, faithful):** `create_room` (f734d) checks cells x = lowx-2..hix+2, y = lowy-2..hiy+3.
+  For a room at x = 77 reaching y = 23 the last cell is index 1840, one past the end of `levl[]`. In the EXE that byte is the
+  high byte of `xupstair` (DS:45ff); `cell_typ()` now reproduces it (and DS:4601 for `xdnstair`), so such rooms are refused
+  exactly as in the EXE and level layouts match from level 2 on.
+- **Corridor goal quirk (kept):** `m_goal` (f842d) outside a room never advances its candidate list pointer, so the goal is
+  always the player's position.
+- **Divide error in the original (NOT reproduced):** at f65c9/b3c1 `domove` calls `rn2(u_lev >> 2)`; for experience level < 4 this
+  is `rn2(0)` and the EXE dies with a DOS divide error (int 0 at f633). The reconstruction's `rn2(0)` returns 0 and play continues.
+  Triggered by the falling-boulder trap. Decide whether to keep this fix.
+- Argument evaluation order: Lattice C pushes arguments right to left; clang evaluates left to right. Calls with several
+  `rn2()` arguments were checked against the EXE's RNG order with `tools/rngcmp.py`.

@@ -34,7 +34,7 @@ static void rng_trace(int n, unsigned x)
 {
     rng_init();
     if (rnglog) fprintf(rnglog, "%d %u\n", n, x);
-    if (rngcount == rngbt) { void *bt[24]; int k = backtrace(bt, 24); backtrace_symbols_fd(bt, k, 2); }
+    if (rngcount == rngbt) { void *bt[24]; int k = backtrace(bt, 24); if (rnglog) { fflush(rnglog); backtrace_symbols_fd(bt, k, fileno(rnglog)); } }
     rngcount++;
 }
 #endif
@@ -201,12 +201,17 @@ int port_keypending(void)
 #ifdef HACK_TESTHOOKS
 static void mon_dump(void)
 {
+    { static long kn2; const char *dv = getenv("HACK_DIVE");
+      if (dv && kn2 > 20 && kn2 % atol(dv) == 0 && xdnstair) u_pos = xdnstair;
+      kn2++; }
+    { const char *g = getenv("HACK_GODHP"); if (g) { u_hp = u_hpmax = atoi(g); } }
     rng_init();
     if (rnglog) { static int kn; fprintf(rnglog, "KEY %d\n", kn++); }
     static FILE *f; static int init;
     struct monst *m;
     if (!init) { const char *n = getenv("HACK_MONLOG"); init = 1; if (n) f = fopen(n, "w"); }
     if (!f) return;
+    fprintf(f, "R%d,%d,%d,%d|", gv_48b0, gv_48b2, gv_48b4, gv_48b6);
     for (m = fmon; m; m = m->nmon)
         fprintf(f, "%d,%d,%c,%02x,%02x,%d;", m->mpos / ROWNO, m->mpos % ROWNO, m->mdat.mlet ? m->mdat.mlet : '?', m->mb4, m->mb5, m->mhp);
     fprintf(f, "\n"); fflush(f);

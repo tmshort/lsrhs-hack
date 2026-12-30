@@ -33,6 +33,9 @@ class Dos:
         self.nkeys = 0
         self.unknown = set()
         self.snaps = []
+        self.bot = None
+        self.pressed = list(self.keys)
+        self.record = []
         self.monl = open(a.monlog, 'w') if a.monlog else None
         self.t = [int(x) for x in a.time.replace('.', ':').split(':')]   # H M S C
 
@@ -155,6 +158,12 @@ def main():
     ap.add_argument('--trace-calls', action='store_true')
     ap.add_argument('--rnglog', help='log every call of the EXE rn2 (f616): n, state, caller')
     ap.add_argument('--monlog', help='dump the monster list at every key request')
+    ap.add_argument('--bot', type=int, default=0, help='let tools/bot.py play for N keys after --keys (seeded by --botseed)')
+    ap.add_argument('--botseed', type=int, default=1)
+    ap.add_argument('--keys-out', help='write all keys that were pressed (for replay on the new build)')
+    ap.add_argument('--godhp', type=int, default=0, help='test hook: set HP/max HP to N at every key request')
+    ap.add_argument('--dive', type=int, default=0, help='test hook: every N keys, put the player on the down stairs and press >')
+    ap.add_argument('--crlog', help='log the level map at every create_room (f734d) call')
     ap.add_argument('--snap', help='write JSON list of screens, one per key request')
     a = ap.parse_args()
     os.makedirs(a.dir, exist_ok=True)
@@ -193,11 +202,25 @@ def main():
         if ah in (0x06, 0x07, 0x08, 0x01):
             if ah == 0x06 and (dx & 0xff) != 0xff:
                 dos.putc(chr(dx & 0xff)); return
+            if not dos.keys and a.bot and dos.nkeys < len(dos.pressed) + a.bot:
+                if dos.bot is None:
+                    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                    from bot import Bot
+                    dos.bot = Bot(a.botseed)
+                rows = [''.join(r) for r in dos.screen]
+                dos.keys.append(dos.bot.key(rows))
             if not dos.keys:
                 dos.out_of_keys = True
                 if ah == 0x06:
                     setzf(True); return
                 uc.emu_stop(); return
+            if a.dive and dos.nkeys > 20 and dos.nkeys % a.dive == 0:
+                dsb = R(UC_X86_REG_DS) << 4
+                dn = struct.unpack('<H', bytes(uc.mem_read(dsb + 0x4600, 2)))[0]
+                if dn:
+                    uc.mem_write(dsb + 0x485e, struct.pack('<H', dn))
+                    if a.bot: dos.keys.insert(0, ord('>'))        # replays already contain the recorded '>'
+            if a.godhp: uc.mem_write((R(UC_X86_REG_DS) << 4) + 0x4874, struct.pack('<HH', a.godhp, a.godhp))
             if a.snap: dos.snaps.append(dos.text())
             if a.rnglog: rl.write('KEY %d\n' % dos.nkeys)
             if a.monlog:
@@ -209,8 +232,9 @@ def main():
                     idx = (pos - 0x379e) // 2
                     out.append('%d,%d,%c,%02x,%02x,%d' % (idx // 23, idx % 23, chr(mlet) if mlet else '?', b4, b5, hp))
                     p_ = nx
-                dos.monl.write(';'.join(out) + (';' if out else '') + '\n')
-            k = dos.keys.pop(0); dos.nkeys += 1
+                extra = struct.unpack('<HHHH', mem(ds, 0x48b0, 8))
+                dos.monl.write('R%d,%d,%d,%d|' % extra + ';'.join(out) + (';' if out else '') + '\n')
+            k = dos.keys.pop(0); dos.nkeys += 1; dos.record.append(k)
             W(UC_X86_REG_AX, (ah << 8) | k)
             if ah == 0x06: setzf(False)
             if ah == 0x01: dos.putc(chr(k))
@@ -331,9 +355,21 @@ def main():
     def intr(uc, intno, ud):
         if intno == 0x21: int21(uc)
         elif intno == 0x10: int10(uc)
-        else: dos.unknown.add(('int', hex(intno)))
+        else:
+            dos.unknown.add(('int', hex(intno)))
+            if intno == 0 and not hasattr(dos, 'div0'):
+                dos.div0 = (R(UC_X86_REG_CS) - LOAD_SEG, R(UC_X86_REG_IP), R(UC_X86_REG_AX), R(UC_X86_REG_DX), R(UC_X86_REG_CX))
+                sys.stderr.write('DIVIDE ERROR at code offset %04x (ax=%04x dx=%04x cx=%04x) caller di=%04x\n' % (dos.div0[1], dos.div0[2], dos.div0[3], dos.div0[4], R(UC_X86_REG_DI)))
 
     uc.hook_add(UC_HOOK_INTR, intr)
+    if a.crlog:
+        crf = open(a.crlog, 'w')
+        def crhook(uc, addr, size, ud):
+            ss, sp, ds = R(UC_X86_REG_SS), R(UC_X86_REG_SP), R(UC_X86_REG_DS)
+            _, p1, p2, p3, p4 = struct.unpack('<5H', mem(ss, sp, 10))
+            cells = mem(ds, 0x379e, 1840 * 2)
+            crf.write('%d %d %d %d %s\n' % (p1 - 0, p2, p3, p4, ''.join('%x%x' % (cells[i + 1] & 7, 0) for i in range(0, len(cells), 2))))
+        uc.hook_add(UC_HOOK_CODE, crhook, begin=LOAD_SEG * 16 + 0x734d, end=LOAD_SEG * 16 + 0x734d)
     if a.rnglog:
         rl = open(a.rnglog, 'w')
         def rnghook(uc, addr, size, ud):      # at f631: cx = n, ds:4fa8 = state after the step, di = caller
@@ -346,7 +382,9 @@ def main():
     except UcError as e:
         sys.stderr.write('emulation error: %s at cs:ip=%04x:%04x\n' % (e, R(UC_X86_REG_CS), R(UC_X86_REG_IP)))
     if a.rnglog: rl.close()
+    if a.crlog: crf.close()
     if dos.monl: dos.monl.close()
+    if a.keys_out: open(a.keys_out, 'w').write(''.join('\\x%02x' % k for k in dos.record))
     for f in dos.files.values():
         f.close()
     if a.snap:

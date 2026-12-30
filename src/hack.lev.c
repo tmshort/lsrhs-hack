@@ -105,7 +105,16 @@ static int cell_typ(int idx)
         return levl[idx].fl & 7;
     if (idx < 0 && idx >= -24)
         return pre_levl[2 * (idx + 24) + 1] & 7;
-    return 0;                       /* GUESS: beyond levl[] the EXE read xupstair etc. */
+    /* Past the end of levl[] the EXE's cell reads (create_room's overlap check for a room reaching
+     * y = 23 at x = 79) land on the words stored right after the map: DS:45fe xupstair, DS:4600 xdnstair.
+     * Cell index 1840 is the high byte of xupstair's address, 1841 that of xdnstair's (address = 0x379e + 2*idx;
+     * 0 when the stair is not set).  Its type bits are nonzero, so such a room is refused.  Verified by
+     * comparing level generation with the EXE. */
+    if (idx == NCELLS)
+        return xupstair ? ((0x379e + 2 * xupstair) >> 8) & 7 : 0;
+    if (idx == NCELLS + 1)
+        return xdnstair ? ((0x379e + 2 * xdnstair) >> 8) & 7 : 0;
+    return 0;
 }
 
 static void set_typ(pos_t p, int typ)
@@ -386,6 +395,13 @@ int create_room(int lowx, int hix, int lowy, int hiy)
 {
     int height, x, y, n;
     pos_t p;
+#ifdef HACK_TESTHOOKS
+    { static FILE *crf; static int crinit;
+      if (!crinit) { const char *f = getenv("HACK_CRLOG"); crinit = 1; if (f) crf = fopen(f, "w"); }
+      if (crf) { int i; fprintf(crf, "%d %d %d %d ", lowx, hix, lowy, hiy);
+        for (i = 0; i < NCELLS; i++) fprintf(crf, "%x0", levl[i].fl & 7);
+        fprintf(crf, "\n"); fflush(crf); } }
+#endif
 
     if (lowx < 1) lowx = 1;
     if (lowy < 1) lowy = 1;
