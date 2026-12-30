@@ -285,7 +285,7 @@ void savelev(void)
     for (t = timers; t < timers + NTIMER; t++) { /* only room-bound timers are kept */
         if (timer_is_room_bound(t)) {
             wr16(fd, (int)t->when);
-            wr16(fd, 0); wr16(fd, t->arg); wr16(fd, 0); wr16(fd, 0);
+            wr16(fd, 0); wr16(fd, (int)t->arg); wr16(fd, 0); wr16(fd, 0);
             t->when = 0;
         }
     }
@@ -784,7 +784,7 @@ int start_timer(int dur, timer_fn_t fn, intptr_t arg, const char *msg, int *flag
         return 0;                                /* GUESS: the EXE ran off the table here */
     t->when = moves + (unsigned)dur;
     t->fn = fn;
-    t->arg = (int)arg;
+    t->arg = arg;                                /* may be an object pointer: do not narrow it to int */
     t->msg = msg;
     t->flagp = flagp;
     if (flagp != NULL)

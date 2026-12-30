@@ -162,7 +162,7 @@ void unlight(struct obj *o)
     o->ofl &= 0xffbf;
     lamp_out();
     for (i = 0; i < NTIMER; i++) {
-        if (timers[i].when != 0 && timers[i].arg == (int)(intptr_t)o) {
+        if (timers[i].when != 0 && timers[i].arg == (intptr_t)o) {
             timers[i].when = 0;
             return;
         }
