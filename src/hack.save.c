@@ -161,10 +161,10 @@ int port_savegame(void)
     for (i = 0; i < 18; i++) wstr(called_scroll[i]);
     for (i = 0; i < 18; i++) wstr(called_wand[i]);
     for (i = 0; i < 18; i++) wstr(called_ring[i]);
-    put_appearance((const char *const *)potion_app_p, potion_app_init);
-    put_appearance((const char *const *)scroll_app_p, scroll_app_init);
-    put_appearance((const char *const *)wand_app_p, wand_app_init);
-    put_appearance((const char *const *)ring_app_p, ring_app_init);
+    put_appearance(potion_app_p, potion_app_init);
+    put_appearance(scroll_app_p, scroll_app_init);
+    put_appearance(wand_app_p, wand_app_init);
+    put_appearance(ring_app_p, ring_app_init);
 
     n = 0;
     for (o = invent; o != NULL; o = o->nobj)
@@ -255,10 +255,10 @@ int lib_check_savefile(void)
     for (i = 0; i < 18; i++) called_scroll[i] = rstr();
     for (i = 0; i < 18; i++) called_wand[i] = rstr();
     for (i = 0; i < 18; i++) called_ring[i] = rstr();
-    get_appearance((const char **)potion_app_p, potion_app_init);
-    get_appearance((const char **)scroll_app_p, scroll_app_init);
-    get_appearance((const char **)wand_app_p, wand_app_init);
-    get_appearance((const char **)ring_app_p, ring_app_init);
+    get_appearance(potion_app_p, potion_app_init);
+    get_appearance(scroll_app_p, scroll_app_init);
+    get_appearance(wand_app_p, wand_app_init);
+    get_appearance(ring_app_p, ring_app_init);
 
     invent = NULL;
     n = r32();

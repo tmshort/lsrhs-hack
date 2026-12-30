@@ -872,7 +872,7 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
  * 'called' types ("A potion called X.") or "Nothing about any potions.".  `flagbit` is the
  * identified bit in objknown[] (1 potion, 2 scroll, 4 wand, 8 ring).  EXE fd1b1 */
 void discover_class(int n, unsigned flagbit, const char *const *names,
-                    const char *const *called, const char *label)   /* EXE fd1b1 */
+                    char *const *called, const char *label)   /* EXE fd1b1 */
 {
     int i;
     int shown = 0;

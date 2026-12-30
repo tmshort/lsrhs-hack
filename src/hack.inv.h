@@ -23,7 +23,7 @@ int obj_weight(const struct obj *obj);           /* 0xcba4  weight of stack */
 void listinv(const char *let);                   /* 0xcc93  list matching inventory via cornline */
 struct obj *mkobj(int cls);                      /* 0xcdee  create random object (cls 0 = random class) */
 void discover_class(int n, unsigned flagbit, const char *const *names,
-                    const char *const *called, const char *label);   /* 0xd1b1 discoveries listing */
+                    char *const *called, const char *label);   /* 0xd1b1 discoveries listing */
 void set_glyph(pos_t p, int ch);                 /* 0xd278  set cell glyph + mark dirty */
 void mark_cell_dirty(pos_t p);                   /* 0xd28b  flag cell for redraw, grow dirty rect */
 void put_map_char(int x, int y, int ch);         /* 0xd304  draw map glyph at (x, y+1) */

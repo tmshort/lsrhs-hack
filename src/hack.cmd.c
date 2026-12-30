@@ -1126,13 +1126,13 @@ int dodescribe(struct obj *unused_obj UNUSED)                               /* E
     if (c == 0x1b)
         return 0;
     if (c == ' ' || c == '!')
-        discover_class(18, ID_POTION, potion_name, (const char *const *)called_potion, "potion");
+        discover_class(18, ID_POTION, potion_name, called_potion, "potion");
     if (c == ' ' || c == '?')
-        discover_class(18, ID_SCROLL, scroll_name, (const char *const *)called_scroll, "scroll");
+        discover_class(18, ID_SCROLL, scroll_name, called_scroll, "scroll");
     if (c == ' ' || c == '/')
-        discover_class(18, ID_WAND, wand_name, (const char *const *)called_wand, "wand");
+        discover_class(18, ID_WAND, wand_name, called_wand, "wand");
     if (c == ' ' || c == '=')
-        discover_class(18, ID_RING, ring_name, (const char *const *)called_ring, "ring");
+        discover_class(18, ID_RING, ring_name, called_ring, "ring");
     cornline(NULL, 1);
     return 0;
 }
