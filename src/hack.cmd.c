@@ -153,7 +153,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
     unsigned char kb;
 
     switch (otyp) {
-    case 0:
+    case PO_RESTORE_STRENGTH:
         pline("You feel great!");
         if (u_str < u_strmax) {
             u_str = u_strmax;
@@ -161,7 +161,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         }
         cancel_slow_poison();
         break;
-    case 1: {
+    case PO_ALCOHOL: {
         pline("This tastes like liquid fire!");
         start_timer(d(5, 10), NULL, 0, NULL, &u_berserk);
         start_timer(d(3, 8), NULL, 0, "You feel less confused now.", &u_confused);
@@ -175,13 +175,13 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         }
         break;
     }
-    case 2:
+    case PO_SECOND_SIGHT:
         if (u_blind != 0)
             fire_timer_next_turn(u_blind);
         pline("Everything seems to glow for a second.");
         start_timer(rn1(200, 800), NULL, 0, NULL, &u_see_invisible);
         break;
-    case 3: {
+    case PO_FORGETFULNESS: {
         pos_t p;
         for (p = 0; p < NCELLS; p++) {
             if ((levl[p].fl & CF_CANSEE) == 0 && (levl[p].fl & CF_SEEN) != 0)
@@ -192,29 +192,29 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         useup(obj);
         return 0;
     }
-    case 4:
+    case PO_EXTRA_HIT_POINTS:
         pline("You feel unusually powerful.");
         u_hp += u_hpmax / 2;
         redraw_flags |= REDRAW_HP;
         break;
-    case 5:
+    case PO_INVISIBILITY:
         pline("You turn invisible.");
         show_background(u_pos);
         start_timer(rn1(40, 70), timer_show_you, 0, "You are no longer invisible.",
                   &u_invisible);
         break;
-    case 6:
+    case PO_FRUIT_JUICE:
         pline("This is fruit juice.");
         add_nutrition(150);
         break;
-    case 7:
+    case PO_HEALING:
         potion_heal(0);
         break;
-    case 8:
+    case PO_PARALYSIS:
         pline("You are frozen!");
         nomul(-rn1(10, 13));
         break;
-    case 9: {
+    case PO_MONSTER_DETECTION: {
         struct monst *m;
         if (fmon == NULL) {
             strange_feeling(obj);
@@ -231,7 +231,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         pline("You sense monsters.");
         break;
     }
-    case 10: {
+    case PO_OBJECT_DETECTION: {
         struct obj *o;
         if (fobj == NULL) {
             strange_feeling(obj);
@@ -243,16 +243,16 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
                 set_glyph(o->opos, o->olet);
         break;
     }
-    case 11:
+    case PO_POISON:
         poisoned("potion");
         if (u_hp < 1)
             killer = "poison potion";
         break;
-    case 12:
+    case PO_CONFUSION:
         pline("What?  Where am I?");
         start_timer(rn1(7, 16), NULL, 0, "You feel less confused now.", &u_confused);
         break;
-    case 13:
+    case PO_GAIN_STRENGTH:
         pline("You feel stronger!");
         if (u_str < 26) {
             u_str++;
@@ -261,15 +261,15 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
             setup_you();
         }
         break;
-    case 14:
+    case PO_SPEED:
         pline("You are moving faster.");
         start_timer(rn1(30, 41), NULL, 0, "You slow down.", &u_fast);
         break;
-    case 15:
+    case PO_BLINDNESS:
         pline("The world goes dark.");
         make_blind(rn1(200, 400));
         break;
-    case 16: {
+    case PO_GAIN_LEVEL: {
         int num;
         unsigned newexp;
         if ((unsigned)u_lev > 13) {
@@ -289,7 +289,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         pline("Welcome to level %d.", u_lev);
         break;
     }
-    case 17:
+    case PO_EXTRA_HEALING:
         potion_heal(1);
         break;
     default:
@@ -303,7 +303,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         *known = kb | TRIED_POTION;
         score_add(10);
         if ((kb & ID_POTION) == 0) {
-            if (otyp < 4) {
+            if (otyp < PO_EXTRA_HIT_POINTS) {         /* its effect is not obvious: offer to name it */
                 if (called_potion[otyp] == NULL)
                     docall(obj);
             } else {
@@ -336,7 +336,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
     otyp = obj->otyp;
 
     switch (otyp) {
-    case 0:
+    case SC_ENCHANT_ARMOR:
         if (uarm == NULL) {
             strange_feeling(obj);
             return 0;
@@ -353,11 +353,11 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         u_ac++;
         redraw_flags |= REDRAW_AC;
         break;
-    case 1:
+    case SC_CONFUSE_MONSTER:
         pline("Your hands start glowing blue.");
         u_confuse_touch += rnd(4);
         break;
-    case 2: {
+    case SC_DESTROY_MONSTERS: {
         struct monst *m, *next;
         for (m = fmon; m != NULL; m = next) {
             next = m->nmon;          /* the EXE reads m->nmon after the kill (freed memory) */
@@ -367,7 +367,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         pline("You hear a distant scream.");
         break;
     }
-    case 3: {
+    case SC_SCARE_MONSTERS: {
         struct monst *m;
         for (m = fmon; m != NULL; m = m->nmon) {
             if (m != shopkeeper && (m->mb5 & MB5_MSTAT_MASK) != MSTAT_FROZ) {
@@ -378,11 +378,11 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         pline("You hear a strange warbling noise.");
         break;
     }
-    case 4:
+    case SC_RESURRECTION:
         pline("This scroll seems blank.");
         start_timer(40, NULL, 0, NULL, &u_another_chance);
         break;
-    case 5:
+    case SC_REMOVE_CURSE:
         pline("You feel like someone is helping you.");
         if (uleft != NULL)  uleft->ofl &= 0xfdff;
         if (uright != NULL) uright->ofl &= 0xfdff;
@@ -390,7 +390,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         if (uwep != NULL)   uwep->ofl &= 0xfdff;
         if (uarms != NULL)  uarms->ofl &= 0xfdff;
         break;
-    case 6:
+    case SC_ENCHANT_WEAPON:
         if (uwep == NULL || uwep->olet != ')') {
             strange_feeling(obj);
             return 0;
@@ -398,13 +398,13 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         weapon_glows("green");
         obj_uncurse_plus(uwep);
         break;
-    case 7:
+    case SC_CREATE_MONSTER:
         do {
             makemon(NULL);
         } while (fmon->mpos != 0);
         mnexto(fmon);
         break;
-    case 8:
+    case SC_DAMAGE_WEAPON:
         if (uwep == NULL || uwep->olet != ')') {
             strange_feeling(obj);
             return 0;
@@ -412,13 +412,13 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         weapon_glows("black");
         obj_enchant_minus(uwep);
         break;
-    case 9:
+    case SC_RUST_ARMOR:
         if (rust() != 0) {
             strange_feeling(obj);
             return 0;
         }
         break;
-    case 10: {
+    case SC_GENOCIDE: {
         int n = 0;
         int c;
         struct permonst *pm;
@@ -455,13 +455,13 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         }
         break;
     }
-    case 11:
+    case SC_LIGHT:
         litroom();
         break;
-    case 12:
+    case SC_TELEPORTATION:
         tele();
         break;
-    case 13: {
+    case SC_GOLD_DETECTION: {
         struct gen *g;
         if (gold_piles() == NULL) {
             strange_feeling(obj);
@@ -473,7 +473,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         pline("You sense gold!");
         break;
     }
-    case 14: {
+    case SC_IDENTIFY: {
         struct obj *o;
         pline("This is an identify scroll.");
         objknown[14] |= ID_SCROLL;
@@ -507,7 +507,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         prinv(o);
         break;
     }
-    case 15: {
+    case SC_MAGIC_MAPPING: {
         pos_t p;
         struct monst *m;
         pline("You found a map!");
@@ -530,7 +530,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         }
         break;
     }
-    case 16:
+    case SC_FIRE:
         pline("The scroll erupts in a tower of flame!");
         if (u_fire_cold_res == 0) {
             int dmg = rnd(6);
@@ -543,7 +543,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
             pline("You are uninjured.");
         }
         break;
-    case 17: {
+    case SC_CHARGE_WAND: {
         struct obj *w;
         pline("You can charge a wand!");
         w = getobj("/", "charge");
@@ -568,7 +568,7 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         *known = kb | TRIED_SCROLL;
         score_add(10);
         if ((kb & ID_SCROLL) == 0) {
-            if (obj->otyp > 8)
+            if (obj->otyp > SC_DAMAGE_WEAPON)          /* the later scrolls are obvious: identified at once */
                 *known |= ID_SCROLL;
             else if (called_scroll[obj->otyp] == NULL)
                 docall(obj);
@@ -596,7 +596,7 @@ int dosearch(struct obj *unused_obj UNUSED)                                 /* E
  * --------------------------------------------------------------------------------------- */
 int dowear(struct obj *obj)                        /* EXE f106c */
 {
-    if (obj->otyp != 0) {
+    if (obj->otyp != AR_SHIELD) {
         if (uarm != NULL) {
             pline("You are wearing armor.");
             return 0;
@@ -855,8 +855,8 @@ static int dolock(struct obj *key)                        /* EXE f14cf */
         return 0;
     }
 
-    if ((key->otyp != 7 || (r->fl & 1) != 0) && (key->otyp != 6 || (r->fl & 1) == 0)) {
-        if (key->otyp > 5 || r->fl == key->otyp) {
+    if ((key->otyp != KY_MAGIC || (r->fl & 1) != 0) && (key->otyp != KY_SKELETON || (r->fl & 1) == 0)) {
+        if (key->otyp > KY_COPPER || r->fl == key->otyp) {
             /* find the door in the room's door list (w[0..5]); w[6] is the locked-door bit mask */
             for (idx = 0; idx < 6 && r->w[idx] != door; idx++)
                 ;
@@ -931,7 +931,7 @@ int doputon(struct obj *obj)                       /* EXE f1660 */
         objknown[otyp] |= TRIED_RING;
         score_add(10);
     }
-    if (otyp < 0xe || otyp > 0x11) {
+    if (otyp < RG_GAIN_STRENGTH || otyp > RG_INCREASE_HIT_POINTS) {
         slot = ring_slot(otyp);
         if (slot != NULL) {
             if (*slot != 0 && *slot != -1)
@@ -940,19 +940,19 @@ int doputon(struct obj *obj)                       /* EXE f1660 */
         }
     } else {
         switch (otyp) {
-        case 0xe:                                  /* gain strength */
+        case RG_GAIN_STRENGTH:                                  /* gain strength */
             u_str += obj_spe(obj);
             u_strmax += obj_spe(obj);
             setup_you();
             break;
-        case 0xf:                                  /* increase damage */
+        case RG_INCREASE_DAMAGE:                                  /* increase damage */
             u_dmgbonus += obj_spe(obj);
             break;
-        case 0x10:                                 /* protection */
+        case RG_PROTECTION:                                 /* protection */
             u_ac += obj_spe(obj);
             redraw_flags |= REDRAW_AC;
             break;
-        case 0x11: {                               /* increase hit points */
+        case RG_INCREASE_HIT_POINTS: {                               /* increase hit points */
             int v = obj_spe(obj) + u_hp;
             redraw_flags |= REDRAW_HP | REDRAW_HPMAX;
             u_hpmax += obj_spe(obj);
@@ -1147,8 +1147,8 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
     int t;
 
     useup(obj);
-    if (otyp == 1 || otyp == 3 || rn2(8) == 0) {
-        pline(otyp == 1 ? "Eych!  Dog food!" : "Blecch!  Rotten food!");
+    if (otyp == FD_TRIPE || otyp == FD_LIZARD || rn2(8) == 0) {
+        pline(otyp == FD_TRIPE ? "Eych!  Dog food!" : "Blecch!  Rotten food!");
         t = rn2(5);
         if (t == 2) {
             pline("The world spins and goes dark.");
@@ -1163,7 +1163,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
         add_nutrition(food_nutrition[otyp] / 4);
         return 0;
     }
-    if (otyp == 0) {
+    if (otyp == FD_RATION) {
         int left = (int)TIMER_HUNGER.when - (int)moves;    /* hunger clock: turns until hungry */
         if (u_hunger_state == 0) {
             if (left < 500) {
@@ -1181,13 +1181,13 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
     } else {
         if (u_hunger_state == 0)
             pline("That %s was delicious!", foodname[otyp]);
-        if (otyp == 9) {
+        if (otyp == FD_SPINACH) {
             if (rn2(3) != 0) {
                 if (u_str == u_strmax)
                     u_strmax++;
                 losestr(-1);
             }
-        } else if (otyp == 4 && rn2(2) != 0) {
+        } else if (otyp == FD_STEAK && rn2(2) != 0) {
             if (u_str == u_strmax)
                 u_strmax++;
             losestr(-1);
@@ -1233,7 +1233,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         return 0;
     }
     otyp = obj->otyp;
-    if (otyp > 2 && getdir(1) == 0) {
+    if (otyp > WA_CREATE_MONSTER && getdir(1) == 0) {    /* the first three wands need no direction */
         move_flag = 0;
         return 0;
     }
@@ -1241,15 +1241,15 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
     if ((objknown[otyp] & TRIED_WAND) == 0) {
         objknown[otyp] |= TRIED_WAND;
         score_add(10);
-        if (otyp < 5 || otyp > 11)
+        if (otyp < WA_STRIKING || otyp > WA_MONSTER_INVISIBILITY)    /* the beam wands are not obvious */
             objknown[otyp] |= ID_WAND;
     }
     type = otyp;
-    if (type == 3)
-        type = rn2(18);
-    if (type > 4 && type < 0xd) {
+    if (type == WA_WONDER)
+        type = rn2(NOBJ);
+    if (type > WA_DIGGING && type < WA_MAGIC_MISSILE) {   /* the wands that hit the first monster in line */
         tgt = bhit(u_dir, rn1(8, 8), &endpos);
-        if (type > 5) {
+        if (type > WA_STRIKING) {
             pline("Gzap!");
             if (tgt != NULL && tgt->data == &mon_extra[1] && rn2(3) != 0)
                 return 0;
@@ -1259,10 +1259,10 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
     }
 
     switch (type) {
-    case 0:
+    case WA_LIGHT:
         litroom();
         break;
-    case 1:
+    case WA_TRAP_DETECTION:
         if (ftrap == NULL) {
             pline("You have a strange feeling, but it passes.");
         } else {
@@ -1274,16 +1274,16 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
             }
         }
         break;
-    case 2:
+    case WA_CREATE_MONSTER:
         do {
             makemon(NULL);
         } while (fmon->mpos != 0);
         mnexto(fmon);
         break;
-    case 3:
+    case WA_WONDER:
         pline("You hear a 'Tweep!'");
         break;
-    case 4: {                                      /* digging */
+    case WA_DIGGING: {                                      /* digging */
         pos_t p = u_pos;
         int n = rn1(15, 5);
         for (;;) {
@@ -1296,15 +1296,15 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                 break;
             fl = levl[p].fl;
             switch (fl & CF_TYPE) {
-            case 0:
+            case CT_STONE:
                 levl[p].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_CORR);
                 set_glyph(p, G_CORR);
                 break;
-            case 1:
+            case CT_CORNER:
                 n = 1;
                 left = 1;
                 break;
-            case 2:
+            case CT_WALL:
                 if (dodoor(p) == p) {
                     levl[p].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_NODOOR);
                     set_glyph(p, G_CORR);
@@ -1313,10 +1313,10 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                     left = 1;
                 }
                 break;
-            case 4:
-                left = n;                          /* corridor: digging strength not used up */
+            case CT_DOOR:
+                left = n;                          /* a door: digging through it does not use up strength */
                 FALLTHROUGH;
-            case 3:
+            case CT_SDOOR:
                 levl[p].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_NODOOR);
                 set_glyph(p, G_CORR);
                 break;
@@ -1329,7 +1329,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         }
         break;
     }
-    case 5:                                        /* striking */
+    case WA_STRIKING:                                        /* striking */
         if (rnd(20) < 20 - tgt->mdat.mac) {
             int dmg = d(2, 12);
             tgt->mhp -= dmg;
@@ -1341,27 +1341,27 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
             miss_msg("wand", tgt);
         }
         break;
-    case 6:                                        /* slow monster */
+    case WA_SLOW_MONSTER:                                        /* slow monster */
         tgt->mb4 = (tgt->mb4 & BITS_NOT(MB4_SPEED_MASK)) | MSPEED_SLOW;
         break;
-    case 7:                                        /* speed monster */
+    case WA_SPEED_MONSTER:                                        /* speed monster */
         tgt->mb4 = (tgt->mb4 & BITS_NOT(MB4_SPEED_MASK)) | MSPEED_FAST;
         break;
-    case 8:                                        /* frighten monster */
+    case WA_FRIGHTEN_MONSTER:                                        /* frighten monster */
         tgt->mb5 = (tgt->mb5 & BITS_NOT(MB5_MSTAT_MASK)) | MSTAT_FLEE;
         break;
-    case 9:                                        /* cancelation */
+    case WA_CANCELATION:                                        /* cancelation */
         tgt->mb4 |= MB4_CANCELLED;
         break;
-    case 10:                                       /* teleport monster */
+    case WA_TELEPORT_MONSTER:                                       /* teleport monster */
         rloc(tgt);
         break;
-    case 11:                                       /* monster invisibility */
+    case WA_MONSTER_INVISIBILITY:                                       /* monster invisibility */
         tgt->mb4 |= MB4_INVIS;
         if ((levl[tgt->mpos].fl & CF_CANSEE) != 0)
             show_background(tgt->mpos);
         break;
-    case 12: {                                     /* polymorph */
+    case WA_POLYMORPH: {                                     /* polymorph */
         int lvl = rn2(8);
         int idx = rn2(7);
         newcham(tgt, &mon[lvl][idx]);
@@ -1400,7 +1400,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
     int c;
 
     switch (obj->otyp) {
-    case 0: {                                      /* sphere of power */
+    case TL_SPHERE: {                                      /* sphere of power */
         int charges = obj_spe(obj);
         if (charges == 0) {
             pline("The sphere crumbles into dust!");
@@ -1415,7 +1415,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
         }
         return;
     }
-    case 1:                                        /* mirror */
+    case TL_MIRROR:                                        /* mirror */
         for (m = fmon; m != NULL; m = m->nmon) {
             if ((levl[m->mpos].fl & CF_CANSEE) != 0 && (m->mdat.mflags & MF_HOOK_EVENT) != 0 &&
                 (m->mb4 & MB4_CANCELLED) == 0) {
@@ -1425,7 +1425,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
         if (topl_state != 3)
             pline("Nothing happens.");
         return;
-    case 2:                                        /* cross */
+    case TL_CROSS:                                        /* cross */
         for (m = fmon; m != NULL; m = m->nmon) {
             if ((levl[m->mpos].fl & CF_CANSEE) != 0 && (m->mdat.mflags & MF_UNDEAD) != 0 &&
                 rn2(2) != 0) {
@@ -1436,8 +1436,8 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
         if (topl_state != 3)
             pline("Nothing happens.");
         return;
-    case 4:
-    case 5:                                        /* lantern / torch */
+    case TL_LANTERN:
+    case TL_TORCH:                                        /* lantern / torch */
         if ((obj->ofl & OF_LIT) == 0) {
             pline("You must use a tinderbox to light things.");
             return;
@@ -1455,7 +1455,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
             return;
         }
         FALLTHROUGH;                               /* light something with it */
-    case 3:                                        /* tinderbox */
+    case TL_TINDERBOX:                                        /* tinderbox */
         o = getobj(":", "light");
         if (o == NULL) {
             move_flag = 0;
@@ -1466,10 +1466,10 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
             pline("You can't light that");
             return;
         }
-        if (o->otyp == 6 || o->otyp == 5) {
+        if (o->otyp == TL_OIL || o->otyp == TL_TORCH) {
             if ((o->ofl & OF_QUANMASK) > 1)
                 o = splitobj(o);
-        } else if (o->otyp != 4) {
+        } else if (o->otyp != TL_LANTERN) {
             pline("You can't light that");
             return;
         }
@@ -1479,10 +1479,10 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
                 vision_on();
         }
         o->ofl |= OF_LIT;
-        start_timer(o->otyp == 6 ? rn1(6, 7) : 0x23, lamp_tick, (intptr_t)o, NULL, NULL);
+        start_timer(o->otyp == TL_OIL ? rn1(6, 7) : 0x23, lamp_tick, (intptr_t)o, NULL, NULL);
         prinv(o);
         return;
-    case 6:                                        /* flask of oil */
+    case TL_OIL:                                        /* flask of oil */
         if ((obj->ofl & OF_LIT) == 0) {
             if ((obj->ofl & OF_UNPAID) != 0) {
                 pline("Some magic force prevents you!");
