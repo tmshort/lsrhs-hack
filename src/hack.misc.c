@@ -923,7 +923,7 @@ void poisoned(const char *what)
         break;
     }
     case 7:                                      /* hasten hunger */
-        if (u_hunger_state == 0) {
+        if (u_hunger_state == HS_OK) {
             if (TIMER_HUNGER.when < 201)
                 TIMER_HUNGER.when = moves + 2;
             else
@@ -1002,19 +1002,19 @@ void gethungry(intptr_t unused_arg UNUSED)
     int delay;
 
     switch (u_hunger_state) {
-    case 0:
+    case HS_OK:
         pline("You are beginning to feel hungry");
         delay = (u_hunger_ring == 0 && u_regeneration == 0) ? 400 : 200;
         TIMER_HUNGER.when = moves + (unsigned)delay;
         break;
-    case 1:
+    case HS_HUNGRY:
         pline("You are beginning to feel weak.");
         delay = (u_hunger_ring == 0 && u_regeneration == 0) ? 400 : 200;
         TIMER_HUNGER.when = moves + (unsigned)delay;
         losestr(1);
         break;
-    case 2:
-    case 3:
+    case HS_WEAK:
+    case HS_FAINTING:
         pline("You faint from lack of food.");
         multi = -20;
         {
@@ -1026,7 +1026,7 @@ void gethungry(intptr_t unused_arg UNUSED)
     default:
         break;
     }
-    if (u_hunger_state < 3) {
+    if (u_hunger_state < HS_FAINTING) {
         u_hunger_state++;
         redraw_flags |= 0x100;
     } else if (rn2(25) == 0) {

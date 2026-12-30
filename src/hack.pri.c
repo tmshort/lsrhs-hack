@@ -137,7 +137,7 @@ void bot(void)
         /* the 4-blank string at DS:3545 is advanced so that "Ac" stays in a fixed column */
         scr_printf("Level %-2d  Gold %-5u  Hp %3d(%d)%sAc %-2d  Str %-2d  Exp %2d/%-5u",
                    dlevel, u_gold, u_hp, u_hpmax, &"    "[hpdigits], u_ac, u_str, u_lev, (unsigned)u_exp);
-        if (u_hunger_state == 0) {
+        if (u_hunger_state == HS_OK) {
             scr_x = 0x3e;
         } else {
             port_puts("    ");

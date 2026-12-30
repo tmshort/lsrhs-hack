@@ -356,35 +356,35 @@ void add_nutrition(int nutrition)
     int lim;
 
     switch (u_hunger_state) {
-    case 1:
+    case HS_HUNGRY:
         pline("You feel ok now.");
-        u_hunger_state = 0;
+        u_hunger_state = HS_OK;
         redraw_flags |= REDRAW_HUNGER;
         break;
-    case 2:
+    case HS_WEAK:
         /* the original computes (condition ? 0x4b : 0x96) and then tests it against 0:
          * always non-zero, so only the "still hungry" branch is ever taken */
         lim = ((unsigned)(newclock - (int)moves) < slow) ? 0x4b : 0x96;
         if (lim == 0) {
             pline("You feel fine now.");
-            u_hunger_state = 0;
+            u_hunger_state = HS_OK;
         } else {
             pline("You still feel hungry.");
-            u_hunger_state = 1;
+            u_hunger_state = HS_HUNGRY;
         }
         losestr(-1);
         redraw_flags |= REDRAW_HUNGER;
         break;
-    case 3:
+    case HS_FAINTING:
         if (nutrition < (slow == 0 ? 0x32 : 0x19)) {
             pline("You feel weak now.");
-            u_hunger_state = 2;
+            u_hunger_state = HS_WEAK;
         } else if (nutrition < (slow == 0 ? 0x96 : 0x4b)) {
             pline("You only feel hungry now.");
-            u_hunger_state = 1;
+            u_hunger_state = HS_HUNGRY;
             losestr(-1);
         } else {
-            u_hunger_state = 0;
+            u_hunger_state = HS_OK;
             losestr(-1);
             pline("You feel alert now.");
         }

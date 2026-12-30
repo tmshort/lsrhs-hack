@@ -486,6 +486,7 @@ extern int u_dmgbonus;  /* DS:488e damage bonus */
 extern int u_tohit;  /* DS:4890 to-hit bonus */
 extern int u_inshop;  /* DS:4892 nonzero while you are inside a shop */
 extern int u_confuse_touch;  /* DS:4894 hands glow: next hit confuses the monster */
+enum { HS_OK, HS_HUNGRY, HS_WEAK, HS_FAINTING };   /* values of u_hunger_state */
 extern int u_hunger_state;  /* DS:4896 hunger state (not hungry .. fainting) */
 extern int u_trap_turns;  /* DS:4898 turns left stuck in a trap */
 extern int u_trap_is_pit;  /* DS:489a the trap holding you is a pit */

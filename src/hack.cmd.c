@@ -671,16 +671,16 @@ int dohunger(struct obj *unused_obj UNUSED)                                 /* E
     const char *state = "";
 
     switch (u_hunger_state) {
-    case 0: {
+    case HS_OK: {
         unsigned idx = (unsigned short)(TIMER_HUNGER.when - moves) / 500u;
         if (idx > 5)
             idx = 5;
         state = hunger_text[idx];
         break;
     }
-    case 1: state = "hungry"; break;
-    case 2: state = "weak"; break;
-    case 3: state = "fainting"; break;
+    case HS_HUNGRY: state = "hungry"; break;
+    case HS_WEAK: state = "weak"; break;
+    case HS_FAINTING: state = "fainting"; break;
     default:
         break;
     }
@@ -1165,7 +1165,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
     }
     if (otyp == FD_RATION) {
         int left = (int)TIMER_HUNGER.when - (int)moves;    /* hunger clock: turns until hungry */
-        if (u_hunger_state == 0) {
+        if (u_hunger_state == HS_OK) {
             if (left < 500) {
                 pline("That food really hit the spot!");
             } else if (left < 1000) {
@@ -1179,7 +1179,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
             }
         }
     } else {
-        if (u_hunger_state == 0)
+        if (u_hunger_state == HS_OK)
             pline("That %s was delicious!", foodname[otyp]);
         if (otyp == FD_SPINACH) {
             if (rn2(3) != 0) {
