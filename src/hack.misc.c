@@ -371,10 +371,10 @@ static struct monst *restmon(int fd, unsigned elapsed)
         missing = (unsigned short)(rec.orig_hp - rec.mhp);
         if (missing != 0 && elapsed != 0) {
             unsigned n = elapsed;
-            if ((rec.mdat.mflags & 0x100) == 0) {
+            if ((rec.mdat.mflags & MF_REGEN) == 0) {
                 unsigned div = (unsigned short)(0x12 - rec.mdat.mhd);
                 if (div != 0) n = n % div;       /* GUESS: EXE would trap on a zero divisor */
-            } else if (rec.mdat.mflags & 0x200) {
+            } else if (rec.mdat.mflags & MF_REGEN2) {
                 n = n * 3;
             }
             if (missing < n) n = missing;

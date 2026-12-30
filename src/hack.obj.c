@@ -164,7 +164,7 @@ static void zhitm(struct monst *mp, int type)
             mp->mhp -= d(3, 6);
         break;
     case 2:
-        if (!(flags & MF_NOSLEEPDEATH))
+        if (!(flags & MF_UNDEAD))
             mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_FROZ);
         break;
     case 3:
@@ -174,7 +174,7 @@ static void zhitm(struct monst *mp, int type)
             mp->mhp -= d(3, 6);
         break;
     case 4:
-        if (!(flags & MF_NOSLEEPDEATH))
+        if (!(flags & MF_UNDEAD))
             mp->mhp = -1;
         break;
     case 5:

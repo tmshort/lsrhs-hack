@@ -69,7 +69,7 @@ static void make_random_monster(void)
     mnexto(fmon);
 }
 
-/* Monsters with mflags&8 have a "bump" hook: the EXE did `(*(code*)DS[attk-2])(1)` with mtmp = monster.
+/* Monsters with MF_HOOK_BUMP have a "bump" hook: the EXE did `(*(code*)DS[attk-2])(1)` with mtmp = monster.
  * m6 resolves the hook from the word in front of mdat.attk. */
 static void call_special_attack(struct monst *m)
 {
@@ -459,7 +459,7 @@ int domove(struct obj *unused_obj UNUSED)   /* EXE fa665 */
                 return 0;
             }
         }
-        if ((mtarget->mdat.mflags & 8) != 0) {
+        if ((mtarget->mdat.mflags & MF_HOOK_BUMP) != 0) {
             mtmp = mtarget;
             call_special_attack(mtarget);
             return 0;
@@ -727,9 +727,9 @@ void room_explode(intptr_t arg)   /* EXE fb839 */
     for (m = fmon; m != NULL; m = next) {
         next = m->nmon;
         if (roomat(m->mpos) == room) {
-            if ((m->mdat.mflags & 0x2000) != 0)
+            if ((m->mdat.mflags & MF_FIRE_HI) != 0)
                 m->mhp -= d(8, 8);
-            if ((m->mdat.mflags & 0x1000) != 0)
+            if ((m->mdat.mflags & MF_FIRE_LO) != 0)
                 m->mhp -= d(4, 8);
             if (m->mhp < 1)
                 delmon(m);

@@ -116,7 +116,7 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define MF_HOOK_BUMP    0x0008  /* special function called with 1 when you bump or hit it */
 #define MF_HOOK_CREATE  0x0010  /* special function called with 2 when it is created (and 0 after it changes shape) */
 #define MF_HOOK_SWALLOW 0x0020  /* special function called with 3 while it holds you (instead of digesting) */
-#define MF_HOOK_EVENT   0x0040  /* special function called with 4 for broadcast events */
+#define MF_HOOK_EVENT   0x0040  /* special function called with 4 for broadcast events (a mirror: evil eye, cockatrice) */
 #define MF_HOOK_GOAL    0x0080  /* special function called with 5 returns the monster's movement goal */
 #define MF_REGEN        0x0100  /* regenerates 1 hp every turn */
 #define MF_REGEN2       0x0200  /* regenerates 2 more hp every turn */
@@ -125,7 +125,7 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define MF_FIRE_LO      0x1000  /* GUESS: weak vs. fire (3d6 / d8 oil) */
 #define MF_FIRE_HI      0x2000  /* GUESS: very weak vs. fire (6d6 / 2d8 oil) */
 #define MF_LARGE        0x4000  /* GUESS: large monster: uses the large-weapon damage table */
-#define MF_NOSLEEPDEATH 0x8000  /* GUESS: immune to sleep and death rays */
+#define MF_UNDEAD       0x8000  /* undead (zombie, ghost, wraith, vampire, vampire bat): a cross frightens it; immune to sleep and death rays */
 
 /* obj.ofl: low 6 bits = quantity, bits 10..15 = enchantment (see obj_spe) */
 #define OF_QUANMASK 0x3f

@@ -1418,7 +1418,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
     }
     case 1:                                        /* mirror */
         for (m = fmon; m != NULL; m = m->nmon) {
-            if ((levl[m->mpos].fl & 0x20) != 0 && (m->mdat.mflags & 0x40) != 0 &&
+            if ((levl[m->mpos].fl & 0x20) != 0 && (m->mdat.mflags & MF_HOOK_EVENT) != 0 &&
                 (m->mb4 & 0x20) == 0) {
                 call_gaze_hook(m, 4);
             }
@@ -1428,7 +1428,7 @@ static void douse_tool(struct obj *obj)                   /* EXE f233b */
         return;
     case 2:                                        /* cross */
         for (m = fmon; m != NULL; m = m->nmon) {
-            if ((levl[m->mpos].fl & 0x20) != 0 && (m->mdat.mflags & 0x8000) != 0 &&
+            if ((levl[m->mpos].fl & 0x20) != 0 && (m->mdat.mflags & MF_UNDEAD) != 0 &&
                 rn2(2) != 0) {
                 monnam("%s%s is frightened off.", m);
                 m->mb5 = (m->mb5 & 0xfc) | 1;
