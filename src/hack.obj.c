@@ -10,12 +10,6 @@
 #include "hack.h"
 #include "port.h"
 
-/* ---- local names for globals that hack.h still carries as gv_XXXX ---------------- */
-
-#define u_run           gv_4850  /* DS:4850  run/move mode (<4: messages are shown) */
-#define u_hit_count     gv_1772  /* DS:1772  counter bumped by successful monster hits on you */
-#define u_dir           gv_48d6  /* DS:48d6  direction delta chosen by getdir() */
-
 #define hunger_clock    (timers[0].when)  /* DS:4780: timer slot 0 = next hunger step */
 
 /* redraw_flags bits seen in this module */
@@ -665,7 +659,7 @@ int attmon_to_hit(struct monst *mp, struct obj *weapon, int tmp)
     }
     if (rnd(20) <= tmp)
         return 1;
-    if (u_run < 4) {
+    if (run_mode < 4) {
         if (weapon == uwep || weapon->olet != ')')
             monnam("You miss %s%s", mp);
         else
@@ -711,7 +705,7 @@ void attack(struct monst *mp, struct obj *weapon)
         return;
     }
     mp->mhp -= dmg;
-    if (u_run < 4) {
+    if (run_mode < 4) {
         if (weapon == uwep || weapon->olet != ')')
             monnam("You hit %s%s!", mp);
         else
@@ -734,7 +728,7 @@ void killed(struct monst *mp)
     unsigned short need;
     int gain;
 
-    if (u_run > 3)
+    if (run_mode > 3)
         nomul(0);                                  /* nomul(0) */
     if (mp->mb4 & MB4_CHAMELEON)
         mp->data = &mon[6][6];                       /* DS:25a6, the chameleon template */
@@ -845,7 +839,7 @@ int mhitu_roll(int mlev, int dmg, int count_hit)
             redraw_flags |= RD_HP;
         }
         if (count_hit != 0)
-            u_hit_count++;
+            hit_count++;
         return 1;
     }
     if (uarms != NULL && -2 < tmp - r) {

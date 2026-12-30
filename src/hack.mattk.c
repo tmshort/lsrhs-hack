@@ -62,7 +62,6 @@
 #define DOOR_GLYPH       0xb0   /* CP437 shade char: shop door glyph (GUESS) */
 
 /* globals used under descriptive names (offsets from names.tsv / decomp) */
-#define u_runmode        gv_4850   /* DS:4850 run/rush mode; 4 = rush, 5 = fight-run (GUESS) */
 
 /* NEEDS-GLOBAL: shk_pos pos_t DS:4778 (hack.h calls this "shk_pos"/monst*, but
  * shopkeeper_hook uses it as a cell position: the shop-door cell). */
@@ -251,7 +250,7 @@ int acid_blob_hook(int when)
         killed(mtmp);
         return 0;
     }
-    if (u_runmode < 4)
+    if (run_mode < 4)
         monnam("You hit %s%s!", mtmp);
     if (rn2(2) != 0) {
         dmg = rnd(6);
@@ -260,7 +259,7 @@ int acid_blob_hook(int when)
         if (u_hp < 1)
             killer = mtmp->mdat.mname;
         monnam("You are splashed by %s%s's acid!", mtmp);
-        if (u_runmode == 4 && u_hp < (u_hpmax >> 2)) {
+        if (run_mode == 4 && u_hp < (u_hpmax >> 2)) {
             pline("You are losing!");
             m6_nomul(0);
         }

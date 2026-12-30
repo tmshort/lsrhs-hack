@@ -30,9 +30,6 @@
 #define opt_takeask_flag  opt_takeask   /* DS:485a: option "takeask"                           */
 #define opt_list_flag     opt_list      /* DS:485c: option "list"                              */
 
-#define run_flag          gv_4850       /* DS:4850 running/"moving" state                      */
-#define run_redisplay     gv_4852       /* DS:4852                                              */
-
 #define TIMER_HUNGER      (timers[0])   /* DS:4780 */
 #define TIMER_REGEN       (timers[1])   /* DS:478a */
 
@@ -687,15 +684,15 @@ void nomul(int nval)
 {
     if (multi < 0)
         return;
-    if (run_flag != 0) {
+    if (run_mode != 0) {
         if (nval == 0 && multi > 0x50) {
             multi--;
             return;
         }
-        if (run_redisplay != 0)
+        if (moved_flag != 0)
             show_you();
     }
-    run_flag = 0;
+    run_mode = 0;
     multi = nval;
 }
 

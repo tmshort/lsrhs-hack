@@ -6,7 +6,7 @@
 #define PROTO_M8_H
 struct obj; struct monst;
 
-int getdir(int prompt);                          /* 0xbbda  read a direction key -> dirs[] delta (also gv_48d6) */
+int getdir(int prompt);                          /* 0xbbda  read a direction key -> dirs[] delta (also u_dir) */
 int dokey(void);                                 /* 0xbc62  'key' command */
 int dosavekeys(void);                            /* 0xbd02  'savekeys' command */
 int doloadkeys(void);                            /* 0xbd8d  'loadkeys' command */

@@ -52,13 +52,8 @@
 
 /* ---- globals whose hack.h names/types are wrong for the uses in this module (see NOTES_m4.md) -- */
 #define shop_door   shk_pos         /* DS:4778 holds the shop door position (pos_t, stored in a pointer var) */
-#define maze_level  gv_484c      /* DS:484c: dungeon level of the bottom maze, rn1(6,25) at game start; cleared once made */
-#define obj_class_sel gv_1748    /* DS:1748: object class to generate in mkobj_at (0 = random); set while stocking a shop */
 
 /* ---- main-loop state flags (names are guesses from usage) ----------------------------------- */
-#define u_moving     gv_484e     /* nonzero: a turn is being processed */
-
-#define u_run        gv_4850     /* GUESS: running/travel mode flag, changes countdown of 'multi' */
 
 /* Cell pre-image: the 24 cells before levl[0] (x=-1 column) lie in the EXE's DS string pool and are read by
  * create_room when it probes x1-2 == -1.  Their flag bytes (byte 1 of each 2-byte cell) are reproduced here. */
@@ -682,10 +677,10 @@ void mkshop(void)
     else
         kind = 0;
     shk_name = shop_tab[kind].keeper;
-    obj_class_sel = shop_tab[kind].oclass;
+    mkobj_class = shop_tab[kind].oclass;
     shk_type = shop_tab[kind].type;
     for_each_cell(first, last, put_gold_at);  /* mkobj_at (m9 calls it put_gold_at) on every cell */
-    obj_class_sel = 0;
+    mkobj_class = 0;
 }
 
 /* ------------------------------------------------------------------------------------------- */
@@ -916,7 +911,7 @@ rooms_done:
         if (croom->fl == 1)         /* shop: already stocked */
             continue;
         free_area = (croom->hx - croom->lx - 2) * (croom->hy - croom->ly - 2);
-        gv_166a = free_area;
+        room_free_area = free_area;
         if (croom == roomat(xupstair) || croom == roomat(xdnstair)) {
             free_area--;
         } else if (rn2(35 - dlevel) == 0) {
@@ -970,7 +965,7 @@ rooms_done:
             mktrap(p);
             free_area--;
         }
-        gv_166a = free_area;
+        room_free_area = free_area;
     }
 }
 
@@ -1052,7 +1047,7 @@ int main_loop(void)
 
     for (;;) {
         for (;;) {
-            if (u_moving != 0) {
+            if (move_flag != 0) {
                 int fast = u_fast;
 
                 moves++;
@@ -1178,12 +1173,12 @@ int main_loop(void)
             multi++;
             if (multi == 0) {
                 pline("You can move again.");
-                u_moving = 0;
+                move_flag = 0;
             }
-        } else if (u_run == 0 || multi < 0x50) {
+        } else if (run_mode == 0 || multi < 0x50) {
             multi--;
             if (multi == 0)
-                u_moving = 0;
+                move_flag = 0;
             else
                 rhack();
         } else {

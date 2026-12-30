@@ -12,7 +12,6 @@
  *     floor objects.  Both are reached through the small accessors below.
  *   - Cell flag byte levl[p].fl:  &7 = cell type, 0x08 = remembered/seen, 0x10 = lit,
  *     0x20 = in view, 0x40 = needs redraw.
- *   - Global variables that still carry gv_xxxx names in hack.h get a local alias below.
  */
 #include <stdarg.h>
 #include <stdint.h>
@@ -24,15 +23,6 @@
 /* ---------------------------------------------------------------------------------------
  * Local aliases for globals that hack.h only knows by DS offset
  * --------------------------------------------------------------------------------------- */
-
-#define flags_move     gv_484e   /* 0: this command does not take game time */
-#define flags_mv       gv_4850   /* multi-move mode used by domove (5 = fight) (GUESS name) */
-
-#define lastkey        gv_48ce   /* last key typed (the command character) */
-#define udelta         gv_48d6   /* direction delta (cell index units) set by getdir() */
-#define fight_target   gv_1c56   /* monster picked by the fight command, read by domove */
-#define hack_version_major gv_4f52
-#define hack_version_minor gv_4f54
 
 /* object flag bits in ofl */
 #define OF_LIT      0x40
@@ -691,10 +681,10 @@ int dowear(struct obj *obj)                        /* EXE f106c */
  * --------------------------------------------------------------------------------------- */
 int donocmd(void)                                  /* EXE f1134 */
 {
-    if (lastkey < 0x20)
-        pline("Unknown command '^%c'", lastkey + 0x40);
+    if (last_key < 0x20)
+        pline("Unknown command '^%c'", last_key + 0x40);
     else
-        pline("Unknown command '%c'", lastkey);
+        pline("Unknown command '%c'", last_key);
     return 0;
 }
 
@@ -753,7 +743,7 @@ int dowieldq(void)                                 /* EXE f1216: 'weapon' */
 
 int donumber(void)                                 /* EXE f1236: digit typed as a repeat count */
 {
-    multi = multi * 10 + lastkey - 0x2f;
+    multi = multi * 10 + last_key - 0x2f;
     return 0;
 }
 
@@ -894,11 +884,11 @@ int dolock(struct obj *key)                        /* EXE f14cf */
     unsigned bit;
     int idx;
 
-    if (udelta == 0) {
+    if (u_dir == 0) {
         if (getdir(1) == 0)
             return 0;
     }
-    door = u_pos + udelta;
+    door = u_pos + u_dir;
     if ((levl[door].fl & 7) != CT_DOOR) {
         pline("There's no door there.");
         return 0;
@@ -1063,18 +1053,18 @@ int doview(void)                                   /* EXE f187c */
  * --------------------------------------------------------------------------------------- */
 int dofight(void)                                  /* EXE f18d1 */
 {
-    pos_t target = u_pos + udelta;
+    pos_t target = u_pos + u_dir;
     struct monst *m = mon_at(target);
 
     if (m == NULL || levl[target].scrsym != m->mdat.mlet) {
         pline("No monster there.");
         multi = 0;
-        flags_move = 0;
+        move_flag = 0;
         return 0;
     }
     fight_target = m;
     if (u_berserk != 0)
-        flags_mv = 5;
+        run_mode = 5;
     domove();
     return 0;
 }
@@ -1156,7 +1146,7 @@ void dolook(int (*pred)(pos_t), int wait)          /* EXE f193e */
 /* 0x1b82  after a "You see ..." line: park the cursor on the thing and wait */
 void dodescribe_under(pos_t p)                     /* EXE f1b82 */
 {
-    if (lastkey == 'V')
+    if (last_key == 'V')
         return;
     if (p == u_pos)
         pline("(Under you)");
@@ -1286,7 +1276,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
     }
     otyp = obj->otyp;
     if (otyp > 2 && getdir(1) == 0) {
-        flags_move = 0;
+        move_flag = 0;
         return 0;
     }
     set_spe(obj, spe - 1);
@@ -1300,7 +1290,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
     if (type == 3)
         type = rn2(18);
     if (type > 4 && type < 0xd) {
-        tgt = bhit(udelta, rn1(8, 8), &endpos);
+        tgt = bhit(u_dir, rn1(8, 8), &endpos);
         if (type > 5) {
             pline("Gzap!");
             if (tgt != NULL && tgt->data == &mon_extra[1] && rn2(3) != 0)
@@ -1377,7 +1367,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
                 break;
             }
             n = left;
-            p += udelta;
+            p += u_dir;
         }
         break;
     }
@@ -1423,7 +1413,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
     }
     default: {                                     /* rays */
         int range = rn1(10, 5);
-        buzz(type - 0xd, u_pos, udelta, range + 0x24 - type * 2);
+        buzz(type - 0xd, u_pos, u_dir, range + 0x24 - type * 2);
         break;
     }
     }
@@ -1503,7 +1493,7 @@ void douse_tool(struct obj *obj)                   /* EXE f233b (was fn_233b) */
             return;
         }
         if (c == 0x1b) {
-            flags_move = 0;
+            move_flag = 0;
             multi = 0;
             return;
         }
@@ -1511,7 +1501,7 @@ void douse_tool(struct obj *obj)                   /* EXE f233b (was fn_233b) */
     case 3:                                        /* tinderbox */
         o = getobj(":", "light");
         if (o == NULL) {
-            flags_move = 0;
+            move_flag = 0;
             multi = 0;
             return;
         }
@@ -1543,7 +1533,7 @@ void douse_tool(struct obj *obj)                   /* EXE f233b (was fn_233b) */
             }
             o = getobj(";", "fill");
             if (o == NULL) {
-                flags_move = 0;
+                move_flag = 0;
                 multi = 0;
             } else {
                 unsigned short f = o->ofl;
@@ -1660,7 +1650,7 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
         if (linebuf[0] == '\0') {
             if (key != '\r' && key != '\n') {
                 multi = 0;
-                flags_move = 0;
+                move_flag = 0;
                 return 0;
             }
             n = obj->ofl & OF_QUANMASK;
@@ -1671,7 +1661,7 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
             if (n < 1 || (int)(obj->ofl & OF_QUANMASK) < n) {
                 pline("You can't drop that many!");
                 multi = 0;
-                flags_move = 0;
+                move_flag = 0;
                 return 0;
             }
         }

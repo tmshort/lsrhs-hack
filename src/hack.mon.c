@@ -51,10 +51,10 @@
 #define AT_DICE(w)      (((w) >> 4) & 7)
 #define AT_MORE         0x0080   /* another attack word follows */
 #define AT_EFFECT_HIT   0x0100   /* word is followed by an effect-function word; run it if this attack hits */
-#define AT_SETHIT       0x0200   /* a hit sets gv_1774 |= 1 */
-#define AT_CLRHIT       0x0400   /* gv_1774 &= 1 */
-#define AT_MORE_IF_HIT  0x0800   /* continue with next attack only if gv_1774 */
-#define AT_EFFECT_IFHIT 0x1000   /* followed by an effect word; run it if gv_1774 */
+#define AT_SETHIT       0x0200   /* a hit sets hit_flag |= 1 */
+#define AT_CLRHIT       0x0400   /* hit_flag &= 1 */
+#define AT_MORE_IF_HIT  0x0800   /* continue with next attack only if hit_flag */
+#define AT_EFFECT_IFHIT 0x1000   /* followed by an effect word; run it if hit_flag */
 
 /* levl[p].fl */
 #define CF_TYPE(p)      (levl[p].fl & 7)
@@ -76,11 +76,6 @@
 #define set_gold_list(g) (fgold = (g))
 
 /* Readable aliases for anonymous globals (meaning inferred from use in monster code) */
-
-#define run_mode      gv_4850   /* >=4: fighting mode ('F'/'k') */
-#define hit_count     gv_1772   /* number of hits landed by the current monster this turn */
-#define hit_flag      gv_1774   /* "previous attack of the list hit" accumulator */
-#define special_level gv_484c
 
 /* ------------------------------------------------------------------------------------
  * Special-function dispatch (replaces the EXE's near-pointer calls)
@@ -151,7 +146,7 @@ static int manhattan(pos_t a, pos_t b)            /* EXE f7c55 (inlined) */
 
 static int is_fought(const struct monst *m)
 {
-    return m == gv_1c56;
+    return m == fight_target;
 }
 
 static const struct permonst *mon_flat(int i)
@@ -768,7 +763,7 @@ struct monst *makemon(const struct permonst *pm)
     int lev, hp;
 
     if (pm == NULL) {
-        if (special_level == 0 && rn2(3) != 0) {
+        if (maze_level == 0 && rn2(3) != 0) {
             pm = &mon_extra[2];
         } else {
             int dl3 = dlevel / 3;

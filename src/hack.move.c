@@ -26,13 +26,6 @@
  * Role names for hack.h globals (the generated names are placeholders).
  * ------------------------------------------------------------------------------------------------ */
 
-#define u_dir          gv_48d6   /* DS:48d6 current direction delta (dirs[] units) */
-#define run_mode       gv_4850   /* DS:4850 0 walk, 1 move, 2 run, 3 walk-run, 4 fight, 5 kill */
-#define moved_flag     gv_4852   /* DS:4852 set once the first step of a command succeeded */
-#define moving         gv_484e   /* DS:484e nonzero: the turn is used up (monsters move) */
-
-#define last_key       gv_48ce   /* DS:48ce last key typed */
-
 /* hack.h swapped these three: option 'passgo' lives at DS:4854, 'take' at DS:4858 (see f5012). */
 #define opt_passgo_real opt_passgo    /* DS:4854 */
 #define opt_take_real   opt_take      /* DS:4858 */
@@ -142,12 +135,12 @@ static void call_special_attack(struct monst *m)
         ((int (*)(int))hook)(1);
 }
 
-/* gv_1c56 holds the fight target; make sure it still names a live monster. */
+/* fight_target holds the fight target; make sure it still names a live monster. */
 static struct monst *fight_target_mon(void)
 {
     struct monst *m;
     for (m = fmon; m != NULL; m = m->nmon)
-        if (m == gv_1c56)
+        if (m == fight_target)
             return m;
     return NULL;
 }
@@ -155,7 +148,7 @@ static struct monst *fight_target_mon(void)
 /* "It moved!" -- the monster you were fighting is no longer at the target cell (shared by two paths) */
 static void fight_target_gone(void)
 {
-    moving = 0;
+    move_flag = 0;
     if (run_mode == 5 && u_confused == 0) {
         struct monst *target = fight_target_mon();
         if (target != NULL) {   /* GUESS: the EXE used the (possibly dangling) pointer unchecked */
@@ -508,16 +501,16 @@ int domove(void)   /* EXE fa665 */
             } else {
                 run_mode = 5;
                 multi = 0x50;
-                gv_1c56 = mon;
+                fight_target = mon;
             }
-        } else if (mon != gv_1c56) {
+        } else if (mon != fight_target) {
             fight_target_gone();
             return 0;
         }
         if (moved_flag != 0) {
             show_you();
             if (cell_ch(mon->mpos) == mon->mdat.mlet) {
-                moving = 0;
+                move_flag = 0;
                 return 0;
             }
         }
@@ -543,7 +536,7 @@ int domove(void)   /* EXE fa665 */
         run_mode = 0;
         multi = 0;
         show_you();
-        if (u_confused == 0) moving = 0;
+        if (u_confused == 0) move_flag = 0;
         return 0;
     }
 
@@ -560,7 +553,7 @@ int domove(void)   /* EXE fa665 */
             if (u_dir != 1 && CTYPE(oldpos - 1) > 3) mask |= 8;
             u_dir = corner_dir[mask];
             if (u_dir != 0) {
-                moving = 0;
+                move_flag = 0;
                 if (multi < 0x50) multi++;
                 return 0;
             }
@@ -568,7 +561,7 @@ int domove(void)   /* EXE fa665 */
         run_mode = 0;
         multi = 0;
         if (moved_flag != 0) show_you();
-        if (u_confused == 0) moving = 0;
+        if (u_confused == 0) move_flag = 0;
         return 0;
     }
 
@@ -876,16 +869,16 @@ int rhack(void)   /* EXE fba8a */
     if ((w & 0x2000) != 0) {
         obj = getobj(getobj_classes[w & 0xf], cmd->name);
         if (obj == NULL) {
-            moving = 0;
+            move_flag = 0;
             return 0;
         }
     }
-    moving = (w & 0x8000) != 0;
+    move_flag = (w & 0x8000) != 0;
     if ((w & 0x800) == 0) {
         if ((w & 0x1000) == 0) {
             u_dir = 0;
         } else if (getdir(w & 0x80) == 0) {
-            moving = 0;
+            move_flag = 0;
             return 0;
         }
     } else {

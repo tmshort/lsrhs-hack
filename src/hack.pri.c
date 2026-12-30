@@ -693,10 +693,10 @@ void set_cell_lit(pos_t p)
     levl[p].fl |= CF_LIT;
 }
 
-/* EXE f e596: create a gold pile (amount gv_1748) at cell p */
+/* EXE f e596: create a gold pile (amount mkobj_class) at cell p */
 void put_gold_at(pos_t p)
 {
-    mkobj(gv_1748);
+    mkobj(mkobj_class);
     fobj->opos = p;
     levl[p].fl |= CF_GOLD;
 }

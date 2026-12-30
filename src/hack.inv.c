@@ -103,7 +103,6 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
 #define OF_KNOWN    0x100
 #define OF_NEG      0x200
 
-
 /* generic list node: every list in the game starts {next, pos} (EXE f546 walks them) */
 
 /* The EXE's floor-object list (DS:4608) is called fgold in hack.h; see header comment. */
@@ -118,7 +117,7 @@ static const unsigned char key_prob[8]     = { 40, 1, 20, 10, 10, 10, 5, 4 };   
  * ---------------------------------------------------------------------------------- */
 
 /* Read a direction key (asking "What direction?" if `prompt` != 0) and return the cell-index
- * delta; also stored in gv_48d6.  Returns 0 and "Cancelled." for a non-direction key.
+ * delta; also stored in u_dir.  Returns 0 and "Cancelled." for a non-direction key.
  * keymap[k] -> cmdtab entry; cmd.key bit 3 = "is a direction", low 3 bits = index into dirs[]. */
 int getdir(int prompt)   /* EXE fbbda */
 {
@@ -138,12 +137,12 @@ int getdir(int prompt)   /* EXE fbbda */
 
     cmd = &cmdtab[keymap[c]];
     if ((cmd->key & 0x08) == 0) {
-        gv_48d6 = 0;
+        u_dir = 0;
         pline("Cancelled.");
     } else {
-        gv_48d6 = dirs[cmd->key & 0x07];
+        u_dir = dirs[cmd->key & 0x07];
     }
-    return gv_48d6;
+    return u_dir;
 }
 
 /* ------------------------------------------------------------------------------------
@@ -1105,7 +1104,7 @@ void show_background(pos_t p)   /* EXE fd748 */
 /* Unless both p and the cell behind the hero (u_pos - direction) are lit, fn_e63f p.  EXE fd791 */
 void maybe_unsee(pos_t p)   /* EXE fd791 */
 {
-    if ((levl[p].fl & 0x10) == 0 || (levl[u_pos - gv_48d6].fl & 0x10) == 0)
+    if ((levl[p].fl & 0x10) == 0 || (levl[u_pos - u_dir].fl & 0x10) == 0)
         unsee_cell(p);
 }
 
