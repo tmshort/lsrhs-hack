@@ -692,13 +692,13 @@ void killed(struct monst *mp)
         mp->data = &mon[6][6];                       /* DS:25a6, the chameleon template */
     if (mp->data == &mon_extra[2]) {                 /* guard: DS:2662 */
         if (rn2(10) == 0) {
-            (&mon_extra[2])->m7 += 1;
+            mon_extra[2].mac += 1;
             if (mon_extra[2].mhd < 25)
                 (&mon_extra[2])->mhd += 1;
         }
     }
     if (mp->data == &mon_extra[1]) {                 /* shopkeeper: DS:264c, gets tougher */
-        (&mon_extra[1])->m7 += 2;
+        mon_extra[1].mac += 2;
         if (mon_extra[1].mhd < 17)
             (&mon_extra[1])->mhd += 1;
     }

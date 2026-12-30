@@ -1330,7 +1330,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         break;
     }
     case 5:                                        /* striking */
-        if (rnd(20) < 20 - (tgt->mdat.m7 | (tgt->mdat.m8 << 8))) {
+        if (rnd(20) < 20 - tgt->mdat.mac) {
             int dmg = d(2, 12);
             tgt->mhp -= dmg;
             if (tgt->mhp < 1)

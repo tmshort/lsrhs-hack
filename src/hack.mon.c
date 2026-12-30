@@ -65,7 +65,7 @@ static void call_effect(unsigned code)
  * ------------------------------------------------------------------------------------ */
 static int monster_speed(const struct monst *m)   /* word at monst+0xb */
 {
-    return m->mdat.m5 | (m->mdat.m6 << 8);
+    return m->mdat.mspeed;
 }
 
 static int is_fought(const struct monst *m)

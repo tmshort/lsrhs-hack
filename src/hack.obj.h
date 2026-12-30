@@ -9,10 +9,10 @@
 #include "hack.h"
 
 /* accessors for the monster template copy in a struct monst */
-#define MON_DEFENSE(m)  ((m)->mdat.m7)  /* GUESS: m7 behaves as armour class in all to-hit rolls */
+#define MON_DEFENSE(m)  ((m)->mdat.mac)  /* GUESS: armour class in all to-hit rolls */
 #define MON_NAME(m)     ((m)->mdat.mname)
 #define MON_LETTER(m)   ((m)->mdat.mlet)
-#define MON_EXP(m)      ((m)->mdat.m14) /* experience value */
+#define MON_EXP(m)      ((m)->mdat.mexp) /* experience value */
 #define MON_FLAGS(m)    ((m)->mdat.mflags)
 
 #define CELL_OPEN_MIN 5   /* cell types below 5 are wall/rock, 5 and above are open */

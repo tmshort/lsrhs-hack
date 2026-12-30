@@ -70,10 +70,11 @@ struct permonst {
     const char *mname;   /* +0 */
     unsigned char mlet;  /* +2: display letter; 0 = genocided */
     short mhd;           /* +3: hit dice (0 => rn2-based hp, else d(mhd,8)) */
-    unsigned char m5, m6, m7, m8, m9;  /* +5..+9 unresolved (bat 28 00 02 00 00; lizard 0c 00 05 00 00) */
+    unsigned short mspeed;  /* movement points per turn (bat 40, lizard 12): see monster_speed() */
+    unsigned short mac;     /* GUESS: armour class; the to-hit roll is rnd(20) < 20 - mac */
     unsigned short attk; /* +10: DS address (table base 0x1fa4) into attk_tab; word before it is the hook function */
     unsigned short mflags; /* +12: bit 0x10 => call attk fn with arg 2 after creation (makemon) */
-    short m14;           /* +14 */
+    short mexp;          /* experience points for killing it (MON_EXP) */
 };
 
 struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
