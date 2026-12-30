@@ -5,7 +5,7 @@ usage: rename_globals.py MAPFILE      MAPFILE lines: gv_xxxx new_name   (# comme
   are renamed to new_name too
 - aborts without changing anything if new_name already exists as an identifier somewhere (unless it is such an alias)"""
 import glob, re, sys
-files = [f for f in glob.glob('src/*.c') + glob.glob('src/*.h') if 'ds_image' not in f and not f.endswith('save_scalars.h')]
+files = [f for f in glob.glob('src/*.c') + glob.glob('src/*.h') if not f.endswith('save_scalars.h')]
 text = {f: open(f).read() for f in files}
 mapping = {}
 for l in open(sys.argv[1]):
