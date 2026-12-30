@@ -726,7 +726,7 @@ void killed(struct monst *mp)
         mp->data = &mon[6][6];                       /* DS:25a6, the chameleon template */
     if (mp->data == &mon_extra[2]) {                 /* guard: DS:2662 */
         if (rn2(10) == 0) {
-            ((struct permonst *)&mon_extra[2])->m7 += 1;     /* NEEDS-GLOBAL: mon_extra must be writable */
+            ((struct permonst *)&mon_extra[2])->m7 += 1;
             if (mon_extra[2].mhd < 25)
                 ((struct permonst *)&mon_extra[2])->mhd += 1;
         }

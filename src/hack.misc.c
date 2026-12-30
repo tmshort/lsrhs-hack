@@ -20,11 +20,6 @@
 #include "hack.h"
 #include "port.h"
 
-/* ------------------------------------------------------------------------------------------
- * Readable aliases for globals that hack.h only knows by DS offset.
- * (names.tsv evidence is in analysis/NOTES_m3.md)
- * ---------------------------------------------------------------------------------------- */
-
 #define TIMER_HUNGER      (timers[0])   /* DS:4780 */
 #define TIMER_REGEN       (timers[1])   /* DS:478a */
 

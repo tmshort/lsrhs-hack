@@ -117,7 +117,7 @@ int dosave(void)                                   /* EXE f043c */
 /* ---------------------------------------------------------------------------------------
  * 0x08ef  healing effect shared by the two healing potions
  * --------------------------------------------------------------------------------------- */
-void potion_heal(int extra)                        /* EXE f08ef (was fn_08ef) */
+void potion_heal(int extra)                        /* EXE f08ef */
 {
     int heal;
 
@@ -1392,7 +1392,7 @@ static void call_gaze_hook(struct monst *m, int when)
     }
 }
 
-void douse_tool(struct obj *obj)                   /* EXE f233b (was fn_233b) */
+void douse_tool(struct obj *obj)                   /* EXE f233b */
 {
     struct obj *o;
     struct monst *m, *next;

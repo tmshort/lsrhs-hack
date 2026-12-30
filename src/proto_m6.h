@@ -1,5 +1,5 @@
 /* proto_m6.h -- prototypes for module m6 (hack.mattk.c): monster special-attack hooks and attack effects
- * Owner: the m6 agent.  EXE offsets in comments; see analysis/NOTES_m6.md.
+ * EXE offsets in comments; see analysis/NOTES_m6.md.
  *
  * Hooks take `when`: 0 per turn, 1 you bump/hit it, 2 at creation, 3 while it has engulfed you,
  * 4 broadcast event, 5 "goal position" query (returns a pos_t).  Attack effects take no arguments.
@@ -63,5 +63,4 @@ int give_object_hook(int when);         /* 0xa478 */
 /* file-local (static): archer_hook 0xa1d5, engulf_you 0xa448, give_random_object 0xa478,
  * maybe_summon_clone 0xa4a7, place_hidden_mimic 0xa4f9 */
 
-/* Compatibility: the original placeholder names (used e.g. by hack.mon.c attk_fn_table). */
 #endif

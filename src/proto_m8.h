@@ -1,7 +1,6 @@
 /* proto_m8.h -- prototypes for module m8 (hack.inv.c): getdir, key binding, objnam, getobj,
  * inventory listing, mkobj, discoveries, map-cell glyph/redraw helpers.
- * Owner: the m8 agent.  Old placeholder names are kept as compatibility macros at the bottom
- * so other modules written against the old names still link. */
+ * */
 #ifndef PROTO_M8_H
 #define PROTO_M8_H
 struct obj; struct monst;
@@ -27,7 +26,7 @@ void mark_cell_dirty(pos_t p);                   /* 0xd28b  flag cell for redraw
 void put_map_char(int x, int y, int ch);         /* 0xd304  draw map glyph at (x, y+1) */
 int doredraw(void);                              /* 0xd32b  'redraw' command */
 void show_you(void);                             /* 0xd41c  mark hero cell */
-void refresh_floor_cb(pos_t p);                  /* 0xd4a8  lighting callback for fn_e41c (DS:3628 holds it) */
+void refresh_floor_cb(pos_t p);                  /* 0xd4a8  lighting callback for for_each_cell */
 void newsym(pos_t p);                            /* 0xd4cf  update what the hero sees at p */
 int back_to_glyph(pos_t p);                      /* 0xd5eb  background glyph of a cell */
 void show_background(pos_t p);                   /* 0xd748  redisplay background glyph */
@@ -40,10 +39,9 @@ extern const char *const scroll_name[18];   /* DS:2df8 */
 extern const char *const wand_name[18];     /* DS:2ebc */
 extern const char *const ring_name[18];     /* DS:2fcc */
 
-/* NEEDS-GLOBAL (function, port layer): EXE f063 "cornline" -- the corner text list.
+/* EXE f063 "cornline" -- the corner text list (implemented in hack.pri.c).
  * cornline(fmt, ...) appends a formatted line to the list; cornline(NULL, wait) ends it
- * (wait != 0: --More-- first) and restores the screen.  Not in port.h; to be provided. */
+ * (wait != 0: --More-- first) and restores the screen. */
 void cornline(const char *fmt, ...);
 
-/* compatibility with old placeholder names */
 #endif

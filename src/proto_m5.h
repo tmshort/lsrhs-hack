@@ -1,5 +1,5 @@
 /* proto_m5.h -- prototypes for module m5 (hack.mon.c): monster turn, movement, creation, removal
- * Owner: the m5 agent.  Each function lists its EXE address. */
+ * Each function lists its EXE address. */
 #ifndef PROTO_M5_H
 #define PROTO_M5_H
 struct monst; struct permonst; struct obj;

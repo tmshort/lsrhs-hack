@@ -855,7 +855,3 @@ int rhack(void)   /* EXE fba8a */
     return ((cmdfn_t)cmd->fn)(obj);
 }
 
-/* ------------------------------------------------------------------------------------------------
- * Compatibility entry points under the generated placeholder names, so callers in other modules
- * (e.g. main_loop calling rhack) link to the real code until they are renamed.
- * ------------------------------------------------------------------------------------------------ */

@@ -63,11 +63,6 @@
 
 /* globals used under descriptive names (offsets from names.tsv / decomp) */
 
-/* NEEDS-GLOBAL: shop_door pos_t DS:4778 (hack.h calls this "shop_door"/monst*, but
- * shopkeeper_hook uses it as a cell position: the shop-door cell). */
-
-#define PTRCAST(T, x) ((T)(intptr_t)(x))   /* for results of fn_xxxx() still declared int */
-
 /* the weapon names printed by "Your %s corrodes!" -- DS:3108 pointer table,
  * indexed by obj.otyp for weapons (olet ')') */
 static const char *const weapon_name[14] = {
@@ -926,7 +921,7 @@ static void archer_hook(int when)
         if (arrows == NULL)
             return;
         if (OBJ_LOW6(arrows) > 1)
-            arrows = PTRCAST(struct obj *, splitobj(arrows));   /* EXE f5222: split one arrow off the stack */
+            arrows = splitobj(arrows);   /* EXE f5222: split one arrow off the stack */
         minvent_remove(mtmp, arrows);
         spe = obj_spe(bow) + obj_spe(arrows);
         nomul(0);

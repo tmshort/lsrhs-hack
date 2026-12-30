@@ -1,10 +1,6 @@
 /* proto_m3.h -- prototypes for module m3 (hack.misc.c): level file I/O, done()/death/score, quit, alloc, names, poison, HACK= options, lamps, hunger, rust, start-of-game shop
- * Owner: the m3 agent.  Real signatures; old (funcs.tsv) names are given in each comment.
- * Renames:  levelname_a->set_levelname  levelname_b->delete_levelfiles  fn_4447->savemon  fn_46cc->restmon
- *           fn_4849->obj_add_count  fn_4bf9->nomul  fn_4d75->mon_line_to_you  fn_4ff7->eos  getdirkey->splitobj
- *           unblind->make_blind  fn_5500->regen_hp  goto_level_msg->losexp  docrt->tele  fn_5881->teleds_random
- *           fn_5e6d->shop_getchar
- * See analysis/NOTES_m3.md. */
+ * Real signatures; old (funcs.tsv) names are given in each comment.
+ * See analysis/NOTES_m3.md for the EXE offsets. */
 #ifndef PROTO_M3_H
 #define PROTO_M3_H
 
@@ -49,5 +45,4 @@ void startshop(void);                             /* 0x5949 start-of-game purcha
 void buyitem(void);                               /* 0x5e13 list shop items */
 int shop_getchar(void);                           /* 0x5e6d next shop input char */
 
-/* compatibility names used by other modules' first-pass code (same convention as proto_m8/m9) */
 #endif

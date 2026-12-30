@@ -1,6 +1,6 @@
 /* proto_m4.h -- prototypes for module m4 (hack.lev.c): level generation (mklev), rooms, shop placement,
  * main()/main_loop, monster-move driver, floor-object list insertion.
- * Owner: the m4 agent.  Real signatures; descriptive names.  Legacy fn_XXXX names that other modules
+ * Real signatures; descriptive names.  Legacy fn_XXXX names that other modules
  * still call are kept as thin wrappers (declared K&R at the bottom) until their callers are renamed. */
 #ifndef PROTO_M4_H
 #define PROTO_M4_H
@@ -29,13 +29,11 @@ int  main_loop(void);                               /* EXE f76f6 (whole of the o
 struct room *roomat(pos_t p);                       /* EXE f7af7: room containing cell p, or NULL */
 void addobj(struct obj *o, struct obj **head, pos_t pos); /* EXE f7b4a (named addgold in the first pass) */
 void unlight(struct obj *o);                        /* EXE f7bde: put out a lit lamp/torch, cancel its timer */
-void cancel_slow_poison(void);                      /* EXE f7c1d: cancel timers whose fn is fn_29d3 */
+void cancel_slow_poison(void);                      /* EXE f7c1d: cancel timers whose fn is losestr */
 int  dist_manhattan(pos_t a, pos_t b);              /* EXE f7c55: |dx|+|dy| between two cells */
 void movemon(void);                                 /* EXE f7cb2: run dochug for every monster */
 
 /* ---- scr/lib helpers the EXE had in its (non-reconstructed) library, needed by main_loop ---- */
-int lib_check_savefile(void);   /* NEEDS-GLOBAL: EXE ff5d1. Returns 0 when an old hack.sav was found and restored,
-                                 * nonzero for a fresh game.  hack.lev.c supplies a weak fallback returning 1. */
+int lib_check_savefile(void);   /* EXE f5d1: restore an old hack.sav if there is one; 0 = restored, nonzero = start a new game (hack.save.c) */
 
-/* ---- legacy names (thin wrappers; callers in other modules still use these) ---- */
 #endif

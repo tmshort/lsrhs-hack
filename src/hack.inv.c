@@ -995,7 +995,7 @@ void show_you(void)   /* EXE fd41c */
     }
 }
 
-/* Callback for fn_e41c: a remembered lit-floor glyph (0xb0) that is not displayed gets
+/* Callback for for_each_cell: a remembered lit-floor glyph (0xb0) that is not displayed gets
  * redrawn.  EXE fd4a8 */
 void refresh_floor_cb(pos_t p)   /* EXE fd4a8 */
 {
@@ -1091,7 +1091,7 @@ void show_background(pos_t p)   /* EXE fd748 */
     set_glyph(p, g);
 }
 
-/* Unless both p and the cell behind the hero (u_pos - direction) are lit, fn_e63f p.  EXE fd791 */
+/* Unless both p and the cell behind the hero (u_pos - direction) are lit, unsee_cell p.  EXE fd791 */
 void maybe_unsee(pos_t p)   /* EXE fd791 */
 {
     if ((levl[p].fl & 0x10) == 0 || (levl[u_pos - u_dir].fl & 0x10) == 0)

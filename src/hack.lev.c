@@ -44,9 +44,7 @@
 #define G_TR       0xbf
 #define G_BR       0xd9
 
-/* ---- globals whose hack.h names/types are wrong for the uses in this module (see NOTES_m4.md) -- */
 
-/* ---- main-loop state flags (names are guesses from usage) ----------------------------------- */
 
 /* Cell pre-image: the 24 cells before levl[0] (x=-1 column) lie in the EXE's DS string pool and are read by
  * create_room when it probes x1-2 == -1.  Their flag bytes (byte 1 of each 2-byte cell) are reproduced here. */

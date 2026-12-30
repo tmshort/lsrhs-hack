@@ -48,8 +48,6 @@
 #define SHK_SET_ANGRY(m)  ((m)->mb5 = (unsigned char)((m)->mb5 & 0xf3))
 #define SHK_GOLD(m)       ((m)->mw1c)    /* shopkeeper's cash: monst +0x1c */
 
-/* aliases for the DS globals declared in hack.h under placeholder names */
-
 static const char more_str[] = "--More--";                       /* DS:4e8e */
 static const char hunger_name_ok[] = "        ";                 /* DS:34ce */
 static const char *const hunger_text[4] = {                      /* DS:34f2 */
@@ -104,10 +102,6 @@ static void scr_printf(const char *fmt, ...)
     port_puts(buf);
 }
 
-/* ------------------------------------------------------------------ list / room helpers */
-/* shop_room is the shop's room (hack.h types it as a monster pointer) */
-
-/* ------------------------------------------------------------------ calls into m8 (display layer) */
 static void c_fix_new(pos_t p);
 
 /* =====================================================================================
