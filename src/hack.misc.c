@@ -240,8 +240,9 @@ void savelev(void)
         const struct room *r = &rooms[i];
         int k;
         wr16(fd, r->lx); wr16(fd, r->hx); wr16(fd, r->ly); wr16(fd, r->hy);
-        for (k = 0; k < 7; k++) wr16(fd, r->w[k]);
-        wr16(fd, r->fl);
+        for (k = 0; k < ROOM_NDOORS; k++) wr16(fd, r->doors[k]);
+        wr16(fd, r->locked);
+        wr16(fd, r->rtype);
     }
     /* trailer (EXE: 0xc bytes at DS:4772) -- pointers are stored symbolically */
     roomidx = 0;
@@ -420,8 +421,9 @@ void getlev(void)
     for (i = 0; i < MAXROOM; i++) {
         struct room *r = &rooms[i];
         r->lx = rd16(fd); r->hx = rd16(fd); r->ly = rd16(fd); r->hy = rd16(fd);
-        for (k = 0; k < 7; k++) r->w[k] = rd16(fd);
-        r->fl = rd16(fd);
+        for (k = 0; k < ROOM_NDOORS; k++) r->doors[k] = rd16(fd);
+        r->locked = rd16(fd);
+        r->rtype = rd16(fd);
     }
     shop_markup = rd16(fd);
     roomidx = rd16(fd);
@@ -1197,7 +1199,7 @@ void teleds_random(void)
              || pos_in_gens(cell, ftrap)
              || pos_in_gens(cell, fgold)
              || pos_in_objs(cell)
-             || (room != NULL && room->fl != ROOM_ORDINARY));
+             || (room != NULL && room->rtype != ROOM_ORDINARY));
     u_pos = cell;
     u_oldx = x;
     u_oldy = y;

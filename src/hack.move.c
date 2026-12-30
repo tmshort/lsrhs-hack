@@ -236,23 +236,23 @@ static int enter_door(pos_t newpos, unsigned to_type)
     room = u_room ? u_room : roomat(newpos);
     if (room == NULL)       /* GUESS: the EXE would have followed a null pointer here */
         return 1;
-    for (idx = 0; idx < ROOM_NDOORS && room->w[idx] != newpos; idx++)
+    for (idx = 0; idx < ROOM_NDOORS && room->doors[idx] != newpos; idx++)
         ;
     bit = 1u << (idx & 0x1f);
 
-    if (((unsigned)room->w[ROOM_NDOORS] & bit) != 0) {
+    if (((unsigned)room->locked & bit) != 0) {
         if (moved_flag != 0) nomul(0);
         if (rn2(0x1c - u_str) != 0) {
             pline("The door is locked.");
             return 0;
         }
         pline("The door WAS locked.");
-        room->w[ROOM_NDOORS] = (int)((unsigned)room->w[ROOM_NDOORS] & ~bit);
+        room->locked = (int)((unsigned)room->locked & ~bit);
     }
 
     if (u_room == NULL) {
-        if (room->fl != ROOM_ORDINARY) {
-            switch (room->fl) {
+        if (room->rtype != ROOM_ORDINARY) {
+            switch (room->rtype) {
             case ROOM_SHOP:
                 pline("Welcome to %s's %s.", shk_name, shk_type);
                 u_inshop++;
@@ -260,7 +260,7 @@ static int enter_door(pos_t newpos, unsigned to_type)
             case ROOM_LOCK_ENTRY:
                 if (to_type == CT_DOOR) {
                     pline("You hear a click.");
-                    room->w[ROOM_NDOORS] = (int)((unsigned)room->w[ROOM_NDOORS] | bit);
+                    room->locked = (int)((unsigned)room->locked | bit);
                 }
                 break;
             case ROOM_COLORS:
@@ -288,9 +288,9 @@ static int enter_door(pos_t newpos, unsigned to_type)
             }
         }
         u_room = room;
-    } else if (u_room->fl == ROOM_LOCK_EXIT && to_type == CT_DOOR) {
+    } else if (u_room->rtype == ROOM_LOCK_EXIT && to_type == CT_DOOR) {
         pline("You hear a click.");
-        u_room->w[ROOM_NDOORS] = (int)((unsigned)u_room->w[ROOM_NDOORS] | bit);
+        u_room->locked = (int)((unsigned)u_room->locked | bit);
     }
     return 1;
 }
@@ -303,7 +303,7 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
 
     if (u_room == NULL)     /* GUESS: EXE dereferenced a null u_room here; cannot happen in play */
         return;
-    rtype = u_room->fl;
+    rtype = u_room->rtype;
 
     if (to_type == CT_CORR) {
         if (rtype == ROOM_HAPPY) {
@@ -323,8 +323,8 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
         if (!entering_door) {
             /* doors of the room turn into wall; the loop in the EXE ran up to w[6] inclusive,
              * which only matters for a room with six doors (GUESS: stop at w[5]) */
-            for (i = 0; i < ROOM_NDOORS && u_room->w[i] != 0; i++) {
-                pos_t dp = u_room->w[i];
+            for (i = 0; i < ROOM_NDOORS && u_room->doors[i] != 0; i++) {
+                pos_t dp = u_room->doors[i];
                 unsigned fl = levl[dp].fl;
                 if ((fl & CF_TYPE) == CT_DOOR) {
                     levl[dp].fl = (unsigned char)((fl & BITS_NOT(CF_TYPE)) | CT_SDOOR);
@@ -337,7 +337,7 @@ static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
         }
     } else if (rtype == ROOM_WALLS) {
         if (from_type == CT_DOOR)
-            u_room->w[ROOM_NDOORS] = 0xffff;
+            u_room->locked = 0xffff;
         start_timer(10, room_slide_walls, room_index(u_room), 0, 0);
     }
 }
@@ -608,7 +608,7 @@ void room_slide_walls(intptr_t arg)   /* EXE fb492 */
     pos_t start, stop, far_end;
     int step, adv;
     unsigned char wallch;
-    pos_t door0 = room->w[0];
+    pos_t door0 = room->doors[0];
 
     if (u_room == room) {
         pline("You hear a loud grinding noise.");

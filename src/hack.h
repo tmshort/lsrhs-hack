@@ -69,10 +69,12 @@ enum {                       /* cell types: levl[p].fl & CF_TYPE */
 #define G_DOOR     0xce
 
 #define MAXROOM 15
-struct room {            /* 0x18 bytes, array at DS:460a, nroom at DS:4dfc */
-    int lx, hx, ly, hy;  /* +0,+2,+4,+6 (f7af7 containment test) */
-    int w[7];            /* +8..+0x15 unresolved */
-    int fl;              /* +0x16: value < -1 terminates the used part (f7af7) */
+#define ROOM_NDOORS 6        /* most doors a room has */
+struct room {            /* array rooms[] (0x18 bytes each in the EXE, DS:460a), nroom of them */
+    int lx, hx, ly, hy;  /* the wall rectangle (f7af7 containment test) */
+    int doors[ROOM_NDOORS];  /* the door cells, 0-terminated */
+    int locked;          /* bit i set: door i is locked (you leave a shop with unpaid goods by door 0 only when it is open) */
+    int rtype;           /* ROOM_*: a value < -1 (ROOM_END) terminates the used part (f7af7) */
 };
 
 /* A monster's hook or an attack's effect: one function type for both (an effect ignores its argument). */
@@ -588,7 +590,6 @@ enum {
     ROOM_HAPPY = 11,       /* 'You feel unusually happy.' / sad on leaving */
     ROOM_END = -200        /* room.fl of the entry after the last room */
 };
-#define ROOM_NDOORS 6      /* room.w[0..5] = door cells, room.w[6] = bitmask of locked doors */
 
 /* trap types (struct gen.gflag & 0xfeff); bit 0x100 = already discovered */
 enum { TR_TRAPDOOR, TR_WATER, TR_SLEEPGAS, TR_BEARTRAP, TR_ARROW, TR_DART, TR_TELEP, TR_PIT,

@@ -135,9 +135,9 @@ static int m_cellcheck(pos_t p)
             room = roomat(p);
             if (room == NULL)            /* GUESS: EXE would run off the table */
                 return 0;
-            for (i = 0; i < 6 && room->w[i] != p; i++)
+            for (i = 0; i < ROOM_NDOORS && room->doors[i] != p; i++)
                 ;
-            if (i >= 6 || (room->w[6] & (1 << i)) == 0)
+            if (i >= ROOM_NDOORS || (room->locked & (1 << i)) == 0)
                 return 0;
             return 2;
         }
@@ -151,10 +151,10 @@ static int door_goals(const struct room *r, pos_t from, struct cand *out)
 {
     int i, n = 0;
 
-    for (i = 0; i < 6 && r->w[i] != 0; i++) {
-        if (cell_typ(r->w[i]) != CT_SDOOR) {
-            out[n].dist = dist_manhattan(r->w[i], from);
-            out[n].pos = r->w[i];
+    for (i = 0; i < ROOM_NDOORS && r->doors[i] != 0; i++) {
+        if (cell_typ(r->doors[i]) != CT_SDOOR) {
+            out[n].dist = dist_manhattan(r->doors[i], from);
+            out[n].pos = r->doors[i];
             n++;
         }
     }

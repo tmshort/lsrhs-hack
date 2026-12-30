@@ -704,7 +704,7 @@ void killed(struct monst *mp)
             (&mon_extra[1])->mhd += 1;
     }
     if (mp == shopkeeper) {                             /* shopkeeper bookkeeping */
-        shop_room->fl = ROOM_ORDINARY;
+        shop_room->rtype = ROOM_ORDINARY;
         shopkeeper = NULL;
         shop_room = NULL;
         shop_walk_out();

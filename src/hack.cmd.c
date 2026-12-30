@@ -855,17 +855,17 @@ static int dolock(struct obj *key)                        /* EXE f14cf */
         return 0;
     }
 
-    if ((key->otyp != KY_MAGIC || (r->fl & 1) != 0) && (key->otyp != KY_SKELETON || (r->fl & 1) == 0)) {
-        if (key->otyp > KY_COPPER || r->fl == key->otyp) {
+    if ((key->otyp != KY_MAGIC || (r->rtype & 1) != 0) && (key->otyp != KY_SKELETON || (r->rtype & 1) == 0)) {
+        if (key->otyp > KY_COPPER || r->rtype == key->otyp) {
             /* find the door in the room's door list (w[0..5]); w[6] is the locked-door bit mask */
-            for (idx = 0; idx < 6 && r->w[idx] != door; idx++)
+            for (idx = 0; idx < ROOM_NDOORS && r->doors[idx] != door; idx++)
                 ;
             bit = 1u << (idx & 0x1f);              /* GUESS: the EXE has no bound on the search */
-            if ((bit & (unsigned)r->w[6]) == 0) {
-                r->w[6] |= (int)bit;
+            if ((bit & (unsigned)r->locked) == 0) {
+                r->locked |= (int)bit;
                 pline("The door is now %slocked.", "");
             } else {
-                r->w[6] &= ~(int)bit;
+                r->locked &= ~(int)bit;
                 pline("The door is now %slocked.", "un");
             }
             return 0;

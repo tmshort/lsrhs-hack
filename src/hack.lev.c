@@ -117,7 +117,7 @@ struct room *roomat(pos_t p)
     struct room *r;
     pos2xy(p);
     for (r = rooms; r < rooms + MAXROOM; r++) {
-        if (r->fl < -1)
+        if (r->rtype < -1)
             return NULL;            /* terminator written by mklev at rooms[nroom] */
         if (r->lx <= cx && cx <= r->hx && r->ly <= cy && cy <= r->hy)
             return r;
@@ -348,15 +348,15 @@ pos_t dodoor(pos_t p)
     if (!in_levl(p) || (levl[p].fl & CF_TYPE) != CT_WALL)
         return p;
     r = roomat(p);
-    for (k = 0; k < 6; k++) {
-        pos_t d = r->w[k];
+    for (k = 0; k < ROOM_NDOORS; k++) {
+        pos_t d = r->doors[k];
         if (d != 0 && (p - 1 == d || d == p + 1 || d == p - ROWNO || d == p + ROWNO))
             return d;
-        if (r->w[k] == 0)
+        if (r->doors[k] == 0)
             break;
     }
-    if (k != 6) {
-        r->w[k] = p;
+    if (k != ROOM_NDOORS) {
+        r->doors[k] = p;
         if (rn2(18 - dlevel / 3) == 0) {
             set_typ(p, CT_SDOOR);
         } else if (rn2(10) == 0) {
@@ -386,7 +386,7 @@ pos_t dodoor(pos_t p)
         mkcorr_line(XY2POS(r->lx - 1, 0) + off, XY2POS(r->hx + 1, 0) + off, ROWNO);
     }
     k = rn2(6);
-    return r->w[k];
+    return r->doors[k];
 }
 
 /* EXE f66f7: lay corridor cells from a to b (inclusive) in steps of 'step' cells */
@@ -630,13 +630,13 @@ static void mkshop(void)
     int kind;
 
     for (r = rooms;; r++) {
-        if (r->fl < 0)
+        if (r->rtype < 0)
             return;
-        if (r != up_room && r != dn_room && r->w[1] == 0)
+        if (r != up_room && r != dn_room && r->doors[1] == 0)
             break;
     }
-    door = r->w[0];
-    r->fl = ROOM_SHOP;
+    door = r->doors[0];
+    r->rtype = ROOM_SHOP;
 
     makemon(&mon_extra[1]);         /* shopkeeper template (DS:264c) */
     fmon->mb5 = (unsigned char)((fmon->mb5 & BITS_NOT(MB5_PEACE_MASK)) | MB5_CALM);
@@ -820,10 +820,10 @@ void mklev(void)
 
     for (croom = rooms; croom < rooms + MAXROOM; croom++) {
         int k;
-        for (k = 0; k < 6; k++)
-            croom->w[k] = 0;
-        croom->w[6] = 0;
-        croom->fl = ROOM_ORDINARY;
+        for (k = 0; k < ROOM_NDOORS; k++)
+            croom->doors[k] = 0;
+        croom->locked = 0;
+        croom->rtype = ROOM_ORDINARY;
     }
     for (p = 0; p < NCELLS; p++) {
         levl[p].scrsym = 0;
@@ -869,7 +869,7 @@ void mklev(void)
         step_y = rn1(2, 3);
     }
 rooms_done:
-    rooms[nroom].fl = ROOM_END;     /* terminator */
+    rooms[nroom].rtype = ROOM_END;     /* terminator */
     join_rooms();
 
     /* down stairs */
@@ -889,20 +889,20 @@ rooms_done:
     if (rn2(3) == 0)
         mkshop();
 
-    for (croom = rooms; croom->fl >= 0; croom++) {
+    for (croom = rooms; croom->rtype >= 0; croom++) {
         int roll;
 
-        if (croom->fl == ROOM_SHOP)  /* already stocked */
+        if (croom->rtype == ROOM_SHOP)  /* already stocked */
             continue;
         free_area = (croom->hx - croom->lx - 2) * (croom->hy - croom->ly - 2);
         room_free_area = free_area;
         if (croom == roomat(xupstair) || croom == roomat(xdnstair)) {
             free_area--;
         } else if (rn2(35 - dlevel) == 0) {
-            if (croom->w[1] == 0 && rn2(3) != 0)
-                croom->fl = ROOM_WALLS;
+            if (croom->doors[1] == 0 && rn2(3) != 0)
+                croom->rtype = ROOM_WALLS;
             else
-                croom->fl = rn1(ROOM_HAPPY - ROOM_LOCK_ENTRY + 1, ROOM_LOCK_ENTRY);   /* one of the special room types */
+                croom->rtype = rn1(ROOM_HAPPY - ROOM_LOCK_ENTRY + 1, ROOM_LOCK_ENTRY);   /* one of the special room types */
         }
 
         /* objects: 1/3, then 1/5 chance of each further one */

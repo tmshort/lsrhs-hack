@@ -785,7 +785,7 @@ void subfrombill(struct obj *o)
     else
         prev->next = b->next;
     if (shop_bill == NULL)
-        shop_room->w[6] = 0;
+        shop_room->locked = 0;
     if ((o->ofl & OF_UNPAID) == 0)
         free(o);
     else
@@ -808,8 +808,8 @@ void addtobill(struct obj *o)
     b->next = shop_bill;
     shop_bill = b;
     r = shop_room;
-    if ((levl[r->w[0]].fl & CF_TYPE) == CT_DOOR)
-        r->w[6] = 1;
+    if ((levl[r->doors[0]].fl & CF_TYPE) == CT_DOOR)
+        r->locked = 1;
     b->obj = o;
     price = (unsigned short)getprice(o);
     if (shop_markup == -1)
