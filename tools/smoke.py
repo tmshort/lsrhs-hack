@@ -12,7 +12,10 @@ mode = sys.argv[4] if len(sys.argv) > 4 else "move"
 if mode == "move":
     keys = "hjklyubn" * 6 + "HJKLYUBN" + "s.i:<>" + " "
 else:
-    keys = string.printable[:94] + "  \r\x1b" + "hjklyubn" * 10   # every command key, biased to movement
+    # every command key, biased to movement; '!' (shell escape) is left out, the rest of the keys would go to a shell.
+    # Also arrow-key escape sequences and a few high bytes, which a real terminal can send.
+    keys = string.printable[:94].replace("!", "") + "  \r\x1b" + "hjklyubn" * 10 + "\x7f\xc3\xa9"
+    keys = list(keys) + ["\x1b[A", "\x1b[B", "\x1b[C", "\x1b[D"] * 4
 random.seed(seed)
 pid, fd = pty.fork()
 if pid == 0:
@@ -45,7 +48,7 @@ sent = 0
 status = None
 for i in range(nkeys):
     k = random.choice(keys)
-    try: os.write(fd, k.encode())
+    try: os.write(fd, k.encode('latin1'))
     except OSError: break
     sent += 1
     drain(0.01)
