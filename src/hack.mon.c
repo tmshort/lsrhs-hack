@@ -11,12 +11,9 @@
  *   - "mtmp" (DS:1770) is the current monster; dochug()/steal()/justswld() etc. work on it.
  *   - Instance flag byte mb4 (monst+4) and mb5 (monst+5): see MB4_* / MB5_* below.
  *   - Cell flag byte levl[p].fl: see CF_* below.
- *   - A monster's attack list is a run of words in attk_tab, found through
- *     permonst.attk (a DS address; table base DS:1fa4).  The word *before* the
- *     list is the code offset of the monster's "special" function, which the EXE
- *     calls through a near pointer with a small selector argument
+ *   - A monster's attack list is an array of struct attack (permonst.attacks); its "special" function is
+ *     permonst.hook, which the EXE called through a near pointer with a small selector argument
  *     (0 = periodic, 2 = creation, 3 = swallowed, 5 = where do I want to go?).
- *     Here code offsets are mapped to functions by attk_fn_table[].
  */
 #include <stdint.h>
 #include "hack.h"
@@ -32,32 +29,17 @@
 /* ------------------------------------------------------------------------------------
  * Special-function dispatch (replaces the EXE's near-pointer calls)
  * ------------------------------------------------------------------------------------ */
-/* Call the monster's special function (the word before its attack list in attk_tab) with selector sel.  The
- * first four words of the table are the room-timer functions (hack.move.c), which a monster whose list comes
- * right after them reads as its special function; they are called with sel as the room index, as the EXE did. */
+/* Call the monster's special function with selector sel (only monsters whose mflags have a MF_HOOK_* bit have one). */
 static int call_special(const struct monst *m, int sel)
 {
-    unsigned code = attk_tab[attk_index(&m->mdat) - 1];
-    mattk_fn_t fn;
-
-    switch (code) {
-    case 0xb839: room_explode(sel);      return 0;
-    case 0xb93c: room_boulder(sel);      return 0;
-    case 0xba2e: room_summon(sel);       return 0;
-    case 0xb492: room_slide_walls(sel);  return 0;
-    default:
-        break;
-    }
-    fn = mattk_fn_from_code((unsigned short)code);
-    return fn ? fn(sel) : 0;
+    return m->mdat.hook != NULL ? m->mdat.hook(sel) : 0;
 }
 
-/* call an attack-effect function given by its code offset (an effect ignores its argument) */
-static void call_effect(unsigned code)
+/* run an attack-effect function (an effect ignores its argument) */
+static void call_effect(mattk_fn_t effect)
 {
-    mattk_fn_t fn = mattk_fn_from_code((unsigned short)code);
-    if (fn)
-        fn(0);
+    if (effect != NULL)
+        effect(0);
 }
 
 /* ------------------------------------------------------------------------------------
@@ -363,8 +345,8 @@ static void mhit(void)
 void dochug(void)
 {
     int dir, tmp, speed;
-    unsigned pending = 0;                 /* pending effect function (code offset), 0 = none */
-    const unsigned short *ap;
+    mattk_fn_t pending = NULL;            /* pending attack-effect function, NULL = none */
+    const struct attack *ap;
     unsigned more;
 
     /* shape changers */
@@ -432,9 +414,9 @@ void dochug(void)
     }
 
     /* attack */
-    ap = &attk_tab[attk_index(&mtmp->mdat)];
+    ap = mtmp->mdat.attacks;
     if (((mtmp->mb5 & MB5_PEACE_MASK) >> 2) == 0 && dir != 0 &&
-        AT_SIDES(*ap) != 0 &&
+        ap->sides != 0 &&
         (u_invisible == 0 || rn2(8) == 0) && u_swallowed == 0) {
         int fought = is_fought(mtmp);
 
@@ -444,30 +426,27 @@ void dochug(void)
             nomul(0);
 
         do {
-            const unsigned short *cur = ap;
             int dmg;
 
-            more = *cur & AT_MORE;
-            if ((*cur & AT_EFFECT_HIT) || (*cur & AT_EFFECT_IFHIT))
-                ap++;                     /* ap now addresses the effect-function word */
-            dmg = d(AT_DICE(*cur), AT_SIDES(*cur));
+            more = ap->flags & AT_MORE;
+            dmg = d(ap->dice, ap->sides);
             if (mhitu_roll(mtmp->mdat.mhd, dmg, 1) != 0) {
-                if (*cur & AT_SETHIT)
+                if (ap->flags & AT_SETHIT)
                     hit_flag |= 1;
-                if (*cur & AT_CLRHIT)
+                if (ap->flags & AT_CLRHIT)
                     hit_flag &= 1;
-                if ((*cur & AT_EFFECT_HIT) && !(mtmp->mb4 & MB4_CANCELLED)) {
+                if ((ap->flags & AT_EFFECT_HIT) && !(mtmp->mb4 & MB4_CANCELLED)) {
                     if (pending)
                         call_effect(pending);
-                    pending = *ap;
+                    pending = ap->effect;
                 }
             }
-            if ((*cur & AT_EFFECT_IFHIT) && hit_flag != 0 && !(mtmp->mb4 & MB4_CANCELLED)) {
+            if ((ap->flags & AT_EFFECT_IFHIT) && hit_flag != 0 && !(mtmp->mb4 & MB4_CANCELLED)) {
                 if (pending)
                     call_effect(pending);
-                pending = *ap;
+                pending = ap->effect;
             }
-            if ((*cur & AT_MORE_IF_HIT) && hit_flag != 0)
+            if ((ap->flags & AT_MORE_IF_HIT) && hit_flag != 0)
                 more++;
             ap++;
         } while (more != 0);

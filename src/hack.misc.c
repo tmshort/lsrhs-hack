@@ -165,6 +165,17 @@ static const struct permonst *template_from_index(int i)
     return NULL;
 }
 
+/* A monster's attack list and hook always come from one template (a shape changer copies a whole template), and
+ * no two templates share a list, so the list identifies its owner: the template_index to save, 0 if none. */
+static int attack_owner(const struct permonst *p)
+{
+    int i;
+    for (i = 1; i <= 59; i++)
+        if (template_from_index(i)->attacks == p->attacks)
+            return i;
+    return 0;
+}
+
 /* write one inventory item of a monster (6 bytes in this format); olet==0 is the terminator */
 static void write_item(int fd, const struct obj *o)
 {
@@ -187,7 +198,7 @@ static void savemon(int fd, struct monst *m)
     wr16(fd, m->mdat.mhd);
     wr16(fd, (int)m->mdat.mspeed);
     wr16(fd, (int)m->mdat.mac);
-    wr16(fd, m->mdat.attk);
+    wr16(fd, attack_owner(&m->mdat));
     wr16(fd, m->mdat.mflags);
     wr16(fd, m->mdat.mexp);
     wr16(fd, m->mhp);
@@ -320,7 +331,13 @@ static struct monst *restmon(int fd, unsigned elapsed)
         rec.mdat.mhd = (short)rd16(fd);
         rec.mdat.mspeed = (unsigned short)rd16(fd);
         rec.mdat.mac = (unsigned short)rd16(fd);
-        rec.mdat.attk = (unsigned short)rd16(fd);
+        {
+            const struct permonst *owner = template_from_index(rd16(fd));
+            if (owner == NULL)
+                owner = rec.data;
+            rec.mdat.attacks = owner->attacks;
+            rec.mdat.hook = owner->hook;
+        }
         rec.mdat.mflags = (unsigned short)rd16(fd);
         rec.mdat.mexp = (short)rd16(fd);
         rec.mhp = rd16(fd);

@@ -53,6 +53,14 @@ fuzz and level-generation tests listed at the end.
     class 0..3); `rn2(n)` with negative n divides by 65536+n like the EXE.  Kept on purpose, see below.
 11. Out-of-range reads of the map array are bounds-checked (`cell_fl`, `cell_typ`), except the one place where the
     EXE's behaviour is visible in play (`cell_typ_exe`, used by `create_room`).
+12. **Monster attack lists are typed arrays, not the EXE's word table.**  The EXE keeps one table of 152 words (`attk_tab`,
+    DS:1fa4): packed attack words (dice, sides, flags), the code offset of an effect function after a word flagged
+    `AT_EFFECT_*`, and the code offset of a monster's special function in the word before its list; a template points
+    into it by DS address.  Here each template has `attacks` (an array of `struct attack`) and `hook` (a function pointer),
+    defined at the end of hack.mattk.c.  The conversion was done by a script and checked by running the old and new
+    attack loops over every hit/miss pattern for all 59 templates.  An entry flagged `AT_MORE_IF_HIT` goes on into the
+    words after it (a conditional tail: the jaguar's third attack leads to two more), so those entries belong to the list.
+    The bat's hook word is the room-timer offset 0xb492, but its mflags have no hook bit, so it is never called and is NULL here.
 
 ## Known gaps and open questions
 - **Verified against HACK.EXE** (see "Verification" below): screens and random-number streams match for every

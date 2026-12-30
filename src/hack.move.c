@@ -70,10 +70,10 @@ static void make_random_monster(void)
 }
 
 /* Monsters with MF_HOOK_BUMP have a "bump" hook: the EXE did `(*(code*)DS[attk-2])(1)` with mtmp = monster.
- * m6 resolves the hook from the word in front of mdat.attk. */
+ * The hook is mdat.hook. */
 static void call_special_attack(struct monst *m)
 {
-    mattk_fn_t hook = mattk_hook_of(m);
+    mattk_fn_t hook = m->mdat.hook;
     mtmp = m;
     if (hook != NULL)
         hook(1);

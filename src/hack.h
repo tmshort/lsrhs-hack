@@ -65,14 +65,31 @@ struct room {            /* 0x18 bytes, array at DS:460a, nroom at DS:4dfc */
     int fl;              /* +0x16: value < -1 terminates the used part (f7af7) */
 };
 
-/* monster template: 16 bytes at DS:22a6 (mon[level][i]); +3 is an UNALIGNED 16-bit field */
+/* A monster's hook or an attack's effect: one function type for both (an effect ignores its argument). */
+typedef int (*mattk_fn_t)(int);
+
+/* One entry of a monster's attack list.  The flags say how the entry chains to the next and when its effect runs. */
+#define AT_MORE         0x0080   /* another attack follows this one */
+#define AT_EFFECT_HIT   0x0100   /* run the effect if this attack hits (it is held until the next effect or the end) */
+#define AT_SETHIT       0x0200   /* a hit sets hit_flag |= 1 */
+#define AT_CLRHIT       0x0400   /* a hit does hit_flag &= 1 */
+#define AT_MORE_IF_HIT  0x0800   /* continue with the next attack only if hit_flag is set */
+#define AT_EFFECT_IFHIT 0x1000   /* run the effect if hit_flag is set */
+struct attack {
+    unsigned char dice, sides;   /* damage d(dice, sides); 0 sides = this monster has no attack */
+    unsigned short flags;        /* AT_* */
+    mattk_fn_t effect;           /* with AT_EFFECT_*: the attack-effect function; else NULL */
+};
+
+/* monster template (mon[level][i]) */
 struct permonst {
     const char *mname;   /* +0 */
     unsigned char mlet;  /* +2: display letter; 0 = genocided */
     short mhd;           /* +3: hit dice (0 => rn2-based hp, else d(mhd,8)) */
     unsigned short mspeed;  /* movement points per turn (bat 40, lizard 12): see monster_speed() */
     unsigned short mac;     /* GUESS: armour class; the to-hit roll is rnd(20) < 20 - mac */
-    unsigned short attk; /* +10: DS address (table base 0x1fa4) into attk_tab; word before it is the hook function */
+    const struct attack *attacks;  /* the attack list; the first entry's sides are 0 if it has none */
+    mattk_fn_t hook;     /* the monster's special function, or NULL; mflags MF_HOOK_* say when it is called */
     unsigned short mflags; /* +12: bit 0x10 => call attk fn with arg 2 after creation (makemon) */
     short mexp;          /* experience points for killing it (MON_EXP) */
 };
@@ -190,7 +207,6 @@ static inline void set_spe(struct obj *o, int v)
 
 /* Function-pointer types.  The EXE stores near code pointers in tables (commands, timers, monster hooks); here each
  * table holds one exact type, so a call never goes through a cast.  Every function in a table has that signature. */
-typedef int (*mattk_fn_t)(int);  /* monster hook (when) or attack effect (argument ignored): one type for both */
 typedef void (*cellfn)(pos_t);   /* per-cell callback (for_each_cell, prl1) */
 typedef void (*timer_fn_t)(intptr_t);   /* timer callback: one int-or-pointer argument, so every callback has this exact type */
 typedef int (*cmdfn_t)(struct obj *);             /* command handler: every one takes an object (NULL if unused) and returns an int */
@@ -358,11 +374,6 @@ extern int rng_acc;  /* DS:4faa H accumulator inside d(n,x) */
 /* constant tables (globals.c) */
 extern struct permonst mon[8][7];          /* writable: genocide clears mlet */
 extern struct permonst mon_extra[3];   /* [0] vampire bat, [1] shopkeeper, [2] guard */
-#define ATTK_TAB_LEN 152
-extern const unsigned short attk_tab[ATTK_TAB_LEN];      /* DS:1fa4.., word index = (DS offset-0x1fa4)/2 */
-#define ATTK_BASE 0x1fa4                     /* DS address of attk_tab[0] */
-/* index in attk_tab of the first attack word of a monster template; the word before it is its special function */
-static inline int attk_index(const struct permonst *pm) { return ((int)pm->attk - ATTK_BASE) / 2; }
 extern const char *const trapname[10];
 extern const char *const foodname[11];
 

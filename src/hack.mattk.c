@@ -5,10 +5,9 @@
  *
  * EXE code range 0x9049..0xa665.  Reconstructed from analysis/decomp.c.
  *
- * Every monster template's `attk` field points into attk_tab[]; the word just
- * BEFORE that pointer is either a handler's code offset (the "hook") or plain
- * attack data.  Whether a hook exists / when it is called is controlled by bits
- * of permonst.mflags (the private copy in monst.mdat.mflags):
+ * Every monster template (the tables at the end of this file) has an attack list (`attacks`) and, for some
+ * monsters, a special function (`hook`).  Whether the hook is called, and when, is controlled by bits of
+ * permonst.mflags (the private copy in monst.mdat.mflags):
  *
  *      0x04  hook(0) once per turn from dochug (when mb4 bit 0x20 clear)
  *      0x08  hook(1) when you bump into / attack the monster (domove)
@@ -17,10 +16,8 @@
  *      0x40  hook(4) broadcast event for all visible monsters (dochug case 1)
  *      0x80  hook(5) "where do you want to go?" -- returns a goal position  (GUESS)
  *
- * Other table entries (e.g. steal_gold_effect, purr_paralyze_effect, shock_effect ...) are *attack effect*
- * functions referenced from the attack lists: called with no arguments when
- * the attack hits.  All of them are written as `int f(int)` / `int f(void)`
- * and are reachable through mattk_fn_from_code().
+ * The other functions here (steal_gold_effect, purr_paralyze_effect, shock_effect ...) are *attack effects*
+ * named in the attack lists, run when the attack hits.  Hooks and effects are all `int f(int)`.
  *
  * monst.mb4 bits (GUESS names):   0x04 hiding/dormant (dochug skips)   0x08 invisible
  *                                 0x10 shape changed                    0x20 unknown
@@ -858,7 +855,7 @@ static int entangle_effect(int unused_when UNUSED)
 }
 
 /* ======================================================================== */
-/* shared helpers (not in the attk_tab)                                       */
+/* shared helpers (not hooks or effects)                                      */
 
 /* EXE fa1d5: bow-and-arrow user.  hook 2: gets a bow and arrows; hook 0: shoots
  * if you are in line (and not adjacent) and the monster is the first one on the line */
@@ -1004,78 +1001,373 @@ static void place_hidden_mimic(int force_door)
     place_hidden_mimic(0);
 }
 
-/* ======================================================================== */
-/* EXE offset -> handler (attk_tab holds EXE code offsets)                     */
-
-mattk_fn_t mattk_fn_from_code(unsigned short code)
-{
-    switch (code) {
-    case 0x9049: return pickpocket_init;
-    case 0x9069: return steal_gold_effect;
-    case 0x9112: return acid_blob_hook;
-    case 0x9200: return evil_eye_hook;
-    case 0x92bf: return purr_paralyze_effect;
-    case 0x9305: return orc_archer_hook;
-    case 0x933d: return yellow_light_effect;
-    case 0x938f: return weaken_effect;
-    case 0x93da: return steal_object_effect;
-    case 0x9421: return stalactoid_hook;
-    case 0x94fc: return shock_effect;
-    case 0x953d: return blob_split_hook;
-    case 0x959c: return digest_effect;
-    case 0x95b2: return swallow_effect;
-    case 0x95c0: return centaur_hook;
-    case 0x95cd: return cockatrice_self_stone;
-    case 0x9600: return cockatrice_touch_effect;
-    case 0x96c1: return ghost_hook;
-    case 0x979f: return touch_paralyze_effect;
-    case 0x97ec: return bee_sting_effect;
-    case 0x980d: return viper_bite_effect;
-    case 0x982e: return ice_ball_explode_effect;
-    case 0x98b9: return crush_effect;
-    case 0x98e4: return grab_effect;
-    case 0x9925: return rust_effect;
-    case 0x9947: return teleporter_hook;
-    case 0x99a9: return level_change_effect;
-    case 0x99c4: return mimic_hook;
-    case 0x9a46: return xerp_hook;
-    case 0x9a66: return phase_shifter_hook;
-    case 0x9b16: return vampire_hook;
-    case 0x9b6f: return drain_level_effect;
-    case 0x9b8f: return chameleon_hook;
-    case 0x9bdd: return dragon_hook;
-    case 0x9c2d: return energar_hook;
-    case 0x9cb5: return shock_paralyze_effect;
-    case 0x9cef: return floor_fiend_hook;
-    case 0x9d49: return engulf_effect;
-    case 0x9d51: return argus_hook;
-    case 0x9e42: return worm_hook;
-    case 0x9e84: return swallow_effect2;
-    case 0x9e92: return demon_hook;
-    case 0x9ec3: return vampire_bat_hook;
-    case 0x9f46: return bite_hold_effect;
-    case 0x9f8d: return shopkeeper_hook;
-    case 0xa15b: return guard_hook;
-    case 0xa1b0: return entangle_effect;
-    case 0xa478: return give_object_hook;
-    /* NB: attk_tab[0..3] = 0xb839,0xb93c,0xba2e,0xb492 are the room-timer functions (m7),
-     * not monster hooks; they are deliberately not mapped. */
-    default:     return NULL;
-    }
-}
-
-/* the handler word stored just before m->mdat.attk in attk_tab (0 if none/data) */
-mattk_fn_t mattk_hook_of(const struct monst *m)
-{
-    unsigned idx = (unsigned)(attk_index(&m->mdat) - 1);
-    if (m->mdat.attk < ATTK_BASE + 2u || idx >= ATTK_TAB_LEN)
-        return NULL;
-    return mattk_fn_from_code(attk_tab[idx]);
-}
-
 /* EXE fa478 as a table entry (robber, troll: gets a random object at creation) */
 static int give_object_hook(int when UNUSED)
 {
     give_random_object();
     return 0;
 }
+
+/* ======================================================================== */
+/* The monster templates and their attack lists.                              */
+/* ======================================================================== */
+/* mon[level][i]: name, letter, hit dice, speed, armour class, attacks, hook, mflags, experience.  The attack
+ * lists, hooks and effects were EXE code offsets in a word table; here they are the functions themselves.
+ * An entry with AT_MORE_IF_HIT goes on to the entries after it only if hit_flag is set. */
+
+static const struct attack bat_attacks[] = {
+    {1, 4, 0, NULL},
+};
+
+static const struct attack lizard_attacks[] = {
+    {1, 6, 0, NULL},
+};
+
+static const struct attack goblin_attacks[] = {
+    {1, 8, 0, NULL},
+};
+
+static const struct attack jackal_attacks[] = {
+    {1, 2, 0, NULL},
+};
+
+static const struct attack kobold_attacks[] = {
+    {1, 4, 0, NULL},
+};
+
+static const struct attack pickpocket_attacks[] = {
+    {1, 5, AT_EFFECT_HIT, steal_gold_effect},
+};
+
+static const struct attack giant_rat_attacks[] = {
+    {1, 3, 0, NULL},
+};
+
+static const struct attack acid_blob_attacks[] = {
+    {0, 0, 0, NULL},
+};
+
+static const struct attack evil_eye_attacks[] = {
+    {0, 0, 0, NULL},
+};
+
+static const struct attack hurkle_attacks[] = {
+    {1, 3, AT_EFFECT_HIT, purr_paralyze_effect},
+};
+
+static const struct attack neevil_attacks[] = {
+    {1, 6, 0, NULL},
+};
+
+static const struct attack orc_attacks[] = {
+    {1, 8, 0, NULL},
+};
+
+static const struct attack yellow_light_attacks[] = {
+    {0, 0, 0, NULL},
+};
+
+static const struct attack zombie_attacks[] = {
+    {1, 6, AT_MORE, NULL},
+    {1, 6, 0, NULL},
+};
+
+static const struct attack giant_ant_attacks[] = {
+    {1, 6, AT_EFFECT_HIT, weaken_effect},
+};
+
+static const struct attack fog_cloud_attacks[] = {
+    {1, 6, 0, NULL},
+};
+
+static const struct attack robber_attacks[] = {
+    {1, 4, AT_EFFECT_HIT, steal_object_effect},
+};
+
+static const struct attack stalactoid_attacks[] = {
+    {2, 6, 0, NULL},
+};
+
+static const struct attack queevolt_attacks[] = {
+    {1, 3, AT_MORE, NULL},
+    {1, 1, AT_MORE | AT_SETHIT, NULL},
+    {1, 1, AT_SETHIT | AT_EFFECT_IFHIT, shock_effect},
+};
+
+static const struct attack quivering_blob_attacks[] = {
+    {1, 8, 0, NULL},
+};
+
+static const struct attack grabber_attacks[] = {
+    {1, 4, AT_EFFECT_HIT, swallow_effect},
+};
+
+static const struct attack nepto_attacks[] = {
+    {3, 4, 0, NULL},
+};
+
+static const struct attack centaur_attacks[] = {
+    {1, 6, AT_MORE, NULL},
+    {1, 6, 0, NULL},
+};
+
+static const struct attack cockatrice_attacks[] = {
+    {1, 3, AT_EFFECT_HIT, cockatrice_touch_effect},
+};
+
+static const struct attack ghost_attacks[] = {
+    {2, 4, AT_EFFECT_HIT, touch_paralyze_effect},
+};
+
+static const struct attack jaguar_attacks[] = {
+    {1, 8, AT_MORE, NULL},
+    {1, 3, AT_MORE | AT_SETHIT, NULL},
+    {1, 3, AT_CLRHIT | AT_MORE_IF_HIT, NULL},
+    {1, 4, AT_MORE, NULL},
+    {1, 4, 0, NULL},
+};
+
+static const struct attack killer_bee_attacks[] = {
+    {3, 4, AT_MORE, NULL},
+    {1, 4, AT_EFFECT_HIT, bee_sting_effect},
+};
+
+static const struct attack viper_attacks[] = {
+    {1, 6, AT_EFFECT_HIT, viper_bite_effect},
+};
+
+static const struct attack ice_ball_attacks[] = {
+    {0, 0, 0, NULL},
+};
+
+static const struct attack giant_bear_attacks[] = {
+    {2, 6, AT_MORE, NULL},
+    {1, 6, AT_MORE | AT_SETHIT, NULL},
+    {1, 6, AT_CLRHIT | AT_EFFECT_IFHIT, grab_effect},
+};
+
+static const struct attack oxidizer_attacks[] = {
+    {0, 1, AT_MORE | AT_SETHIT, NULL},
+    {0, 1, AT_MORE | AT_SETHIT, NULL},
+    {0, 1, AT_SETHIT | AT_EFFECT_IFHIT, rust_effect},
+};
+
+static const struct attack unox_attacks[] = {
+    {1, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 4, 0, NULL},
+};
+
+static const struct attack teleporter_attacks[] = {
+    {1, 8, 0, NULL},
+};
+
+static const struct attack wraith_attacks[] = {
+    {1, 6, AT_EFFECT_HIT, level_change_effect},
+};
+
+static const struct attack snowman_attacks[] = {
+    {1, 6, AT_MORE, NULL},
+    {1, 6, 0, NULL},
+};
+
+static const struct attack octopus_attacks[] = {
+    {1, 4, AT_MORE | AT_SETHIT, NULL},
+    {1, 4, AT_MORE | AT_SETHIT, NULL},
+    {1, 4, AT_MORE | AT_SETHIT, NULL},
+    {1, 4, AT_MORE | AT_SETHIT, NULL},
+    {1, 4, AT_MORE | AT_SETHIT, NULL},
+    {1, 12, AT_EFFECT_IFHIT, entangle_effect},
+};
+
+static const struct attack xyloman_attacks[] = {
+    {3, 6, 0, NULL},
+};
+
+static const struct attack faker_attacks[] = {
+    {3, 4, 0, NULL},
+};
+
+static const struct attack minotaur_attacks[] = {
+    {2, 8, 0, NULL},
+};
+
+static const struct attack troll_attacks[] = {
+    {2, 6, AT_MORE, NULL},
+    {1, 6, AT_MORE, NULL},
+    {1, 6, 0, NULL},
+};
+
+static const struct attack ugod_attacks[] = {
+    {1, 10, 0, NULL},
+};
+
+static const struct attack xerp_attacks[] = {
+    {2, 4, 0, NULL},
+};
+
+static const struct attack phase_shifter_attacks[] = {
+    {4, 4, 0, NULL},
+};
+
+static const struct attack hydra_attacks[] = {
+    {1, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 8, 0, NULL},
+};
+
+static const struct attack vampire_attacks[] = {
+    {1, 6, AT_EFFECT_HIT, drain_level_effect},
+};
+
+static const struct attack wumpus_attacks[] = {
+    {3, 7, 0, NULL},
+};
+
+static const struct attack rock_lobster_attacks[] = {
+    {2, 8, AT_MORE, NULL},
+    {2, 8, 0, NULL},
+};
+
+static const struct attack zelomp_attacks[] = {
+    {3, 6, 0, NULL},
+};
+
+static const struct attack chameleon_attacks[] = {
+    {4, 2, 0, NULL},
+};
+
+static const struct attack dragon_attacks[] = {
+    {3, 8, AT_MORE, NULL},
+    {1, 8, AT_MORE, NULL},
+    {1, 8, 0, NULL},
+};
+
+static const struct attack energar_attacks[] = {
+    {3, 6, AT_EFFECT_HIT, shock_paralyze_effect},
+};
+
+static const struct attack floor_fiend_attacks[] = {
+    {3, 8, AT_EFFECT_HIT, engulf_effect},
+};
+
+static const struct attack landshark_attacks[] = {
+    {4, 10, 0, NULL},
+};
+
+static const struct attack argus_attacks[] = {
+    {2, 10, AT_MORE, NULL},
+    {2, 6, AT_MORE, NULL},
+    {2, 6, 0, NULL},
+};
+
+static const struct attack mega_worm_attacks[] = {
+    {3, 10, AT_EFFECT_HIT, swallow_effect2},
+};
+
+static const struct attack demon_attacks[] = {
+    {1, 4, AT_MORE, NULL},
+    {2, 6, AT_MORE, NULL},
+    {2, 6, AT_MORE, NULL},
+    {1, 4, AT_MORE, NULL},
+    {1, 4, 0, NULL},
+};
+
+static const struct attack vampire_bat_attacks[] = {
+    {1, 6, AT_EFFECT_HIT, bite_hold_effect},
+};
+
+static const struct attack shopkeep_attacks[] = {
+    {2, 12, 0, NULL},
+};
+
+static const struct attack guard_attacks[] = {
+    {1, 10, 0, NULL},
+};
+
+struct permonst mon[8][7] = {
+  {
+    {"bat", 0x62, 0, 40, 2, bat_attacks, NULL, 0x2800, 1},  /* 'b' */
+    {"lizard", 0x6c, 1, 12, 5, lizard_attacks, NULL, 0x2801, 2},  /* 'l' */
+    {"goblin", 0x67, 1, 13, 4, goblin_attacks, NULL, 0x2802, 2},  /* 'g' */
+    {"jackal", 0x6a, 0, 20, 3, jackal_attacks, NULL, 0x2801, 1},  /* 'j' */
+    {"kobold", 0x6b, 1, 8, 3, kobold_attacks, NULL, 0x2801, 1},  /* 'k' */
+    {"pickpocket", 0x70, 1, 25, 2, pickpocket_attacks, pickpocket_init, 0x2812, 2},  /* 'p' */
+    {"giant rat", 0x72, 0, 20, 3, giant_rat_attacks, NULL, 0x2801, 1},  /* 'r' */
+  },
+  {
+    {"acid blob", 0x61, 2, 3, 2, acid_blob_attacks, acid_blob_hook, 0x2808, 13},  /* 'a' */
+    {"evil eye", 0x65, 2, 1, 1, evil_eye_attacks, evil_eye_hook, 0x2844, 5},  /* 'e' */
+    {"hurkle", 0x68, 2, 8, 4, hurkle_attacks, NULL, 0x2800, 5},  /* 'h' */
+    {"neevil", 0x6e, 2, 10, 8, neevil_attacks, NULL, 0x0002, 15},  /* 'n' */
+    {"orc", 0x6f, 2, 14, 4, orc_attacks, orc_archer_hook, 0x2896, 5},  /* 'o' */
+    {"yellow light", 0x79, 3, 22, 10, yellow_light_attacks, yellow_light_effect, 0x2808, 24},  /* 'y' */
+    {"zombie", 0x7a, 2, 10, 2, zombie_attacks, NULL, 0xa000, 5},  /* 'z' */
+  },
+  {
+    {"giant ant", 0x41, 3, 28, 7, giant_ant_attacks, NULL, 0x2801, 22},  /* 'A' */
+    {"fog cloud", 0x66, 3, 8, 10, fog_cloud_attacks, NULL, 0x0400, 24},  /* 'f' */
+    {"robber", 0x52, 3, 21, 1, robber_attacks, give_object_hook, 0x2812, 10},  /* 'R' */
+    {"stalactoid", 0x73, 3, 1, 7, stalactoid_attacks, stalactoid_hook, 0x1418, 10},  /* 's' */
+    {"queevolt", 0x71, 3, 23, 7, queevolt_attacks, NULL, 0x0902, 10},  /* 'q' */
+    {"quivering blob", 0x51, 3, 1, 2, quivering_blob_attacks, blob_split_hook, 0x2808, 10},  /* 'Q' */
+    {"grabber", 0x47, 3, 1, 3, grabber_attacks, digest_effect, 0x2820, 10},  /* 'G' */
+  },
+  {
+    {"nepto", 0x4e, 4, 10, 6, nepto_attacks, NULL, 0x6801, 17},  /* 'N' */
+    {"centaur", 0x63, 4, 30, 6, centaur_attacks, centaur_hook, 0x6816, 17},  /* 'c' */
+    {"cockatrice", 0x43, 4, 12, 4, cockatrice_attacks, cockatrice_self_stone, 0x6842, 33},  /* 'C' */
+    {"ghost", 0x27, 4, 6, 2, ghost_attacks, ghost_hook, 0xa004, 17},  /* ''' */
+    {"jaguar", 0x4a, 4, 26, 4, jaguar_attacks, NULL, 0x2801, 17},  /* 'J' */
+    {"killer bee", 0x4b, 4, 6, 6, killer_bee_attacks, NULL, 0x2800, 17},  /* 'K' */
+    {"viper", 0x76, 4, 28, 7, viper_attacks, NULL, 0x6800, 17},  /* 'v' */
+  },
+  {
+    {"ice ball", 0x69, 2, 21, 6, ice_ball_attacks, ice_ball_explode_effect, 0x3008, 50},  /* 'i' */
+    {"giant bear", 0x42, 5, 20, 5, giant_bear_attacks, crush_effect, 0x6821, 26},  /* 'B' */
+    {"oxidizer", 0x4f, 5, 33, 7, oxidizer_attacks, NULL, 0x2803, 46},  /* 'O' */
+    {"unox", 0x75, 5, 20, 7, unox_attacks, NULL, 0x6901, 46},  /* 'u' */
+    {"teleporter", 0x74, 5, 3, 5, teleporter_attacks, teleporter_hook, 0x2806, 26},  /* 't' */
+    {"wraith", 0x77, 5, 19, 5, wraith_attacks, NULL, 0xa000, 46},  /* 'w' */
+    {"snowman", 0x53, 5, 22, 4, snowman_attacks, NULL, 0x7001, 26},  /* 'S' */
+  },
+  {
+    {"octopus", 0x30, 6, 27, 6, octopus_attacks, NULL, 0x6800, 37},  /* '0' */
+    {"xyloman", 0x78, 6, 35, 6, xyloman_attacks, NULL, 0x7402, 37},  /* 'x' */
+    {"faker", 0x46, 7, 3, 3, faker_attacks, mimic_hook, 0x2818, 100},  /* 'F' */
+    {"minotaur", 0x6d, 6, 20, 4, minotaur_attacks, NULL, 0x6800, 37},  /* 'm' */
+    {"troll", 0x54, 7, 20, 6, troll_attacks, give_object_hook, 0x6812, 128},  /* 'T' */
+    {"ugod", 0x55, 6, 18, 5, ugod_attacks, NULL, 0x2b02, 37},  /* 'U' */
+    {"xerp", 0x58, 7, 6, 7, xerp_attacks, xerp_hook, 0x2906, 100},  /* 'X' */
+  },
+  {
+    {"phase shifter", 0x50, 8, 20, 7, phase_shifter_attacks, phase_shifter_hook, 0x2814, 147},  /* 'P' */
+    {"hydra", 0x48, 9, 6, 8, hydra_attacks, NULL, 0x2800, 178},  /* 'H' */
+    {"vampire", 0x56, 8, 20, 9, vampire_attacks, vampire_hook, 0xa014, 239},  /* 'V' */
+    {"wumpus", 0x57, 8, 3, 8, wumpus_attacks, NULL, 0x6800, 125},  /* 'W' */
+    {"rock lobster", 0x4c, 8, 20, 12, rock_lobster_attacks, NULL, 0x4002, 165},  /* 'L' */
+    {"zelomp", 0x5a, 9, 8, 7, zelomp_attacks, NULL, 0x2800, 132},  /* 'Z' */
+    {"chameleon", 0x3a, 6, 5, 4, chameleon_attacks, chameleon_hook, 0x2810, 61},  /* ':' */
+  },
+  {
+    {"dragon", 0x44, 10, 9, 11, dragon_attacks, dragon_hook, 0x4c94, 307},  /* 'D' */
+    {"energar", 0x45, 10, 20, 7, energar_attacks, energar_hook, 0x7c0e, 511},  /* 'E' */
+    {"floor fiend", 0x3b, 10, 3, 7, floor_fiend_attacks, floor_fiend_hook, 0x5438, 370},  /* ';' */
+    {"landshark", 0x26, 11, 8, 10, landshark_attacks, NULL, 0x6800, 230},  /* '&' */
+    {"argus", 0x7d, 10, 25, 9, argus_attacks, argus_hook, 0x5816, 532},  /* '}' */
+    {"mega-worm", 0x4d, 15, 9, 4, mega_worm_attacks, worm_hook, 0x6820, 486},  /* 'M' */
+    {"demon", 0x64, 10, 9, 14, demon_attacks, demon_hook, 0x5414, 313},  /* 'd' */
+  },
+};
+
+struct permonst mon_extra[3] = {
+    {"vampire bat", 0x62, 8, 40, 9, vampire_bat_attacks, vampire_bat_hook, 0xa024, 127},
+    {"shopkeep", 0x01, 14, 36, 22, shopkeep_attacks, shopkeeper_hook, 0x0394, 573},
+    {"guard", 0x01, 15, 20, 12, guard_attacks, guard_hook, 0x1414, 294},
+};
