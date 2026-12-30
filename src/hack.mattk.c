@@ -388,6 +388,8 @@ static int cockatrice_touch_effect(void)
             case 0:
                 start_timer(d(4, 4), NULL, 0, "You feel less confused now.", &u_confused);
                 break;
+            default:
+                break;
             }
         }
     }

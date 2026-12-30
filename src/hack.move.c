@@ -754,6 +754,8 @@ void room_boulder(int ri)   /* EXE fb93c */
     case 1: from = XY2POS(room->hx, room->ly); dirn = -22; break;
     case 2: from = XY2POS(room->lx, room->hy); dirn = 22;  break;
     case 3: from = XY2POS(room->hx, room->hy); dirn = -24; break;
+    default:
+        break;
     }
     if (u_swallowed == 0)
         buzz(rn2(5), from, dirn, 0x1e);

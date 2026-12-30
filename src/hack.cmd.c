@@ -292,6 +292,8 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
     case 17:
         potion_heal(1);
         break;
+    default:
+        break;
     }
 
     /* first time this potion type is used: score +10, maybe learn / ask for a name */
@@ -555,6 +557,8 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         }
         break;
     }
+    default:
+        break;
     }
 
     /* first time this scroll type is read: score +10, maybe learn / ask for a name */
@@ -677,6 +681,8 @@ int dohunger(void)                                 /* EXE f11a1 */
     case 1: state = "hungry"; break;
     case 2: state = "weak"; break;
     case 3: state = "fainting"; break;
+    default:
+        break;
     }
     pline("You are %s.", state);
     return 0;
@@ -955,6 +961,8 @@ int doputon(struct obj *obj)                       /* EXE f1660 */
                 killer = "cursed ring";
             break;
         }
+        default:
+            break;
         }
     }
     prinv(obj);

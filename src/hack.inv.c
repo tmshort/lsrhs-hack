@@ -858,6 +858,8 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
     case 9:                               /* ',' keys */
         o->otyp = (unsigned char)pick_by_prob(key_prob);
         break;
+    default:
+        break;
     }
     return o;
 }

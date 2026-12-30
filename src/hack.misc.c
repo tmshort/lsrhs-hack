@@ -1013,6 +1013,8 @@ void gethungry(void)
             TIMER_HUNGER.when = base + 0x14 + (unsigned)r;
         }
         break;
+    default:
+        break;
     }
     if (u_hunger_state < 3) {
         u_hunger_state++;

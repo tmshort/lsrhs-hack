@@ -109,6 +109,8 @@ void ringoff_effects(struct obj *ring)
         redraw_flags |= REDRAW_HP | REDRAW_HPMAX;
         break;
     }
+    default:
+        break;
     }
 }
 
@@ -179,6 +181,8 @@ static void zhitm(struct monst *mp, int type)
         if (MON_LETTER(mp) != 'E')
             mp->mhp -= d(6, 6);
         break;
+    default:
+        break;
     }
     if (mp->mhp < 1)
         killed(mp);
@@ -205,6 +209,8 @@ void buzz(int type, pos_t pos, int delta, int range)
     case 23: sym = G_HWALL; break;
     case 24: sym = '\\';      break;
     case 22: sym = '/';       break;
+    default:
+        break;
     }
 
     for (;;) {
@@ -258,6 +264,8 @@ void buzz(int type, pos_t pos, int delta, int range)
                             u_hp -= d(6, 6);
                             redraw_flags |= REDRAW_HP;
                             break;
+                        default:
+                            break;
                         }
                         if (u_hp < 1)
                             killer = ray_name[type];
@@ -292,6 +300,8 @@ void buzz(int type, pos_t pos, int delta, int range)
         case 22: alt = 24; break;
         case 23: alt = 23; break;
         case 24: alt = 22; break;
+        default:
+            break;
         }
         {
             int prev = cell_typ(pos - delta);
@@ -379,6 +389,8 @@ void add_nutrition(int nutrition)
         }
         redraw_flags |= REDRAW_HUNGER;
         newclock = (int)moves + nutrition;
+        break;
+    default:
         break;
     }
     if ((unsigned)(newclock - (int)moves) < 0xabf) {
@@ -892,6 +904,8 @@ int dothrow(struct obj *obj)
         case 3:
             if (obj->olet != '[' || obj->otyp == 2)
                 return 0;
+            break;
+        default:
             break;
         }
         mp->mb5 = (unsigned char)((mp->mb5 & ~MB5_MSTAT_MASK) | MSTAT_SLEEP);

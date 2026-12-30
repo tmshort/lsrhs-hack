@@ -318,6 +318,8 @@ int port_open(const char *name, int mode)
     case 'r': return open(find_ci(p), O_RDONLY);
     case 'w': return open(p, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     case 'a': return open(p, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    default:
+        break;
     }
     return -1;
 }

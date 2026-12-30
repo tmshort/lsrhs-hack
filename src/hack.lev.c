@@ -211,6 +211,8 @@ void movemon(void)
         case 1:
             dochug();
             break;
+        default:
+            break;
         }
         mtmp = mtmp->nmon;
     }
