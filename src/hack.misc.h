@@ -9,11 +9,8 @@ void score_add(long n);      /* add n (may be negative) to the score */
 #include <stdint.h>
 struct obj; struct monst;
 
-void set_levelname(int n);                        /* 0x41da build "level.N" in levelname[] */
 void savelev(void);                               /* 0x4209 write level.N and free all level lists */
-void savemon(int fd, struct monst *m);            /* 0x4447 write one monster (+inventory) and free it */
 void getlev(void);                                /* 0x44bb read level.N (or mklev() if missing) */
-struct monst *restmon(int fd, unsigned elapsed);  /* 0x46cc read one monster record; NULL at end */
 void delete_levelfiles(void);                     /* 0x481f remove level.1 .. level.N */
 void obj_add_count(struct obj *o, int n);         /* 0x4849 add n to the stack count (low 6 bits of ofl) */
 void done(const char *how);                       /* 0x4871 game over: "died", "quit" or "escaped"; score list; exits */
@@ -23,7 +20,6 @@ const char *an(const char *s);                    /* 0x4c43 "an" or "a" */
 void shuffle(const char **tab, int n);            /* 0x4c6b shuffle pointer table */
 /* void *alloc(unsigned n);  0x4cae -- declared in hack.h */
 void monnam(const char *fmt, const struct monst *m); /* 0x4cd7 monster message with The/the/It/it */
-void panic(const char *fmt, ...);                 /* 0x4d38 fatal error, exit(100) */
 int mon_line_to_you(int n);                       /* 0x4d75 direction delta if you are within n steps of mtmp, else 0 */
 void poisoned(const char *what);                  /* 0x4dc6 */
 void make_blind(int n);                           /* 0x4fcf start blindness for n turns */
@@ -42,7 +38,5 @@ int merged(const struct obj *a, const struct obj *b); /* 0x5766 can the two stac
 void tele(void);                                  /* 0x582b teleport (EXE label was docrt) */
 void teleds_random(void);                         /* 0x5881 put you on a random free spot */
 void startshop(void);                             /* 0x5949 start-of-game purchase menu */
-void buyitem(void);                               /* 0x5e13 list shop items */
-int shop_getchar(void);                           /* 0x5e6d next shop input char */
 
 #endif

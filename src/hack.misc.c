@@ -108,7 +108,7 @@ static int timer_is_room_bound(const struct timer *t)
  * ---------------------------------------------------------------------------------------- */
 
 /* EXE f41da: build "level.N" in levelname[] (the text after the '.' is replaced by N). */
-void set_levelname(int n)
+static void set_levelname(int n)
 {
     char *p = levelname;
     while (*p != '.') p++;
@@ -162,7 +162,7 @@ static void write_item(int fd, const struct obj *o)
 }
 
 /* EXE f4447: write one monster (and its inventory) to the level file and free it. */
-void savemon(int fd, struct monst *m)
+static void savemon(int fd, struct monst *m)
 {
     struct obj *o, *next;
 
@@ -290,7 +290,7 @@ void savelev(void)
 
 /* EXE f46cc: read one monster record.  Returns the new monster (already linked at the head
  * of fmon), or NULL at the end marker.  Genocided monsters (template letter 0) are skipped. */
-struct monst *restmon(int fd, unsigned elapsed)
+static struct monst *restmon(int fd, unsigned elapsed)
 {
     struct monst rec;
     int idx, hasinv;
@@ -707,21 +707,6 @@ void monnam(const char *fmt, const struct monst *m)
     } else {
         pline(fmt, (*fmt == '%') ? "The " : "the ", m->mdat.mname);
     }
-}
-
-/* EXE f4d38: fatal error. */
-void panic(const char *fmt, ...)
-{
-    char buf[512];
-    va_list ap;
-    port_cls();                                  /* EXE f4ef39 */
-    port_puts("Panic:   ");
-    va_start(ap, fmt);
-    vsnprintf(buf, sizeof buf, fmt, ap);
-    va_end(ap);
-    port_puts(buf);
-    dputs("\r\n");
-    port_exit(100);
 }
 
 /* EXE f4d75 (was mon_line_to_you): if you are within n steps of the current monster (mtmp) along one
@@ -1261,7 +1246,7 @@ static const struct shopitem shoptab[32] = {
 };
 
 /* EXE f5e13: list the purchasable items, lettered a..z then A.. */
-void buyitem(void)
+static void buyitem(void)
 {
     char letter = 'a';
     const struct shopitem *it;
@@ -1280,7 +1265,7 @@ void buyitem(void)
 
 /* EXE f5e6d (was shop_getchar): next input character for the shop menu.  Reads from the istring=
  * option when present, else from an echoed, line-buffered keyboard line (backspace edits). */
-int shop_getchar(void)
+static int shop_getchar(void)
 {
     int k;
     unsigned char c;
