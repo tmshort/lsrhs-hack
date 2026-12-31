@@ -229,12 +229,21 @@ static void port_beep(void) { putchar('\a'); }
 static int rawc(void)
 {
     unsigned char c;
+/* Bytes that were read while looking for an escape sequence but turned out to be ordinary keys: returned first by rawc(). */
+static int pushed[4], npushed;
     port_flush();
     return read(0, &c, 1) == 1 ? c : -1;
 }
+    if (npushed > 0)
+        return pushed[--npushed];
 static int port_keypending(void)
 {
     fd_set fds; struct timeval tv = {0, 0};
+static void unget_keys(int first, int second)       /* give back `first` and then `second` (if not -1) */
+{
+    if (second >= 0) pushed[npushed++] = second;
+    if (first >= 0) pushed[npushed++] = first;
+}
     FD_ZERO(&fds); FD_SET(0, &fds);
     return select(1, &fds, 0, 0, &tv) > 0;
 }
@@ -267,18 +276,18 @@ int port_getkey(void)
     if (c != KEY_ESC) return c & 0x7f;
     if (!port_keypending()) return KEY_ESC;
     int c2 = rawc();
-    if (c2 != '[' && c2 != 'O') return KEY_ESC;
+    if (c2 != '[' && c2 != 'O') { unget_keys(c2, -1); return KEY_ESC; }   /* ESC, then an ordinary key */
     int c3 = rawc();
     switch (c3) {
     case 'A': return SCAN_UP; case 'B': return SCAN_DOWN; case 'C': return SCAN_RIGHT; case 'D': return SCAN_LEFT;
     case 'H': return SCAN_HOME; case 'F': return SCAN_END;
     case '1': case '2': case '3': case '4': case '5': case '6': {
         int c4 = rawc();                      /* ESC [ n ~ */
-        if (c4 != '~') return KEY_ESC;
+        if (c4 != '~') { if (c4 >= 0) pushed[npushed++] = c4; unget_keys(c2, c3); return KEY_ESC; }   /* deliver ESC [ n c4 as typed */
         static const int m[] = {0, SCAN_HOME, SCAN_INS, SCAN_DEL, SCAN_END, SCAN_PGUP, SCAN_PGDN};
         return m[c3 - '0'];
     }
-    default: return KEY_ESC;
+    default: unget_keys(c2, c3); return KEY_ESC;       /* not a key we know: deliver the bytes as typed */
     }
 }
 
