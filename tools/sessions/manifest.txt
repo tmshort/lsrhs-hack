@@ -27,3 +27,7 @@ lamp        12:00:00.00   999   0    0
 # Display commands (score, weapon, rings, armor, version, reprint, redraw, hunger, inventory, view, weight, describe, unpaid), then up the
 # stairs at level 1: the game ends ("escaped"), the last screen is the one after the exit
 cmds        12:00:00.00   0     0    0    exit=1
+# Found by tools/itemfuzz.py: a long inventory list closed with ESC (the corner list), and down several levels then back up to a level
+# with an unseen trap door (the saved trap list)
+invlist     15:54:17.46   300   0    0
+updown      21:26:31.59   900   12   0
