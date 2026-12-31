@@ -8,6 +8,10 @@ prints the original's line and then the reconstruction and its latest tag, for e
 `Hack version 1.21 (Slak was here!) -- hamilton's reconstruction v0.1`.  ("hamilton" was the author's user name at the time.)
 A build outside a git checkout, or before the first tag, shows a commit id or `unknown` instead of a tag.
 
+As a faithful reproduction, the intent is to not add new features, but to only fix reconstruction bugs: a difference from
+`HACK.EXE` is a bug, and the fix is to match the EXE.  The few differences that are deliberate are listed in
+`analysis/NOTES_integration.md` (for example, the port does not reproduce the EXE's divide-by-zero crash).
+
 **Status:** complete and checked against the original program on a set of recorded games (see "How it was checked").
 Developed and tested on macOS only; it uses nothing but the C library and a POSIX terminal, so Linux and BSD should work,
 but that has not been tried yet.
