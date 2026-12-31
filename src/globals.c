@@ -210,8 +210,8 @@ char linebuf[512];
 int dirs[9] = {DIR_N, DIR_NE, DIR_E, DIR_SE, DIR_S, DIR_SW, DIR_W, DIR_NW, 0};
 int nroom;
 const char * killer;
-int hack_version_major;
-int hack_version_minor;
+int hack_version_major = 1;      /* the version 'version' prints: 1.21, as in the EXE's data segment */
+int hack_version_minor = 21;
 int corner_overlay;
 int corner_width;
 int corner_lines;
