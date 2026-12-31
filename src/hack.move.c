@@ -297,7 +297,8 @@ static int enter_door(pos_t newpos, unsigned to_type)
     return 1;
 }
 
-/* Leaving a door cell (old cell type 4/5) towards `to_type`: room-exit effects. */
+/* Moving off a door cell (old cell type 4/5) towards `to_type`.  Onto a corridor you leave the room (its leave messages); onto the floor
+ * (or another door) you are entering it: a vanishing-door room loses its doors and a sliding-wall room locks them and arms its timer. */
 static void leave_door(unsigned from_type, unsigned to_type, int entering_door)
 {
     int i;

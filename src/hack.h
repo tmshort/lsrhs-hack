@@ -601,7 +601,7 @@ MALLOC_LIKE void *alloc(unsigned n);
 enum {
     ROOM_ORDINARY = 0,
     ROOM_SHOP = 1,         /* 'Welcome to %s's %s.' */
-    ROOM_WALLS = 2,        /* sliding walls close in when you leave by a door */
+    ROOM_WALLS = 2,        /* doors lock and a wall slides in once you step from a door into the room */
     ROOM_LOCK_ENTRY = 3,   /* locks the door you came in by ('You hear a click.') */
     ROOM_LOCK_EXIT = 4,    /* locks doors you walk onto from inside */
     ROOM_COLORS = 5,       /* painted in strange colors / 'strangely happy to be out' */
@@ -609,7 +609,7 @@ enum {
     ROOM_SMELLY = 7,
     ROOM_BOULDER = 8,      /* evil; boulder timer */
     ROOM_SUMMON = 9,       /* monster-summoning timer */
-    ROOM_VANISH = 10,      /* doors turn into wall when you leave */
+    ROOM_VANISH = 10,      /* doors turn into (secret) wall once you step from a door into the room */
     ROOM_HAPPY = 11,       /* 'You feel unusually happy.' / sad on leaving */
     ROOM_END = -200        /* room.fl of the entry after the last room */
 };

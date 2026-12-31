@@ -209,13 +209,13 @@ Room areas are light blocks.
 
 Special Rooms:
 	locking rooms -> the door you came in by locks behind you, or doors lock as you step onto them from inside
-	closing wall rooms -> when you leave by a door, the doors lock and a wall slides in; if you are still inside it crushes you
+	closing wall rooms -> as you step into the room the doors lock and a wall starts sliding in; it crushes you if you stay
 	smelly rooms -> "smells funny"; in some, a lit torch or lantern makes the room explode
 	evil rooms -> random beams are shot around
 	happy rooms -> makes you happy to be in it
 	dark rooms -> can't see much except with torch/lantern
 	colored rooms -> makes you glad to be out of them
-	disappearing door rooms -> the doors disappear (become secret doors) when you leave the room
+	disappearing door rooms -> the doors turn into walls (secret doors) as you step into the room
 	plinking rooms -> a monster appears every 5 to 14 turns while you are inside
 	"Fred" shops -> places to buy/sell items
 		Fred's Food Mart -> buy food

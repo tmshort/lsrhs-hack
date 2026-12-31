@@ -28,9 +28,9 @@ DS:48ce = last key (gv_48ce).  Extended keys: DOS getch returned 0 then the scan
 Glyph byte: 1 = you (smiley), 0x3c '<', 0x3e '>', 0xb0 floor, 0xb1 corridor, 0xb3/0xc4 vertical/horizontal wall, 0xce door, 0x24 gold, 0x5e trap.
 
 ## Room special types (struct room.fl at +0x16); w[0..5] = door cells, w[6] = bitmask of locked doors
-1 shop ("Welcome to %s's %s."; leaving with unpaid goods: "You escaped without paying!"), 2 sliding walls (arms timer b492 on leaving by door),
+1 shop ("Welcome to %s's %s."; leaving with unpaid goods: "You escaped without paying!"), 2 sliding walls (arms timer b492 when you step from a door into the room; it locks the doors),
 3 locks the entry door ("You hear a click."), 4 locks doors you step on from inside, 5 painted in strange colors (sad/happy messages),
-6 explosion timer b839 + "smells funny", 7 smells funny, 8 evil + boulder timer b93c, 9 summon timer ba2e (no message on entry), 10 doors vanish when you leave,
+6 explosion timer b839 + "smells funny", 7 smells funny, 8 evil + boulder timer b93c, 9 summon timer ba2e (no message on entry), 10 doors turn into wall when you step from a door into the room,
 11 (0xb) "You feel unusually happy." / leaving: "You feel rather sad now."
 Door lock test: `rn2(28 - gv_488a)` (488a is probably Strength) : nonzero -> "The door is locked." else "The door WAS locked."
 
