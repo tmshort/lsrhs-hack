@@ -43,6 +43,7 @@ Every variable the program reads.  The first group works in every build; the oth
 | `HACK_MONLOG=file` | *`hack_test`*.  At each key request write one line listing the monsters (position, letter, state bytes, hit points). |
 | `HACK_CRLOG=file` | *`hack_test`*.  Write the room-creation attempts of the level generator (the rectangle and the map of cell types). |
 | `HACK_STATELOG=file` | *`hack_test`*.  At each key request write one line with the scalar globals whose address in the EXE is known (`tools/state_vars.json`); `tools/statecmp.py` compares it with the same dump of HACK.EXE. |
+| `HACK_LEVLLOG=file`, `HACK_OBJLOG=file` | *`hack_test`*.  At each key request write the whole map (hex of `scrsym`,`flags` for every cell) or the floor object list; `dosrun.py --levllog/--objlog` writes the same for the EXE and `tools/levldiff.py` shows the differing cells. The state log's `levl=`, `mons=` and `objs=` fields are checksums of the same data. |
 | `HACK_FXLOG=file` | *`hack_test`*.  Append a line for every monster hook (`H`) and attack effect (`E`) that runs, with the function's offset (`nm` gives the names); `make attacktest` uses it. |
 | `HACK_FUZZ_LEVEL=N`, `HACK_FUZZ_HP=N` | *`hack_fuzz`* (`make fuzz`).  Start on dungeon level N, and with N hit points. |
 
@@ -50,7 +51,7 @@ Every variable the program reads.  The first group works in every build; the oth
 
 The original `HACK.EXE` can be run headless in an x86 emulator (it uses only two DOS interrupts), with a fixed clock and
 scripted keystrokes.  The same keystrokes and clock drive this reconstruction, and the 80x25 screen after every key and
-every call of the random number generator are compared.  Seventeen recorded sessions (about 10,200 screens, including
+every call of the random number generator are compared.  Nineteen recorded sessions (about 10,500 screens, including
 bot-driven dives to dungeon level 14) are identical, apart from one row of the help text that was deliberately realigned.  They
 exercise about 70% of the functions and 52% of the lines, so some areas are checked only by the other tests (see `PLAN.md`).  Comparing them found and fixed a number of bugs; see
 `analysis/NOTES_integration.md`.  To repeat it: `tools/README.md` (it needs your own copy of `HACK.EXE`, which is not part

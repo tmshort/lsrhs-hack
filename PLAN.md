@@ -8,12 +8,14 @@ Goal: portable C99 source (Linux, BSD, macOS) that plays like `HACK.EXE`, Jay Fe
 The whole program is reconstructed (all 291 functions of the EXE except the Lattice runtime and the BIOS
 screen calls, which `src/port.c` replaces).  `make` builds `./hack`; it is clean under `clang -std=c99 -Wall
 -Wextra -fno-common` and the sanitizer builds.  Screens and random-number streams match HACK.EXE for every
-recorded test session (17 sessions, about 10,200 screens, dungeon levels 1 to 14); see `analysis/NOTES_integration.md`.
+recorded test session (19 sessions, about 10,500 screens, dungeon levels 1 to 14); see `analysis/NOTES_integration.md`.
 
 Not yet done:
-- Behaviour that the recorded sessions do not reach.  A coverage run of the 17 sessions (clang `-fprofile-instr-generate`)
-  executes about 70% of the functions and 52% of the lines.  Never run in any session: the commands drink, read, zap, put on,
-  take off, rings, up, look, describe, unpaid, score, version, hunger and key binding; the monster effects shock, crush, grab,
+- Behaviour that the recorded sessions do not reach.  A coverage run of the 19 sessions and about 40 random
+  `tools/itemfuzz.py` sessions (clang `-fprofile-instr-generate`) executes about 78% of the functions and 60% of the lines; the
+  fuzzer (which compares screens and the state, map and object checksums with the EXE at every key) found five bugs this way and
+  has run about 400 sessions, 30 of them deep, with no remaining difference.  Never run in any session: the commands put on, take off, rings,
+  lock and key binding; the monster effects shock, crush, grab,
   engulf, entangle, level drain and bite-hold and the acid blob, energar, guard, vampire bat and worm hooks; the four special
   room timers; maze levels; selling, the shop bill and paying; and nearly all of `hack.save.c`.  Other tests cover some of
   these without comparing against the EXE: `make attacktest` (every monster effect runs), `make levtest` (mazes), `tools/savetest.py`

@@ -128,8 +128,8 @@ Known differences that remain:
 `tools/regress.py` replays the recorded key sessions in `tools/sessions/` (listed in `manifest.txt` with the clock and
 test hooks each one used) on `./hack_test` and compares every screen with the screens HACK.EXE produced for the same keys.
 The EXE's screens are generated once (by `dosrun.py`) and cached in `run/golden/`; `--refresh` regenerates them,
-`--quick` runs three short sessions.  Run `make testbin` first, otherwise it tests a stale binary.  All 17 sessions
-(about 10,200 screens, dungeon levels 1 to 14) match; `help` ignores the one row that was realigned on purpose, and `helporig`
+`--quick` runs three short sessions.  Run `make testbin` first, otherwise it tests a stale binary.  All 19 sessions
+(about 10,500 screens, dungeon levels 1 to 14) match; `help` ignores the one row that was realigned on purpose, and `helporig`
 runs the same keys with the original CP437 `MOVES` file and must match exactly.
 
 Defects found and fixed while cleaning up the source (each is its own commit):

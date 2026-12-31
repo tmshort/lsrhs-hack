@@ -91,10 +91,10 @@ def make_keys(seed, nkeys, clock, gold, deep=False):
 
 def run_one(seed, nkeys, deep=False):
     r = random.Random(seed * 7 + 1)
-    for _ in range(14):                       # an even seed looks for a clock that gives enough gold for a staff or a ring
+    for _ in range(60):                       # an even seed looks for a clock that leaves enough gold for a staff (the base kit costs ~44)
         t = '%d:%02d:%02d.%02d' % (r.randint(0, 23), r.randint(0, 59), r.randint(0, 59), r.randint(0, 99))
         gold = gold_at(t)
-        if seed % 2 == 1 or gold >= 100:
+        if seed % 2 == 1 or gold >= 75:
             break
     keys = make_keys(seed, nkeys, t, gold, deep)
     tag = 'itemfuzz/s%d' % seed

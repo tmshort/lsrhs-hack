@@ -21,6 +21,7 @@ Run everything from the repository root.  `run/` is scratch space and is git-ign
 | `ptyrun.py` | Runs `./hack_test` in a pseudo-terminal with the same scripted keys and clock and prints the 80x25 screen. |
 | `stepcmp.py KEYS` | Runs both with the same keys and reports the first keystroke after which the screens differ, and the first scalar global (of 85) that differs (see `statecmp.py`). |
 | `statecmp.py EXE_LOG NEW_LOG` | Compares the state logs written by `dosrun.py --state` and by the test build (`HACK_STATELOG`): at every key request, the scalar globals listed in `state_vars.json` (generated from `hack.h` by `gen_state_vars.py`).  Cell addresses are converted to indexes; `state_ignore.txt` lists variables to skip.  Shows *why* two screens will differ before they do. |
+| `levldiff.py EXE_LOG NEW_LOG` | Prints the map cells that differ between the logs written by `dosrun.py --levllog` and `HACK_LEVLLOG`, at the first key request where they differ. |
 | `itemfuzz.py FIRST COUNT [--keys N] [--deep]` | Differential fuzzer: random purchases in the start shop and random item commands and moves (with the items it owns), run on HACK.EXE and the port, every screen compared.  `--deep` dives a level every 12 key requests to reach the deep monsters and maze levels.  A divide error in the EXE (the falling-boulder deviation) is not counted.  Differing sessions are listed and their keys saved in `run/itemfuzz/`. |
 | `rngcmp.py KEYS` | Compares the sequence of `rn2` calls (argument and generator state) and names the EXE function that made the first differing call. |
 | `botcmp.sh SEED NKEYS TIME` | Lets `bot.py` play HACK.EXE (diving through the dungeon), then replays its keys on the new build and compares. |
@@ -29,7 +30,7 @@ Run everything from the repository root.  `run/` is scratch space and is git-ign
 | `sessions/` | Recorded key sequences (`*.keys`, escapes: `\n`, `\e`, `\xNN`, `^X`) and `manifest.txt` (clock and test hooks for each). |
 
 Test hooks (compiled into `hack_test` only, selected by environment variables, all listed in the README under "Environment
-variables"): `HACK_DOSTIME`, `HACK_GODHP`, `HACK_DIVE`, `HACK_RNGLOG`, `HACK_RNGBT`, `HACK_MONLOG`, `HACK_CRLOG`, `HACK_FXLOG`, `HACK_STATELOG`.
+variables"): `HACK_DOSTIME`, `HACK_GODHP`, `HACK_DIVE`, `HACK_RNGLOG`, `HACK_RNGBT`, `HACK_MONLOG`, `HACK_CRLOG`, `HACK_FXLOG`, `HACK_STATELOG`, `HACK_LEVLLOG`, `HACK_OBJLOG`.
 `dosrun.py` has the matching options (`--time`, `--godhp`, `--dive`, `--rnglog`, `--monlog`, `--crlog`).
 
 ## Other tests
