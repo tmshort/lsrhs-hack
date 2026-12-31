@@ -17,6 +17,7 @@ Run everything from the repository root.  `run/` is scratch space and is git-ign
 | tool | what it does |
 |---|---|
 | `regress.py` | **The regression test.**  Replays the recorded sessions in `sessions/` (see `sessions/manifest.txt`) on `./hack_test` and compares every screen with HACK.EXE's.  `--quick` = 3 short sessions (~1 min), `--refresh` = regenerate HACK.EXE's screens (cached in `run/golden/`), `--jobs N`.  Run `make testbin` first. |
+| `coverage.sh [N]` | Run by `make coverage [FUZZ=N]`: runs the recorded sessions and N random `itemfuzz.py` sessions on a coverage build (`hack_cov`, clang `-fprofile-instr-generate`) and prints which functions and lines ran (`run/coverage/report.txt`).  The tools take the binary from `HACK_TESTBIN` (default `hack_test`). |
 | `dosrun.py` | Runs the unmodified `HACK.EXE` headless: Unicorn x86 emulator with a small DOS/BIOS layer (the program uses only int 21h and int 10h).  Fixed clock, scripted keys, screen snapshots, RNG / monster / map logging, an optional bot.  |
 | `ptyrun.py` | Runs `./hack_test` in a pseudo-terminal with the same scripted keys and clock and prints the 80x25 screen. |
 | `stepcmp.py KEYS` | Runs both with the same keys and reports the first keystroke after which the screens differ, and the first scalar global (of 85) that differs (see `statecmp.py`). |

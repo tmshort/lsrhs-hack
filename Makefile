@@ -86,6 +86,14 @@ warn:
 analyze:
 	@set -e; for f in $(CSRCS); do $(CC) -std=c99 --analyze -Xanalyzer -analyzer-output=text -o /dev/null -Isrc $(DATADIR_DEF) $$f; done
 
+# Line and function coverage of the game, from the recorded sessions plus FUZZ random item sessions compared with HACK.EXE (needs
+# clang's -fprofile-instr-generate, llvm-profdata and llvm-cov, the .venv of tools/README.md and HACK.EXE; takes several minutes).
+# make coverage FUZZ=0 uses the recorded sessions only.  The report is printed and written to run/coverage/report.txt.
+FUZZ ?= 40
+coverage:
+	$(MAKE) OBJDIR=obj_cov BIN=hack_cov CFLAGS="-std=c99 -O0 -g -DHACK_TESTHOOKS -fprofile-instr-generate -fcoverage-mapping" hack_cov
+	tools/coverage.sh $(FUZZ)
+
 clean:
-	rm -rf obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM attacktest attacktest.dSYM attacktest.log
-.PHONY: clean asan play levtest timertest objtest attacktest fuzz testbin
+	rm -rf obj_cov hack_cov run/coverage obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM attacktest attacktest.dSYM attacktest.log
+.PHONY: clean asan play levtest timertest objtest attacktest fuzz testbin coverage

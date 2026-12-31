@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 py = os.path.join(root, '.venv/bin/python')
+testbin = os.path.join(root, os.environ.get('HACK_TESTBIN', 'hack_test'))      # `make coverage` runs these tools on hack_cov
 env_hack = 'HACK=name Todd,takeask,passgo,istring bruvxxxAAA'
 QUICK = ['bc3', 'bc7', 'r41']
 
@@ -64,7 +65,7 @@ def run_new(s):
     for k in ('HACK_GODHP', 'HACK_DIVE'): env.pop(k, None)
     if s['godhp'] != '0': env['HACK_GODHP'] = s['godhp']
     if s['dive'] != '0': env['HACK_DIVE'] = s['dive']
-    subprocess.run([py, root + '/tools/ptyrun.py', '--bin', root + '/hack_test', '--dir', d, '--keys', keys_of(s),
+    subprocess.run([py, root + '/tools/ptyrun.py', '--bin', testbin, '--dir', d, '--keys', keys_of(s),
                     '--time', s['time'], '--env', env_hack, '--snap', out, '--delay', '0.04'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     return out
@@ -92,8 +93,8 @@ def main():
     ap.add_argument('--quick', action='store_true'); ap.add_argument('--jobs', type=int, default=4)
     a = ap.parse_args()
     ss = [s for s in sessions() if (not a.names or s['name'] in a.names) and (not a.quick or s['name'] in QUICK)]
-    if not os.path.exists(root + '/hack_test'):
-        sys.exit('hack_test not built: run `make testbin`')
+    if not os.path.exists(testbin):
+        sys.exit(os.path.basename(testbin) + ' not built: run `make testbin`')
     with ThreadPoolExecutor(a.jobs) as ex:
         gold = list(ex.map(lambda s: golden(s, a.refresh), ss))
         news = list(ex.map(run_new, ss))

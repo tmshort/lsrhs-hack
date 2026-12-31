@@ -33,6 +33,10 @@ attacktest.log
 obj2/
 obj_fuzz/
 obj_asan/
+hack_cov
+obj_cov/
+*.profraw
+*.profdata
 
 # extracted from HACK.EXE: regenerate with tools/regen_analysis.sh (see analysis/README.md)
 analysis/code.bin

@@ -11,6 +11,7 @@ import argparse, json, os, random, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 py = os.path.join(root, '.venv/bin/python')
+testbin = os.path.join(root, os.environ.get('HACK_TESTBIN', 'hack_test'))      # `make coverage` runs these tools on hack_cov
 
 def inventory(buys, clock):
     """Run the port alone with the purchases and read the inventory: {class: [letters]}.  The bought items come first, in the
@@ -19,7 +20,7 @@ def inventory(buys, clock):
     shutil.rmtree(d, ignore_errors=True); os.makedirs(d + '/dir')
     for f in os.listdir(root + '/data'):
         shutil.copy(os.path.join(root, 'data', f), d + '/dir')
-    subprocess.run([py, root + '/tools/ptyrun.py', '--bin', root + '/hack_test', '--dir', d + '/dir', '--keys', buys + 'Q\\ni ',
+    subprocess.run([py, root + '/tools/ptyrun.py', '--bin', testbin, '--dir', d + '/dir', '--keys', buys + 'Q\\ni ',
                     '--time', clock, '--env', 'HACK=name Todd,takeask,passgo,istring bruvxxxAAA', '--snap', d + '/s.json', '--delay', '0.05'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     snaps = json.load(open(d + '/s.json'))
@@ -45,7 +46,7 @@ def gold_at(clock):
     shutil.rmtree(d, ignore_errors=True); os.makedirs(d + '/dir')
     for f in os.listdir(root + '/data'):
         shutil.copy(os.path.join(root, 'data', f), d + '/dir')
-    subprocess.run([py, root + '/tools/ptyrun.py', '--bin', root + '/hack_test', '--dir', d + '/dir', '--keys', '',
+    subprocess.run([py, root + '/tools/ptyrun.py', '--bin', testbin, '--dir', d + '/dir', '--keys', '',
                     '--time', clock, '--env', 'HACK=name Todd,takeask,passgo,istring bruvxxxAAA', '--snap', d + '/s.json', '--delay', '0.05'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
