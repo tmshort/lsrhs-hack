@@ -61,6 +61,9 @@ fuzz and level-generation tests listed at the end.
     attack loops over every hit/miss pattern for all 59 templates.  An entry flagged `AT_MORE_IF_HIT` goes on into the
     words after it (a conditional tail: the jaguar's third attack leads to two more), so those entries belong to the list.
     The bat's hook word is the room-timer offset 0xb492, but its mflags have no hook bit, so it is never called and is NULL here.
+13. **A monster that hits you more than 8 times in one turn** (deep levels, many attacks): the EXE looks the count up in a
+    table of the words three to eight (DS:1796) and, past its end, takes the bytes that follow as a string pointer and prints
+    whatever is there.  The reconstruction prints the number ("hits 9 times!").  Found by `make check` (the sanitizer build).
 
 ## Known gaps and open questions
 - **Verified against HACK.EXE** (see "Verification" below): screens and random-number streams match for every

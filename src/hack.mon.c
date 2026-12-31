@@ -346,17 +346,27 @@ static int m_move(void)
 static void mhit(void)
 {
     static const char *const numword[] = { "three", "four", "five", "six", "seven", "eight" };
+    char numbuf[16];
+    const char *times;
 
     if (run_mode >= RUN_FIGHT && is_fought(mtmp))
         return;
+    /* The EXE's table (DS:1796) has words for 3 to 8 hits only; more hits read the bytes after the table as a string pointer and
+     * print garbage.  GUESS: print the number instead (a deep level, a monster with many attacks). */
+    if (hit_count >= 3 && hit_count - 3 < (int)(sizeof numword / sizeof numword[0])) {
+        times = numword[hit_count - 3];
+    } else {
+        snprintf(numbuf, sizeof numbuf, "%d", hit_count);
+        times = numbuf;
+    }
     if (hit_count == 2)
         monnam("%s%s hits twice!", mtmp);
     else if (hit_count == 1)
         monnam("%s%s hits!", mtmp);
     else if (!(levl[mtmp->mpos].fl & CF_CANSEE))
-        pline("It hits %s times!", numword[hit_count - 3]);
+        pline("It hits %s times!", times);
     else
-        pline("The %s hits %s times!", mtmp->mdat.mname, numword[hit_count - 3]);
+        pline("The %s hits %s times!", mtmp->mdat.mname, times);
 }
 
 /* ------------------------------------------------------------------------------------
