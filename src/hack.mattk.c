@@ -812,7 +812,7 @@ static int shopkeeper_hook(int when)
         return 0;
     }
     /* hook 5 */
-    if (((mtmp->mmode & MMODE_PEACE_MASK) >> MMODE_PEACE_SHIFT) != KIND_SHOPKEEPER)
+    if ((mtmp->mmode & MMODE_PEACE_MASK) != MMODE_CALM)       /* an angry (or any other) monster just hunts you */
         return m_goal();
     door = shop_door;
     if (shop_bill != 0)
