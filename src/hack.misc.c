@@ -422,9 +422,12 @@ void getlev(void)
     magic_hi = urd16(fd);
     version = rd16(fd);
     if ((magic_lo | (magic_hi << 16)) != LEVEL_MAGIC || version != LEVEL_VERSION) {
-        port_close(fd);                          /* not a level file of this build (an older one): make the level again */
-        mklev();
-        return;
+        port_close(fd);                          /* not a level file of this build: do not guess, and leave the file alone */
+        port_puts("\r\n");
+        port_puts(levelname);
+        port_puts(" is not a level file of this version of Hack (wrong format or version).\r\n"
+                  "Remove the level.* files and hack.sav, or play in a clean directory.\r\n");
+        port_exit(1);
     }
     port_read(fd, levl, sizeof levl);
     saved_moves = rd16(fd);

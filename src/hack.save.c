@@ -251,10 +251,20 @@ int lib_check_savefile(void)
     if (sfd < 0)
         return 1;
     save_failed = 0;
-    if ((uint32_t)r32() != SAVE_MAGIC || r32() != SAVE_VERSION || (size_t)r32() != N_SAVE_SCALARS) {
-        port_close(sfd);
-        port_puts("Unusable save file; starting a new game.\r\n");
-        return 1;
+    {
+        uint32_t magic = (uint32_t)r32();
+        int32_t version = r32();
+        size_t nsc = (size_t)r32();
+        if (magic != SAVE_MAGIC) {
+            port_close(sfd);
+            port_puts("hack.sav is not a save file of this program; starting a new game.\r\n");
+            return 1;
+        }
+        if (version != SAVE_VERSION || nsc != N_SAVE_SCALARS) {
+            port_close(sfd);
+            port_puts("hack.sav was written by an incompatible version of Hack; starting a new game.\r\n");
+            return 1;
+        }
     }
     port_puts("Restoring save file...\r\n");
     nscalars = N_SAVE_SCALARS;
