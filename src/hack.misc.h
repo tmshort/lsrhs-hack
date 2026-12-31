@@ -29,6 +29,10 @@ long score_get(void);        /* the score: a 32-bit value kept as two 16-bit wor
 void score_add(long n);      /* add n (may be negative) to the score */
 struct obj; struct monst;
 
+/* A level.N file starts with a magic word and a format version, so a file from an older build is ignored (the level is made
+ * again) instead of being misread. */
+#define LEVEL_MAGIC   0x564c4b48u   /* "HKLV" */
+#define LEVEL_VERSION 1
 void savelev(void);                               /* 0x4209 write level.N and free all level lists */
 void getlev(void);                                /* 0x44bb read level.N (or mklev() if missing) */
 void delete_levelfiles(void);                     /* 0x481f remove level.1 .. level.N */

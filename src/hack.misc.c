@@ -234,6 +234,8 @@ void savelev(void)
 
     set_levelname(dlevel);
     fd = port_open(levelname, 'w');
+    wr16(fd, (int)(LEVEL_MAGIC & 0xffffu)); wr16(fd, (int)(LEVEL_MAGIC >> 16));
+    wr16(fd, LEVEL_VERSION);
     port_write(fd, levl, sizeof levl);           /* 0xe60 bytes, 2 per cell */
     wr16(fd, (int)(moves & 0xffff));
     wr16(fd, nroom);
@@ -404,8 +406,8 @@ static struct monst *restmon(int fd, unsigned elapsed)
 /* EXE f44bb: read level.N, or make a new level if there is no file. */
 void getlev(void)
 {
-    int fd, i, k, saved_moves, roomidx, have_shk;
-    unsigned elapsed, v;
+    int fd, i, k, saved_moves, roomidx, have_shk, version;
+    unsigned elapsed, v, magic_lo, magic_hi;
     struct obj *o;
     struct gold *g;
     struct trap *tr;
@@ -413,6 +415,14 @@ void getlev(void)
     set_levelname(dlevel);
     fd = port_open(levelname, 'r');
     if (fd < 0) {
+        mklev();
+        return;
+    }
+    magic_lo = urd16(fd);                        /* one read per statement: the order of the operands of | is unspecified */
+    magic_hi = urd16(fd);
+    version = rd16(fd);
+    if ((magic_lo | (magic_hi << 16)) != LEVEL_MAGIC || version != LEVEL_VERSION) {
+        port_close(fd);                          /* not a level file of this build (an older one): make the level again */
         mklev();
         return;
     }
