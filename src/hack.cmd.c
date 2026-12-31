@@ -833,6 +833,21 @@ int douse(struct obj *obj)                         /* EXE f1374 */
 /* ---------------------------------------------------------------------------------------
  * 0x14cf  lock/unlock a door with a key
  * --------------------------------------------------------------------------------------- */
+/* Which room's doors a key opens (the EXE's rule).  The six ordinary keys (brass .. copper) open only the doors of a
+ * room whose type has the key's number (brass: ROOM_ORDINARY, kriptonite: ROOM_SHOP, iron: ROOM_WALLS, silver:
+ * ROOM_LOCK_ENTRY, glass: ROOM_LOCK_EXIT, copper: ROOM_COLORS).  The skeleton key opens any room of an even type and the
+ * magic key any room of an odd type. */
+static int key_fits_room(const struct obj *key, const struct room *r)
+{
+    int odd = (r->rtype & 1) != 0;
+
+    if (key->otyp == KY_MAGIC && !odd)
+        return 0;
+    if (key->otyp == KY_SKELETON && odd)
+        return 0;
+    return key->otyp > KY_COPPER || r->rtype == key->otyp;
+}
+
 static int dolock(struct obj *key)                        /* EXE f14cf */
 {
     pos_t door;
@@ -855,21 +870,19 @@ static int dolock(struct obj *key)                        /* EXE f14cf */
         return 0;
     }
 
-    if ((key->otyp != KY_MAGIC || (r->rtype & 1) != 0) && (key->otyp != KY_SKELETON || (r->rtype & 1) == 0)) {
-        if (key->otyp > KY_COPPER || r->rtype == key->otyp) {
-            /* find the door in the room's door list (w[0..5]); w[6] is the locked-door bit mask */
-            for (idx = 0; idx < ROOM_NDOORS && r->doors[idx] != door; idx++)
-                ;
-            bit = 1u << (idx & 0x1f);              /* GUESS: the EXE has no bound on the search */
-            if ((bit & (unsigned)r->locked) == 0) {
-                r->locked |= (int)bit;
-                pline("The door is now %slocked.", "");
-            } else {
-                r->locked &= ~(int)bit;
-                pline("The door is now %slocked.", "un");
-            }
-            return 0;
+    if (key_fits_room(key, r)) {
+        /* find the door in the room's door list; locked is the bit mask of locked doors */
+        for (idx = 0; idx < ROOM_NDOORS && r->doors[idx] != door; idx++)
+            ;
+        bit = 1u << (idx & 0x1f);                  /* GUESS: the EXE has no bound on the search */
+        if ((bit & (unsigned)r->locked) == 0) {
+            r->locked |= (int)bit;
+            pline("The door is now %slocked.", "");
+        } else {
+            r->locked &= ~(int)bit;
+            pline("The door is now %slocked.", "un");
         }
+        return 0;
     }
     pline("The key doesn't fit.");
     return 0;
