@@ -77,5 +77,5 @@ Not yet done:
 ## Provenance
 Reconstructed from the decompilation of the supplied `HACK.EXE`.  The 1982 source recovered by others
 (github.com/Critlist/protoHack, github.com/Critlist/fenlason-hack and the upstream github.com/Sustainable-Games/fenlason-hack;
-dated 1982, under Fenlason's BSD notice) was used only for vocabulary.  Full references are in [DEVELOPING.md](DEVELOPING.md#provenance-and-references).  The data extracted from
+dated 1982, under Fenlason's BSD notice) was used only for vocabulary.  Full references are in the [README](README.md#provenance-and-references).  The data extracted from
 the EXE (code and data segments, decompilation) is not in the repository; see [`analysis/README.md`](analysis/README.md).

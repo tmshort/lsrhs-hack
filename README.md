@@ -119,7 +119,7 @@ original source he says "Most of hack was written by me, with help from":
 He also thanks the SFSU Logo Workshop ("this entire program would not have been possible without" it), "all of our
 students" (without whom he would never have seen Rogue) and Mike Clancy (without whose help he would never have got to
 play it).  The original source
-was preserved by Brian Harvey and published by Dan Stormont (see [Provenance and references](DEVELOPING.md#provenance-and-references)).  Hack was later rewritten by
+was preserved by Brian Harvey and published by Dan Stormont (see [Provenance and references](#provenance-and-references)).  Hack was later rewritten by
 Andries Brouwer (Hack 1.0, CWI Amsterdam, 1984) and extended by Huisjes and de Wilde (VU Amsterdam); this reconstruction
 descends from Fenlason's original program, not from those versions.
 
@@ -128,6 +128,29 @@ porter (see the [License](#license) section).  [`data/HACKINFO.TXT`](data/HACKIN
 The reconstruction (`src/`, `tools/`) is by Todd Short (tmshort), written with the help of Claude (Anthropic's AI model; Claude
 Sonnet 5.5 running in Claude Code), which analysed the decompilation, wrote and tested the C source, and built the
 emulator-based tools that check it against `HACK.EXE`.
+
+## Provenance and references
+
+This reconstruction was written from the decompilation of `HACK.EXE`, the DOS port.  The recovered 1982 source of Jay Fenlason's
+original Hack (below) was consulted only for vocabulary, that is for names and the general structure of the program (for
+example `struct monst` and the names in `hack.vars`); the game logic and the data tables were taken from the EXE, which is a
+much later and much larger program than that source.  `analysis/` holds the notes and name tables; the data extracted from
+the EXE (its code and data segments and the Ghidra decompilation) is not in the repository, and
+`tools/regen_analysis.sh` recreates it from your own copy of `HACK.EXE`.
+
+Sources read:
+- https://github.com/Critlist/protoHack: the original 1981-82 Hack restored to run on modern systems.  Its README gives the
+  history: Fenlason's source was long thought lost, and was found in Brian Harvey's preserved backups of the school's PDP-11
+  and published by Dan Stormont.
+- https://github.com/Critlist/fenlason-hack: the original source tree, as submitted for the USENIX 1982-1 tape
+  (K&R C for a PDP-11 running BSD UNIX; its README says CC BY-NC-SA 4.0, but see [License](#license)).
+- https://github.com/Sustainable-Games/fenlason-hack: where protoHack's README says Dan Stormont published the original
+  working tree; https://github.com/Sustainable-Games/snaphack is the Snap!Hack project it was recovered for.
+
+Background that was read for the license question only:
+- https://homepages.cwi.nl/~aeb/games/hack/hack.html (Andries Brouwer's Hack page): Fenlason's 1982 BSD notice and CWI's 1985 one
+- https://nethackwiki.com/wiki/HACK (Jay Fenlason's Hack): says the DOS port, Hack 1.21, has no named porter and no known source
+- https://linux.com/news/train-life-nethacks-papa (an interview with Fenlason): no license terms
 
 ## For developers
 
