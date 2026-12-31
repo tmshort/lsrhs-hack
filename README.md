@@ -1,20 +1,26 @@
 # LSRHS Hack
 
-C source recreated from the DOS port of Jay Fenlason's Hack (`HACK.EXE`, built with Lattice C 2.1, 16-bit small model)
-by decompiling the binary and rewriting it as readable, portable C99.  The goal is a reasonably faithful reproduction of
-Hack 1.21, the version this DOS port calls itself: the same screens, messages and random-number behaviour.  It is a
-reconstruction with its own release numbers, which are the git tags of this repository.  The `version` command (`^V`)
-prints the original's line and then the reconstruction and its latest tag, for example
+Hack is a text-mode dungeon-crawling game in the style of Rogue: you explore randomly generated levels, fight monsters, collect
+gold and magic items, and try to go deeper without dying.  Jay Fenlason wrote it in 1981-82 as a student at Lincoln-Sudbury
+Regional High School (LSRHS), and it went on to become the ancestor of NetHack.
+
+tmshort played Hack on the LSRHS PDP-11/70 and VAX-11/780 Unix machines, and wanted to play it again on modern hardware.  The
+original `HACK.EXE`, a 16-bit DOS port of Fenlason's Hack (built with Lattice C 2.1) that calls itself Hack 1.21, can still be played
+in DOSBox, but its source is not available, and the only source found was the original 1982 version, which does not match what the
+game had evolved into by the mid 1980s.
+
+So this is a reconstruction of `HACK.EXE`, not a port of the 1982 source: the binary was decompiled and rewritten as readable,
+portable C99, with the help of Claude, and then checked against the original by running both on the same keystrokes and comparing
+every screen.  The goal is a reasonably faithful reproduction of Hack 1.21: the same
+screens, messages and random-number behaviour.  As a faithful reproduction, the intent is to not add new features, but to only fix
+reconstruction bugs: a difference from `HACK.EXE` is a bug, and the fix is to match the EXE.  The few differences that are deliberate
+are listed in [`analysis/NOTES_integration.md`](analysis/NOTES_integration.md) (for example, the port does not reproduce the EXE's
+divide-by-zero crash).
+
+The reconstruction has its own release numbers, which are the git tags of this repository.  The `version` command (`^V`) prints the
+original's line and then the reconstruction and its latest tag, for example
 `Hack version 1.21 (Slak was here!)  hamilton's reconstruction v0.1.0`.  ("hamilton" was tmshort's user name at the time.)
 A build outside a git checkout, or before the first tag, shows a commit id or `unknown` instead of a tag.
-
-As a faithful reproduction, the intent is to not add new features, but to only fix reconstruction bugs: a difference from
-`HACK.EXE` is a bug, and the fix is to match the EXE.  The few differences that are deliberate are listed in
-[`analysis/NOTES_integration.md`](analysis/NOTES_integration.md) (for example, the port does not reproduce the EXE's divide-by-zero crash).
-
-tmshort wanted to recreate the game he played on LSRHS (Lincoln-Sudbury Regional High School) PDP-11/70 and VAX-11/780 Unix machines,
-on modern hardware.  The original HACK.EXE can still be played via DOSBox.  The only source tmshort was able to find was the
-original 1982 version, which does not match what the game had evolved into by the mid 1980s.
 
 **Status:** complete.  It plays like `HACK.EXE`, and it has been checked against the original screen by screen, with the same
 keystrokes and clock (how: [DEVELOPING.md](DEVELOPING.md#how-it-was-checked)).  It is developed on macOS (Apple clang) and builds
