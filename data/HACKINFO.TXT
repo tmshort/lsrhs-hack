@@ -113,33 +113,33 @@ Items:
 	tripe ration - 20 wt
 ! - Potion (all 25 wt)
 	paralysis -> freezes you
-	monster detection -> detects a number of monsters
+	monster detection -> detects all monsters on the level
 	blindness -> blinds you
 	fruit juice -> acts as food
-	extra HP's -> raise HP's for a while
-	second sight -> cures blindness
+	extra HP's -> adds half your max HP to your HP (can go above your max)
+	second sight -> cures blindness, lets you see invisible for a while
 	gain level -> increases your level
 	gain strength -> increases your strength
 	invisibility -> makes you invisible
 	speed -> increases your speed
 	confusion -> makes you confused
-	poison -> you're poisoned (confuse, reduce str, slow, instant, blind)
+	poison -> you're poisoned (lose HP, lose str, slow poison, blind, confused, hungry, rarely instant death)
 	forgetfulness -> makes you "forget" the level
-	healing -> heals you or increases HP permanently
-	restore strength -> cures you of poison
-	extra healing -> heals you or increases HP permanently
-	alcohol -> confuses you
+	healing -> heals you, or increases max HP if it would heal past it; cures blindness, confusion, slow poison
+	restore strength -> restores your strength, cures slow poison
+	extra healing -> like healing, but heals more
+	alcohol -> confuses you, makes you berserk, may knock you out
 	object detection -> detects objects
 ? - Scrolls (all 25 wt)
 	magic mapping -> maps out the level
 	resurrection -> limited protection from death
 	gold detection -> detects gold on a level
 	enchant armor -> +1 on armor/shield
-	confuse monster -> confuses a monster
-	genocide -> permanently kills a monster
+	confuse monster -> your hands glow: the next monster(s) you hit are confused
+	genocide -> kills every monster of one kind (you pick the letter)
 	scare monsters -> scares monsters
 	rust armor -> -1 on armor/shield
-	destroy monsters -> destroys a number of monsters on a level
+	destroy monsters -> destroys all monsters on the level (not a shopkeeper)
 	identify -> lets you identify a weapon, armor, scroll, potion, ring, 
 		or wand
 	charge wand -> puts charges into a wand
@@ -170,7 +170,7 @@ Items:
 	light -> lights up a dark room
 	striking -> attacks a monster
 = - Ring (all 2 wt)
-	adornment -> makes you look good
+	adornment -> no effect
 	protection -> changes AC, may be cursed
 	stealth -> makes sleeping monsters keep on sleeping
 	fire & cold resistance -> protects you from fire & cold
@@ -178,12 +178,12 @@ Items:
 	teleportation -> teleports you randomly, cursed
 	searching -> automatically finds secret doors and traps
 	see invisible -> lets you see invisible monsters
-	regeneration -> heals HP's fast
+	regeneration -> heals HP's fast, but you get hungry faster
 	hunger -> makes you hungry fast, cursed
 	gain strength -> changes str, may be cursed
 	another chance -> gives you another life
-	poison resistance -> makes you immune to poison
-	protection from magic -> protects you from magic
+	poison resistance -> protects you from poison (most of the time)
+	protection from magic -> protects you from magic missiles, paralysis, stoning and rust
 	aggravate monster -> aggravates monsters, cursed
 	berzerking -> won't let you stop fighting, cursed
 	increase damage -> increases damage, may be cursed
@@ -191,12 +191,12 @@ Items:
 ^ - Traps (invisible until found or set off)
 	monster -> creates a monster when set off
 	boulder/falling rock -> drops a rock on you
-	arrow -> reduces HP (permanently sometimes)
-	dart -> as arrow trap
+	arrow -> reduces HP
+	dart -> as arrow trap, may be poisoned
 	water -> dumps water on you, may rust armor/shield
 	pit -> reduces HP, stuck in pit
-	bear trap -> reduces HP, stuck in bear trap
-	trap door -> drops you to another (lower) level
+	bear trap -> stuck in the trap for a few turns
+	trap door -> drops you one or more levels (and hurts you)
 	sleeping gas -> puts you to sleep
 	teleportation -> teleports you randomly
 $ - Gold (no wt)
@@ -208,15 +208,15 @@ Corridors are semi-dark blocks.
 Room areas are light blocks.
 
 Special Rooms:
-	locking rooms -> doors lock upon leaving room
-	closing wall rooms -> door locks when wall closes in
-	smelly rooms -> torches/lanterns may explode
+	locking rooms -> the door you came in by locks behind you, or doors lock as you step onto them from inside
+	closing wall rooms -> when you leave by a door, the doors lock and a wall slides in; if you are still inside it crushes you
+	smelly rooms -> "smells funny"; in some, a lit torch or lantern makes the room explode
 	evil rooms -> random beams are shot around
 	happy rooms -> makes you happy to be in it
 	dark rooms -> can't see much except with torch/lantern
 	colored rooms -> makes you glad to be out of them
-	disappearing door rooms -> doors disappear when room is entered
-	plinking rooms -> monsters randomly appear in room
+	disappearing door rooms -> the doors disappear (become secret doors) when you leave the room
+	plinking rooms -> a monster appears every 5 to 14 turns while you are inside
 	"Fred" shops -> places to buy/sell items
 		Fred's Food Mart -> buy food
 		Aaron's Armory -> buy armor
