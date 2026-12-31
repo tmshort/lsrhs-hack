@@ -1,4 +1,4 @@
-# HACK.EXE reconstruction
+# LSRHS Hack
 
 C source recreated from the DOS port of Jay Fenlason's Hack (`HACK.EXE`, built with Lattice C 2.1, 16-bit small model)
 by decompiling the binary and rewriting it as readable, portable C99.  The goal is a reasonably faithful reproduction of
