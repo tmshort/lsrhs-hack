@@ -30,14 +30,34 @@
  * Special-function dispatch (replaces the EXE's near-pointer calls)
  * ------------------------------------------------------------------------------------ */
 /* Call the monster's special function with selector sel (only monsters whose mflags have a MF_HOOK_* bit have one). */
+#ifdef HACK_TESTHOOKS
+/* test only: HACK_FXLOG=file appends one line for each special function that runs: kind, monster, function's offset from fxlog
+ * (nm on the binary gives the names).  Kinds: H = a monster's hook (with its selector), E = an attack effect. */
+static void fxlog(char kind, const struct monst *m, int sel, void (*fn)(void))
+{
+    static FILE *f;
+    static int init;
+    if (!init) { const char *n = getenv("HACK_FXLOG"); init = 1; if (n) f = fopen(n, "a"); }
+    if (f) { fprintf(f, "%c %s %d %ld\n", kind, m->mdat.mname, sel, (long)((char *)fn - (char *)fxlog));   /* offset from fxlog: same in every run */ fflush(f); }
+}
+#endif
+
 static int call_special(const struct monst *m, int sel)
 {
+#ifdef HACK_TESTHOOKS
+    if (m->mdat.hook != NULL)
+        fxlog('H', m, sel, (void (*)(void))m->mdat.hook);
+#endif
     return m->mdat.hook != NULL ? m->mdat.hook(sel) : 0;
 }
 
 /* run an attack-effect function (an effect ignores its argument) */
 static void call_effect(mattk_fn_t effect)
 {
+#ifdef HACK_TESTHOOKS
+    if (effect != NULL)
+        fxlog('E', mtmp, 0, (void (*)(void))effect);
+#endif
     if (effect != NULL)
         effect(0);
 }

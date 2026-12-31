@@ -37,7 +37,7 @@ Test hooks (compiled into `hack_test` only, selected by environment variables): 
 |---|---|
 | `smoke.py`, `par.sh`, `runseeds.sh` | Random-key runs of `./hack` (or a sanitizer build) in a pty, reporting crashes. |
 | `fuzzlevels.sh`, `levtest.c` | Start at depth N with many hit points (`make fuzz`); stress the level generator (`make levtest`). |
-| `timertest.c`, `objtest.c` | Unit tests that need no copy of the EXE: `make timertest` (cancelling the slow-poison timers) and `make objtest` (the object type names in `hack.h` are the types the game prints). |
+| `timertest.c`, `objtest.c`, `attacktest.c` | Unit tests that need no copy of the EXE: `make timertest` (cancelling the slow-poison timers), `make objtest` (the object type names in `hack.h` are the types the game prints) and `make attacktest` (every monster with an attack effect uses it; needs the test hooks, which log the special functions that run to `$HACK_FXLOG`). |
 | `asanreplay.py FILE.keys` | Replays a recorded session under `./hack_tasan` (build: see below) and prints any sanitizer report. |
 | `savetest.py` | Save and restore round trip: play, save with `S`, restart, compare the status line.  Needs pyte (`.venv/bin/python tools/savetest.py ./hack SEED`, with `data/moves` copied to `run/moves`); prints MATCH, MISMATCH or SKIP (the character died first). |
 

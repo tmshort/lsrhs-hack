@@ -52,6 +52,11 @@ objtest:
 	$(CC) -std=c99 -O1 -g -Wall -Wextra -Isrc -Dmain=game_main -o objtest tools/objtest.c $(addprefix src/,$(addsuffix .c,$(SRCS)))
 	./objtest
 
+# does every monster with an attack effect use it?  Needs the test hooks:  make attacktest
+attacktest:
+	$(CC) -std=c99 -O1 -g -Wall -Wextra -DHACK_TESTHOOKS -Isrc -Dmain=game_main -o attacktest tools/attacktest.c $(addprefix src/,$(addsuffix .c,$(SRCS)))
+	yes ' ' | timeout 300 ./attacktest 2>&1 >/dev/null | grep -a .   # the game's --More-- prompts read the keyboard: feed it spaces
+
 # build with the HACK_DOSTIME test hook for comparison against HACK.EXE: ./hack_test
 testbin:
 	$(MAKE) OBJDIR=obj_test BIN=hack_test CFLAGS="-std=c99 -O1 -g -Wall -Wextra -DHACK_TESTHOOKS" hack_test
@@ -81,5 +86,5 @@ analyze:
 	@set -e; for f in $(CSRCS); do $(CC) -std=c99 --analyze -Xanalyzer -analyzer-output=text -o /dev/null -Isrc $(DATADIR_DEF) $$f; done
 
 clean:
-	rm -rf obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM
-.PHONY: clean asan play levtest timertest objtest fuzz testbin
+	rm -rf obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM attacktest attacktest.dSYM attacktest.log
+.PHONY: clean asan play levtest timertest objtest attacktest fuzz testbin

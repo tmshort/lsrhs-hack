@@ -27,6 +27,9 @@ timertest
 timertest.dSYM/
 objtest
 objtest.dSYM/
+attacktest
+attacktest.dSYM/
+attacktest.log
 obj2/
 obj_fuzz/
 obj_asan/
