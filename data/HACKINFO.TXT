@@ -22,12 +22,13 @@ o - orc -> has bow and arrows (5)
 p - pickpocket -> steals gold and teleports away
 q - queevolt -> shocks
 r - giant rat
-s - stalactiod -> falls down on you
+s - stalactoid -> falls down on you
 t - teleporter -> teleports
 u - unox
 v - viper -> poison bite
 w - wraith -> lose experience
 x - xyloman 
+y - yellow light -> explodes, blinds you
 z - zombie -> can attack twice
 A - giant ant -> reduce str
 B - giant bear -> "hugs" and crushes
@@ -41,7 +42,7 @@ I - NOT A MONSTER
 J - jaguar -> can attack several times
 K - killer bee -> poison sting
 L - rock lobster
-M - megaworm -> swallows and digests
+M - mega-worm -> swallows and digests
 N - nepto
 O - oxidizer -> rusts armor
 P - phase shifter
@@ -72,7 +73,7 @@ Items:
 	flask oil - 15 wt
 	mirror - 5 wt
 	cross - 5 wt
-	sphere of power - 2? wt
+	sphere of power - 5 wt
 * - Gem (all 3 wt)
 	violet, glowing, smokey, grey, magma, white, clear, emerald, purple,
 	bubbly,	puce, ebony, yellow, ruby, light green, pink, swirly, orange
@@ -83,18 +84,18 @@ Items:
 	sling bullets - 2 wt/bullet
 	bow - 60 wt ((w)ield to (t)hrow arrows better)
 	arrows - 2 wt/arrow
-	crossbow - 50 wt ((w)eild to (t)hrow bolts better)
+	crossbow - 50 wt ((w)ield to (t)hrow bolts better)
 	bolts - 2 wt/bolt
 	dart - 5 wt/dart
 	dagger - 10 wt
 	hand axe - 50 wt
 	mace - 100 wt
 	flail - 150 wt
-	long sword - 30 wt
+	long sword - 60 wt
 	spear - 50 wt
 	2-handed sword - 250 wt
 [ - Armor
-	elfin chain - ?(lighter than chain) wt - AC +8
+	elfin chain - 100 wt - AC +8
 	plate - 450 wt - AC +7
 	splint - 400 wt - AC +6
 	chain - 300 wt - AC +5
@@ -128,7 +129,7 @@ Items:
 	restore strength -> cures you of poison
 	extra healing -> heals you or increases HP permanently
 	alcohol -> confuses you
-	object detection -> detects of objects
+	object detection -> detects objects
 ? - Scrolls (all 25 wt)
 	magic mapping -> maps out the level
 	resurrection -> limited protection from death
@@ -219,12 +220,12 @@ Special Rooms:
 	"Fred" shops -> places to buy/sell items
 		Fred's Food Mart -> buy food
 		Aaron's Armory -> buy armor
-		Warren's Weapons Shop -> buy weapons
+		Warren's Weapon Shop -> buy weapons
 		Mark's Magic Shop -> buy wands
 		Richard's Ring Store -> buy rings
 		Ralph's Random Shop -> buy anything (almost)
 		Greg's Gem Store -> buy gems
-		Steve's Scroll Shop -> buy scrolls
+		Steve's Scroll Store -> buy scrolls
 		Paul's Potionary -> buy potions
 
 Commands:
@@ -249,7 +250,7 @@ R - (R)emove <RING>
 S - (S)ave
 T - (T)ake off <ARMOR>
 U - run NE
-V - (V)eiw under you
+V - (V)iew under you
 W - (W)ear <ARMOR>
 X - NUL
 Y - run NW
@@ -269,7 +270,7 @@ l - walk E
 m - NULL
 n - walk SE
 o - (o)ption
-p - (p)ay fred
+p - (p)ay the shopkeeper
 q - (q)uaff <POTION>
 r - (r)ead <SCROLL>
 s - (s)earch
@@ -292,7 +293,7 @@ z - (z)ap <WAND>
 ) - tell weapon wielded
 % - tell how hungry you are
 $ - tell score
-! - redraw screen
+! - Run a shell
 <RETURN> - clear upper line
 <SPACE> - clear upper line
 <BACKSPACE> run W
@@ -328,20 +329,22 @@ OPTIONS (inverse)
 	take* -> lets you take items w/o (g)et (notake)
 	clear* -> clears map while listing items (noclear)
 	nolist -> does not list price list/top score (list*)
-	notakeask* -> automaticly takes item (takeask)
+	notakeask* -> automatically takes item (takeask)
 	name <NAME> -> lets you name yourself
-* Are set automatically unless you set HACKOPTS
+* Are set automatically unless you set HACK
 
-HACKOPTS
+HACK (environment variable)
 
 set HACK=<OPTIONS>
 Options:
 	name <NAME>
 	takeask/notakeask*
+	take*/notake
 	passgo/nopassgo*
 	noclear/clear*
 	nolist/list*
 	istring <ITEMS TO BUY>
+	keys <FILE> (load saved command keys from FILE)
 * Are set automatically if the option before the slash is not picked
 
 Ex: set HACK=name ME,istring efruv3x3A,passgo,takeask
@@ -363,5 +366,4 @@ Level - Minimum Experience
 11	5120
 12	10240
 13	20480
-14	40960
-15	81920 etc. 
+14	40960 (the highest level)
