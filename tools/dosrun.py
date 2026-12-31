@@ -28,6 +28,8 @@ class Dos:
         self.a = a
         self.keys = list(parse_keys(a.keys))
         self.screen = [[' '] * COLS for _ in range(ROWS)]
+        self.attr = [[7] * COLS for _ in range(ROWS)]       # the BIOS attribute of each cell (int 10h AH=09 sets it; text and AH=0A keep it)
+        self.attrs = []
         self.cx = self.cy = 0
         self.files = {}      # handle -> file object
         self.nexth = 5
@@ -66,6 +68,8 @@ class Dos:
         if self.cy == ROWS - 1:
             self.screen.pop(0)
             self.screen.append([' '] * COLS)
+            self.attr.pop(0)
+            self.attr.append([7] * COLS)
         else:
             self.cy += 1
 
@@ -76,11 +80,19 @@ class Dos:
             if up:
                 for r in range(top, bot):
                     self.screen[r][left:right + 1] = self.screen[r + 1][left:right + 1]
+                    self.attr[r][left:right + 1] = self.attr[r + 1][left:right + 1]
                 self.screen[bot][left:right + 1] = [' '] * (right - left + 1)
+                self.attr[bot][left:right + 1] = [7] * (right - left + 1)
             else:
                 for r in range(bot, top, -1):
                     self.screen[r][left:right + 1] = self.screen[r - 1][left:right + 1]
+                    self.attr[r][left:right + 1] = self.attr[r - 1][left:right + 1]
                 self.screen[top][left:right + 1] = [' '] * (right - left + 1)
+                self.attr[top][left:right + 1] = [7] * (right - left + 1)
+
+    def attr_text(self):
+        """One hex digit per cell, 25 rows of 80: the foreground colour (0-f) of the cell; blank cells count as 7."""
+        return ''.join('%x' % (7 if self.screen[r][c] == ' ' else self.attr[r][c] & 15) for r in range(ROWS) for c in range(COLS))
 
     def text(self):
         return '\n'.join(''.join(r).rstrip() for r in self.screen) + '\ncursor=(%d,%d)' % (self.cx, self.cy)
@@ -171,6 +183,7 @@ def main():
     ap.add_argument('--godhp', type=int, default=0, help='test hook: set HP/max HP to N at every key request')
     ap.add_argument('--dive', type=int, default=0, help='test hook: every N keys, put the player on the down stairs and press >')
     ap.add_argument('--crlog', help='log the level map at every create_room (f734d) call')
+    ap.add_argument('--attrs', help='write JSON list of the colour of every cell (25x80 hex digits) per key request, like --snap')
     ap.add_argument('--snap', help='write JSON list of screens, one per key request')
     ap.add_argument('--objlog', help='write the floor object list (pos,olet,otyp,ofl;...), one line per key request')
     ap.add_argument('--levllog', help='write the 3680 bytes of the map (levl[]) as hex, one line per key request')
@@ -232,6 +245,7 @@ def main():
                     if a.bot: dos.keys.insert(0, ord('>'))        # replays already contain the recorded '>'
             if a.godhp: uc.mem_write((R(UC_X86_REG_DS) << 4) + 0x4874, struct.pack('<HH', a.godhp, a.godhp))
             if a.snap: dos.snaps.append(dos.text())
+            if a.attrs: dos.attrs.append(dos.attr_text())
             if a.state:
                 dsb = R(UC_X86_REG_DS) << 4
                 cells = bytes(uc.mem_read(dsb + 0x379e, 3680))
@@ -358,7 +372,7 @@ def main():
         bx = R(UC_X86_REG_BX); cx = R(UC_X86_REG_CX); dx = R(UC_X86_REG_DX)
         tr('int10 ah=%02x al=%02x bx=%04x cx=%04x dx=%04x' % (ah, al, bx, cx, dx), 'cur=(%d,%d)' % (dos.cx, dos.cy))
         if ah == 0x00:
-            dos.screen = [[' '] * COLS for _ in range(ROWS)]; dos.cx = dos.cy = 0
+            dos.screen = [[' '] * COLS for _ in range(ROWS)]; dos.attr = [[7] * COLS for _ in range(ROWS)]; dos.cx = dos.cy = 0
         elif ah == 0x01:
             pass
         elif ah == 0x02:
@@ -370,7 +384,9 @@ def main():
         elif ah in (0x09, 0x0a):
             g = dos.glyph(bytes([al]).decode('cp437'))
             for i in range(max(1, cx)):          # repeat count, no cursor advance, clipped at end of line
-                if dos.cx + i < COLS: dos.screen[dos.cy][dos.cx + i] = g
+                if dos.cx + i < COLS:
+                    dos.screen[dos.cy][dos.cx + i] = g
+                    if ah == 0x09: dos.attr[dos.cy][dos.cx + i] = bx & 0xff
         elif ah == 0x0e:
             dos.putc(bytes([al]).decode('cp437'))
         elif ah == 0x0f:
@@ -424,6 +440,8 @@ def main():
     if olf: olf.close()
     if a.snap:
         dos.snaps.append(dos.text()); json.dump(dos.snaps, open(a.snap, 'w'))
+    if a.attrs:
+        dos.attrs.append(dos.attr_text()); json.dump(dos.attrs, open(a.attrs, 'w'))
     dos.dump('final; keys used=%d exit=%s out_of_keys=%s' % (dos.nkeys, dos.exit_code, dos.out_of_keys))
     for l in dos.log: sys.stderr.write('file: %r\n' % (l,))
     if dos.unknown: sys.stderr.write('unhandled: %s\n' % sorted(dos.unknown))

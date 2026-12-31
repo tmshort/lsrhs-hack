@@ -1042,7 +1042,7 @@ void cornline(const char *fmt, ...)
                 if ((r->fl & CF_SEEN) == 0)
                     port_putch(' ');
                 else
-                    port_putch(r->scrsym);
+                    port_putglyph(r->scrsym);
                 scr_x++;
             }
             corner_ext[corner_lines] = len;

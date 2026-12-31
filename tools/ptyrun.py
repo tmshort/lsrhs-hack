@@ -16,7 +16,7 @@ def main():
     ap.add_argument('--keys', default=''); ap.add_argument('--time', default='12:00:00.00')
     ap.add_argument('--env', action='append', default=[])
     ap.add_argument('--quiet', type=float, default=0.6)
-    ap.add_argument('--snap'); ap.add_argument('--delay', type=float, default=0.12)
+    ap.add_argument('--snap'); ap.add_argument('--attrs', help='write JSON list of the colour of every cell (25x80 hex digits) per key request'); ap.add_argument('--delay', type=float, default=0.12)
     a = ap.parse_args()
     os.makedirs(a.dir, exist_ok=True)
     env = dict(os.environ, HACKDIR=os.path.abspath(a.dir), HACK_DOSTIME=a.time,
@@ -41,11 +41,22 @@ def main():
         return got, False
     def text():
         return '\n'.join(r.rstrip() for r in screen.display) + '\ncursor=(%d,%d)' % (screen.cursor.x, screen.cursor.y)
-    snaps = []
+    PYTE_COLORS = {'default': 7, 'white': 7, 'black': 0, 'blue': 1, 'green': 2, 'cyan': 3, 'red': 4, 'magenta': 5, 'brown': 6,
+                   'brightblack': 8, 'brightblue': 9, 'brightgreen': 10, 'brightcyan': 11, 'brightred': 12, 'brightmagenta': 13,
+                   'brightbrown': 14, 'brightyellow': 14, 'brightwhite': 15}
+    def attr_text():
+        """One hex digit per cell, 25 rows of 80: the foreground colour (0-f); blank cells count as 7 (as dosrun.py's --attrs)."""
+        out = []
+        for y in range(ROWS):
+            for x in range(COLS):
+                c = screen.buffer[y][x]
+                out.append('%x' % (7 if c.data == ' ' else PYTE_COLORS.get(c.fg, 7)))
+        return ''.join(out)
+    snaps = []; attrs = []
     drain(1.5)
     keys = bytes(parse_keys(a.keys)); dead = False
     for k in keys:
-        snaps.append(text())
+        snaps.append(text()); attrs.append(attr_text())
         try: os.write(fd, bytes([k]))
         except OSError: dead = True; break
         _, dead = drain(a.delay)
@@ -53,6 +64,8 @@ def main():
     if not dead: _, dead = drain(a.quiet)
     if a.snap:
         import json; snaps.append(text()); json.dump(snaps, open(a.snap, 'w'))
+    if a.attrs:
+        import json; attrs.append(attr_text()); json.dump(attrs, open(a.attrs, 'w'))
     sys.stdout.write('+' + '-' * COLS + '+  final; exited=%s\n' % dead)
     for row in screen.display:
         sys.stdout.write('|' + row.ljust(COLS)[:COLS] + '|\n')

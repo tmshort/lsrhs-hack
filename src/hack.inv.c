@@ -939,7 +939,7 @@ void put_map_char(int x, int y, int ch)   /* EXE fd304 */
     scr_x = x;
     scr_y = y + 1;
     port_gotoxy(x, y + 1);
-    port_putch(ch);
+    port_putglyph(ch);
     scr_x = scr_x + 1;
 }
 

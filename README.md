@@ -17,7 +17,7 @@ on modern hardware.  The original HACK.EXE can still be played via DOSBox.  The 
 original 1982 version, which does not match what the game had evolved into by the mid 1980s.
 
 **Status:** complete and checked against the original program on a set of recorded games (see [How it was checked](#how-it-was-checked)).
-Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE` runs.  It uses nothing but the C library and a
+Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE` runs (the characters and, since 0.1.3, their colours).  It uses nothing but the C library and a
 POSIX terminal.  On Linux with GCC, `make` and `make warn` build without warnings (checked by the author); the comparison tests
 have only been run on macOS, and BSD has not been tried.
 
@@ -77,6 +77,7 @@ Every variable the program reads.  The first group works in every build; the oth
 | `HACK` | The options string (`name`, `passgo`, `clear`, `take`, `takeask`, `list`, `keys <file>`, `istring <canned input>`), as in the DOS `hack.bat`. |
 | `HACKDIR` | The directory for `hack.sav`, `level.N` and the score file `hack.lst`.  Default: the current directory.  The help text `moves` is looked up there first (so the original DOS `MOVES` file works too), then in the source tree's `data/`; that path is fixed when you build, so move the tree and you must rebuild. |
 | `HACK_CHARSET` | How the map characters are written to the terminal.  The game draws with IBM PC code page 437 bytes (the walls, the floor shade, the doors, the hero's smiley); plain ASCII `0x20`..`0x7e` is always written as is.  `cp437`: the raw bytes, for a terminal that is in CP437 mode.  `utf8`: the matching Unicode characters (box drawing, shades, the smiley).  `ascii`: a plain ASCII look-alike for each (the hero is `@`, the walls `\|` and `-`, the floor `.`, a door `+`, a corridor or doorless doorway `#`).  Any other non-empty value means `ascii`.  If it is unset the locale decides: the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set, and `utf8` if it mentions UTF-8, otherwise `ascii`.  It only changes the output; the keys you type are not affected. |
+| `HACK_COLOR` | Colour for the map, as on a colour display with the original: walls green, doors light blue, the hero brown, the stairs light blue and cyan, objects and monsters by their letter (the EXE derives each attribute from the character).  Text stays in the terminal's own colour.  On by default when the output is a terminal (off for a pipe, with `NO_COLOR` set, or for `TERM=dumb`); `HACK_COLOR=0` turns it off and `HACK_COLOR=1` forces it on. |
 | `LC_ALL`, `LC_CTYPE`, `LANG` | Read only to choose the default for `HACK_CHARSET`, in that order. |
 | `SHELL` | The shell the `!` command starts (default `/bin/sh`). |
 | `HACK_DOSTIME=H:M:S.C` | *`hack_test`* (`make testbin`).  A fixed "DOS clock", which seeds the random numbers, so a run can be compared with `HACK.EXE`. |

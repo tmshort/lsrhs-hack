@@ -39,16 +39,20 @@ def sessions():
 def keys_of(s):
     return open(os.path.join(root, 'tools/sessions', s['name'] + '.keys')).read().rstrip('\r\n')   # keys may end in spaces
 
+def attrs_of(path):
+    """The colour file next to a screens file: NAME.json -> NAME.attrs.json (one 25x80 string of hex digits per screen)."""
+    return path[:-5] + '.attrs.json'
+
 def golden(s, refresh):
     g = os.path.join(root, 'run/golden', s['name'] + '.json')
-    if os.path.exists(g) and not refresh:
+    if os.path.exists(g) and os.path.exists(attrs_of(g)) and not refresh:
         return g
     os.makedirs(os.path.dirname(g), exist_ok=True)
     d = os.path.join(root, 'run/golden_work', s['name']); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     for f in ('HACKINFO.TXT', 'MOVES', 'MOVES.1'):
         shutil.copy(os.path.join(root, '..', f), d)
     cmd = [py, root + '/tools/dosrun.py', '--exe', root + '/../HACK.EXE', '--dir', d, '--keys', keys_of(s),
-           '--time', s['time'], '--env', env_hack, '--snap', g]
+           '--time', s['time'], '--env', env_hack, '--snap', g, '--attrs', attrs_of(g)]
     if s['godhp'] != '0': cmd += ['--godhp', s['godhp']]
     if s['dive'] != '0': cmd += ['--dive', s['dive']]
     subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -66,12 +70,12 @@ def run_new(s):
     if s['godhp'] != '0': env['HACK_GODHP'] = s['godhp']
     if s['dive'] != '0': env['HACK_DIVE'] = s['dive']
     subprocess.run([py, root + '/tools/ptyrun.py', '--bin', testbin, '--dir', d, '--keys', keys_of(s),
-                    '--time', s['time'], '--env', env_hack, '--snap', out, '--delay', '0.04'],
+                    '--time', s['time'], '--env', env_hack, '--snap', out, '--attrs', attrs_of(out), '--delay', '0.04'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     return out
 
-def check(s, g, n):
-    E = json.load(open(g)); N = json.load(open(n))
+def check(s, g, npath):
+    E = json.load(open(g)); N = json.load(open(npath))
     lim = s['limit'] or min(len(E), len(N))
     for i in range(min(lim, len(E), len(N))):
         e, n = E[i], N[i]
@@ -83,6 +87,17 @@ def check(s, g, n):
             n = '\n'.join(n.split('\n')[:25])
         if e != n:
             return '%-5s FAIL at screen %d of %d' % (s['name'], i, lim), (E[i], N[i])
+    EA, NA = json.load(open(attrs_of(g))), json.load(open(attrs_of(npath)))       # the colours: compared where the text is
+    for i in range(min(lim, len(E), len(N), len(EA), len(NA))):
+        if s['exits'] and i == min(lim, len(E), len(N)) - 1:
+            continue
+        for r in range(25):
+            if s['ignore'] and s['ignore'] in E[i].split('\n')[r]:
+                continue
+            if EA[i][r * 80:(r + 1) * 80] != NA[i][r * 80:(r + 1) * 80]:
+                cols = [c for c in range(80) if EA[i][r * 80 + c] != NA[i][r * 80 + c]]
+                return '%-5s FAIL (colours) at screen %d, row %d, columns %s' % (s['name'], i, r, cols[:8]), (
+                    E[i].split('\n')[r] + '\n' + EA[i][r * 80:(r + 1) * 80], N[i].split('\n')[r] + '\n' + NA[i][r * 80:(r + 1) * 80])
     if len(N) < min(lim, len(E)):
         return '%-5s FAIL: new build stopped after %d screens (expected %d)' % (s['name'], len(N), lim), None
     return '%-5s ok (%d screens)' % (s['name'], min(lim, len(E), len(N))), None

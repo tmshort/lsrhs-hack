@@ -149,6 +149,53 @@ static void put_glyph_byte(int c)
     else if (charset == 1) fputs(cp437_utf8[c], stdout);
     else putchar(cp437_ascii[c]);
 }
+
+/* Colour.  HACK.EXE draws every map glyph with the BIOS "write character and attribute" call and an attribute it works out from the
+ * character (EXE efa7); text is always attribute 7 (light grey, the terminal's own colour here).  In the EXE:
+ *   a glyph below 0x07 (the hero, 0x01), a door (0xce) or a character below 0xb3 (ASCII, the floor 0xb0, the corridor 0xb1): (ch & 15) ^ 7,
+ *   with 0 (ch & 15 == 7) shown as 10 and 8 (ch & 15 == 15) as 9;  any other box-drawing character (the walls): 2, green.
+ * The EXE also skips colour on a monochrome display; here colour is used when stdout is a terminal, unless $NO_COLOR is set or
+ * $HACK_COLOR is 0 (1 forces it on).  The CGA colour numbers become ANSI colours below. */
+static int color_on = -1;
+static int glyph_attr(int ch)
+{
+    int a;
+
+    ch &= 0xff;
+    if (ch >= 0x07 && ch < 0x20)
+        return 7;                                   /* control codes are written as characters, with no attribute */
+    if (ch >= 0xb3 && ch != 0xce)
+        return 2;
+    a = (ch & 15) ^ 7;
+    if (a == 0)
+        a = 10;
+    else if (a == 8)
+        a = 9;
+    return a;
+}
+void port_putglyph(int c)
+{
+    static const char ansi[8] = { 0, 4, 2, 6, 1, 5, 3, 7 };     /* CGA colour 0..7 (black, blue, green, cyan, red, magenta, brown, grey) */
+    int a = 7;
+
+    if (color_on < 0) {
+        const char *e = getenv("HACK_COLOR");
+        const char *t = getenv("TERM");
+        if (e && *e)
+            color_on = strcmp(e, "0") != 0;
+        else
+            color_on = isatty(1) && getenv("NO_COLOR") == NULL && !(t && !strcmp(t, "dumb"));
+    }
+    if (color_on)
+        a = glyph_attr(c);
+    if (a == 7) {
+        port_putch(c);
+        return;
+    }
+    printf("\033[%dm", ((a & 8) ? 90 : 30) + ansi[a & 7]);
+    port_putch(c);
+    fputs("\033[0m", stdout);
+}
 static void restore_tty(void)
 {
     if (tty_raw) { tcsetattr(0, TCSAFLUSH, &saved_tio); tty_raw = 0; }

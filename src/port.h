@@ -41,6 +41,7 @@ NORETURN void port_exit(int status);        /* restore tty and exit */
 /* ---- screen (0-based col,row) ---- */
 void port_gotoxy(int x, int y);
 void port_putch(int c);            /* handles \b \r \n \t \a, wraps at column 80 */
+void port_putglyph(int c);         /* a map glyph in its colour (EXE efa7); put_map_char and the corner list's repaint use it */
 void port_puts(const char *s);
 void port_cls(void);
 void port_clreol(void);
