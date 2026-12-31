@@ -42,6 +42,7 @@ Every variable the program reads.  The first group works in every build; the oth
 | `HACK_RNGBT=n` | *`hack_test`*, with `HACK_RNGLOG`.  Also write a backtrace into the log at the n-th random number call (0 is the first), to find who made it. |
 | `HACK_MONLOG=file` | *`hack_test`*.  At each key request write one line listing the monsters (position, letter, state bytes, hit points). |
 | `HACK_CRLOG=file` | *`hack_test`*.  Write the room-creation attempts of the level generator (the rectangle and the map of cell types). |
+| `HACK_STATELOG=file` | *`hack_test`*.  At each key request write one line with the scalar globals whose address in the EXE is known (`tools/state_vars.json`); `tools/statecmp.py` compares it with the same dump of HACK.EXE. |
 | `HACK_FXLOG=file` | *`hack_test`*.  Append a line for every monster hook (`H`) and attack effect (`E`) that runs, with the function's offset (`nm` gives the names); `make attacktest` uses it. |
 | `HACK_FUZZ_LEVEL=N`, `HACK_FUZZ_HP=N` | *`hack_fuzz`* (`make fuzz`).  Start on dungeon level N, and with N hit points. |
 

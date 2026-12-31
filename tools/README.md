@@ -19,7 +19,9 @@ Run everything from the repository root.  `run/` is scratch space and is git-ign
 | `regress.py` | **The regression test.**  Replays the recorded sessions in `sessions/` (see `sessions/manifest.txt`) on `./hack_test` and compares every screen with HACK.EXE's.  `--quick` = 3 short sessions (~1 min), `--refresh` = regenerate HACK.EXE's screens (cached in `run/golden/`), `--jobs N`.  Run `make testbin` first. |
 | `dosrun.py` | Runs the unmodified `HACK.EXE` headless: Unicorn x86 emulator with a small DOS/BIOS layer (the program uses only int 21h and int 10h).  Fixed clock, scripted keys, screen snapshots, RNG / monster / map logging, an optional bot.  |
 | `ptyrun.py` | Runs `./hack_test` in a pseudo-terminal with the same scripted keys and clock and prints the 80x25 screen. |
-| `stepcmp.py KEYS` | Runs both with the same keys and reports the first keystroke after which the screens differ. |
+| `stepcmp.py KEYS` | Runs both with the same keys and reports the first keystroke after which the screens differ, and the first scalar global (of 85) that differs (see `statecmp.py`). |
+| `statecmp.py EXE_LOG NEW_LOG` | Compares the state logs written by `dosrun.py --state` and by the test build (`HACK_STATELOG`): at every key request, the scalar globals listed in `state_vars.json` (generated from `hack.h` by `gen_state_vars.py`).  Cell addresses are converted to indexes; `state_ignore.txt` lists variables to skip.  Shows *why* two screens will differ before they do. |
+| `itemfuzz.py FIRST COUNT [--keys N] [--deep]` | Differential fuzzer: random purchases in the start shop and random item commands and moves (with the items it owns), run on HACK.EXE and the port, every screen compared.  `--deep` dives a level every 12 key requests to reach the deep monsters and maze levels.  A divide error in the EXE (the falling-boulder deviation) is not counted.  Differing sessions are listed and their keys saved in `run/itemfuzz/`. |
 | `rngcmp.py KEYS` | Compares the sequence of `rn2` calls (argument and generator state) and names the EXE function that made the first differing call. |
 | `botcmp.sh SEED NKEYS TIME` | Lets `bot.py` play HACK.EXE (diving through the dungeon), then replays its keys on the new build and compares. |
 | `compare.sh`, `batch.sh`, `randkeys.py` | Quick one-off comparisons with scripted or random keys. |
@@ -27,7 +29,7 @@ Run everything from the repository root.  `run/` is scratch space and is git-ign
 | `sessions/` | Recorded key sequences (`*.keys`, escapes: `\n`, `\e`, `\xNN`, `^X`) and `manifest.txt` (clock and test hooks for each). |
 
 Test hooks (compiled into `hack_test` only, selected by environment variables, all listed in the README under "Environment
-variables"): `HACK_DOSTIME`, `HACK_GODHP`, `HACK_DIVE`, `HACK_RNGLOG`, `HACK_RNGBT`, `HACK_MONLOG`, `HACK_CRLOG`, `HACK_FXLOG`.
+variables"): `HACK_DOSTIME`, `HACK_GODHP`, `HACK_DIVE`, `HACK_RNGLOG`, `HACK_RNGBT`, `HACK_MONLOG`, `HACK_CRLOG`, `HACK_FXLOG`, `HACK_STATELOG`.
 `dosrun.py` has the matching options (`--time`, `--godhp`, `--dive`, `--rnglog`, `--monlog`, `--crlog`).
 
 ## Other tests
