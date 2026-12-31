@@ -165,7 +165,7 @@ descends from Fenlason's original program, not from those versions.
 
 Who made the DOS port that `HACK.EXE` is has not been established: the files do not say, and the NetHack Wiki does not name the
 porter (see the License section).  `data/HACKINFO.TXT`, a manual for it, is by Todd Short.
-The reconstruction (`src/`, `tools/`) is by Todd Short, written with the help of Claude (Anthropic's AI model; Claude
+The reconstruction (`src/`, `tools/`) is by Todd Short (tmshort), written with the help of Claude (Anthropic's AI model; Claude
 Sonnet 5.5 running in Claude Code), which analysed the decompilation, wrote and tested the C source, and built the
 emulator-based tools that check it against `HACK.EXE`.
 
