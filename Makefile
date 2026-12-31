@@ -68,15 +68,16 @@ objtest:
 # does every monster with an attack effect use it?  Needs the test hooks:  make attacktest
 attacktest:
 	$(CC) -std=c99 -O1 -g -Wall -Wextra -DHACK_TESTHOOKS -Isrc -Dmain=game_main -o attacktest tools/attacktest.c $(addprefix src/,$(addsuffix .c,$(SRCS)))
-	yes ' ' | timeout 300 ./attacktest 2>&1 >/dev/null | grep -a .   # the game's --More-- prompts read the keyboard: feed it spaces
+	@# the game's --More-- prompts read the keyboard: feed it spaces.  `timeout` is not on every system (not on macOS), so it is optional
+	@t=$$(command -v timeout || command -v gtimeout || true); yes ' ' | $$t $${t:+300} ./attacktest 2>&1 >/dev/null | grep -a .
 
 # Everything that runs without HACK.EXE (what the GitHub workflow runs): the unit tests, then random keys on the sanitizer build, starting
 # on dungeon levels 3 to 18 with many hit points so that the deep levels, mazes and special rooms are reached.  Needs python3.
 PYTHON ?= python3
 check: levtest timertest objtest attacktest fuzz
 	@set -e; for sd in 1 2 3 4 5 6; do \
-	    echo "smoke seed $$sd"; HACK_FUZZ_HP=900 HACK_FUZZ_LEVEL=$$((sd * 3)) $(PYTHON) tools/smoke.py ./hack_fuzz 3000 $$sd | grep -a -E "^(sent|signal|SAN)"; \
-	    HACK_FUZZ_HP=900 HACK_FUZZ_LEVEL=$$((sd * 3)) $(PYTHON) tools/smoke.py ./hack_fuzz 3000 $$sd >/dev/null; \
+	    echo "smoke seed $$sd"; rc=0; out=$$(HACK_FUZZ_HP=900 HACK_FUZZ_LEVEL=$$((sd * 3)) $(PYTHON) tools/smoke.py ./hack_fuzz 3000 $$sd 2>&1) || rc=$$?; \
+	    echo "$$out" | grep -a -E "^(sent|signal|SAN|Traceback|[A-Za-z]*Error)"; test $$rc -eq 0; \
 	done
 	@echo "check: ok"
 
@@ -93,11 +94,12 @@ asan:
 
 # every warning clang has, as errors, except the ones that do not apply to this code:
 #   -Wpadded                      struct layout is not something to tune here
+#   -Wunsafe-buffer-usage         (newer clang) flags every array index and pointer arithmetic, which is how this C code works
 #   -Wimplicit-void-ptr-cast      C++ compatibility; this is C
 #   -Wdeclaration-after-statement C99 allows it
 #   -Wreserved-macro-identifier   config.h must define _POSIX_C_SOURCE
 #   -Wpoison-system-directories   about the toolchain's include paths, not the code
-WARN_CLANG := -Weverything -Wpedantic -Wno-padded -Wno-implicit-void-ptr-cast \
+WARN_CLANG := -Weverything -Wpedantic -Wno-padded -Wno-implicit-void-ptr-cast -Wno-unsafe-buffer-usage \
               -Wno-declaration-after-statement -Wno-reserved-macro-identifier -Wno-poison-system-directories
 WARN_GCC   := -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Wcast-align -Wwrite-strings -Wundef -Wredundant-decls \
               -Wnull-dereference -Wduplicated-cond -Wlogical-op

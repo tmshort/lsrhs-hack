@@ -356,7 +356,7 @@ int port_getkey(void)
  * directory whose name matches ignoring case (MOVES vs moves).  Result valid until next call. */
 static const char *find_ci(const char *path)
 {
-    static char buf[1024];
+    static char buf[1024 + 1 + 256];            /* a directory of up to 1023 characters, a slash and a name of up to 255 */
     char dir[1024];
     const char *slash = strrchr(path, '/'), *base = slash ? slash + 1 : path;
     size_t dl = slash ? (size_t)(slash - path) : 0;

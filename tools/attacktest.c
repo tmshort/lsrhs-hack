@@ -6,6 +6,7 @@
  * put next to the hero on a generated level and made to take turns (dochug) until its effect has run, or 4000 turns have
  * passed.  The test build logs the special functions that run (HACK_FXLOG); the monster names in that log are the result.
  * Build and run: make attacktest (hack.lev.c's main is renamed). */
+#include "config.h"           /* first: feature-test macros (setenv) under strict -std=c99 */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

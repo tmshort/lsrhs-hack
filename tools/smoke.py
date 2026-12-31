@@ -9,6 +9,7 @@ binp = sys.argv[1] if len(sys.argv) > 1 else "./hack"
 nkeys = int(sys.argv[2]) if len(sys.argv) > 2 else 500
 seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 import string
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 mode = sys.argv[4] if len(sys.argv) > 4 else "move"
 if mode == "move":
     keys = "hjklyubn" * 6 + "HJKLYUBN" + "s.i:<>" + " "
@@ -23,7 +24,7 @@ if pid == 0:
     os.environ["TERM"] = "xterm"
     import shutil
     d = os.getcwd() + "/run/s%d_%s" % (seed, mode)
-    shutil.rmtree(d, ignore_errors=True); os.makedirs(d); shutil.copy("run/moves", d + "/moves")
+    shutil.rmtree(d, ignore_errors=True); os.makedirs(d); shutil.copy(os.path.join(root, "data", "moves"), d + "/moves")
     os.environ["HACKDIR"] = d
     for _k in ("HACK_FUZZ_LEVEL", "HACK_FUZZ_HP"):
         pass
@@ -43,8 +44,12 @@ def drain(t=0.05):
 drain(0.5)
 random.seed(seed)
 for _ in range(random.randint(0, 6)):
-    os.write(fd, (random.choice(string.ascii_letters[:26] + "ABCDEF") + "\r").encode()); drain(0.1)
-os.write(fd, b"Q\r"); drain(0.5)
+    try: os.write(fd, (random.choice(string.ascii_letters[:26] + "ABCDEF") + "\r").encode())
+    except OSError: break                   # the game has ended
+    drain(0.1)
+try: os.write(fd, b"Q\r")
+except OSError: pass
+drain(0.5)
 sent = 0
 status = None
 for i in range(nkeys):
