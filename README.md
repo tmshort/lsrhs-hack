@@ -17,7 +17,7 @@ on modern hardware.  The original HACK.EXE can still be played via DOSBox.  The 
 original 1982 version, which does not match what the game had evolved into by the mid 1980s.
 
 **Status:** complete and checked against the original program on a set of recorded games (see [How it was checked](#how-it-was-checked)).
-Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE` runs (the characters and, since 0.1.3, their colours).  It uses nothing but the C library and a
+Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE` runs (the characters and their colours).  It uses nothing but the C library and a
 POSIX terminal.  On Linux with GCC, `make` and `make warn` build without warnings (checked by the author); the comparison tests
 have only been run on macOS, and BSD has not been tried.
 
