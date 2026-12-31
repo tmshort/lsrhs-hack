@@ -5,7 +5,7 @@
 The tools that run the original program need `HACK.EXE` (not part of this repository) and its data files
 `HACKINFO.TXT`, `MOVES`, `MOVES.1` in the **parent directory** of the repository (`../HACK.EXE` ...), and a Python
 environment (Python 3, tested with 3.15) with the Unicorn CPU emulator and pyte (a terminal emulator).  The game itself needs
-none of this; `make warn`, `make analyze` and `make coverage` also need clang (and `llvm-cov` and `llvm-profdata`, which come with
+none of this; `make analyze` and `make coverage` also need clang (`make warn` works with clang or GCC), and coverage needs `llvm-cov` and `llvm-profdata`, which come with
 Xcode on macOS and with the `llvm` package on Linux):
 
     python3 -m venv .venv

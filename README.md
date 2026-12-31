@@ -29,11 +29,11 @@ To build and play:
 - a POSIX system with `termios` and the C library; there is no curses or other library, and nothing to install on macOS (Xcode
   command line tools: `xcode-select --install`) or on Linux (Debian and Ubuntu: `sudo apt install build-essential`;
   Fedora: `sudo dnf install gcc make`);
-- a terminal of at least 80x25 that understands ANSI escape sequences; UTF-8 for the default character set (see `HACK_CHARSET`);
+- a terminal of at least 80x25 that understands ANSI escape sequences; a UTF-8 terminal and locale for the box-drawing look; otherwise the game falls back to ASCII (see `HACK_CHARSET`);
 - git is optional: the `version` command shows the latest git tag, or `unknown` when the source is not a git checkout.
 
 Only for the optional checks (see `tools/README.md`): Python 3 with the `unicorn` and `pyte` packages, your own copy of `HACK.EXE`,
-and, for `make warn`, `make analyze` and `make coverage`, clang (`make warn` also works with GCC).  `make testbin`, which builds
+and, for `make analyze` and `make coverage`, clang (`make warn` works with clang or GCC).  `make testbin`, which builds
 the game with the test hooks, uses `execinfo.h` (glibc or macOS; not musl).  Regenerating the analysis files needs Ghidra and a
 JDK (`analysis/README.md`).
 
