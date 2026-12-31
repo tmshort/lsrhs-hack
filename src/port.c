@@ -180,8 +180,10 @@ void port_exit(int status)
 /* ------------------------------------------------------------------ screen */
 void port_gotoxy(int x, int y)
 {
-    if (x < 0) x = 0; if (x >= SCR_COLS) x = SCR_COLS - 1;
-    if (y < 0) y = 0; if (y >= SCR_ROWS) y = SCR_ROWS - 1;
+    if (x < 0) x = 0;
+    if (x >= SCR_COLS) x = SCR_COLS - 1;
+    if (y < 0) y = 0;
+    if (y >= SCR_ROWS) y = SCR_ROWS - 1;
     cur_x = x; cur_y = y;
     printf("\033[%d;%dH", y + 1, x + 1);
 }

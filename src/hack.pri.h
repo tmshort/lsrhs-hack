@@ -72,8 +72,9 @@ void wait_for_space(void);      /* EXE f34e: wait for space, return or newline (
 void scr_clear(void);           /* EXE ef39: clear the screen and reset the message-line state */
 
 /* EXE f063 "cornline" -- the corner text list used for inventories, menus and help.
- * cornline(fmt, ...) appends a formatted line to the list; cornline(NULL, wait) ends it
- * (wait != 0: --More-- first) and restores the screen. */
+ * cornline(fmt, ...) appends a formatted line to the list; cornline_end(wait) ends it
+ * (wait != 0: --More-- first) and restores the screen.  (The EXE has one function: a NULL format means the end.) */
 PRINTF_LIKE(1, 2) void cornline(const char *fmt, ...);
+void cornline_end(int wait);
 
 #endif

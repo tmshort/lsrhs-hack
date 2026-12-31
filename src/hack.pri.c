@@ -993,7 +993,7 @@ int dopay(struct obj *unused_obj UNUSED)
 /* =====================================================================================
  * cornline -- the "corner text list" used by inventory, discoveries, look, help ...
  * EXE f063.  cornline(fmt, ...) writes one formatted line at screen row (lines+1), column 0,
- * over the map; the width of each row's text is remembered so that cornline(NULL, wait)
+ * over the map; the width of each row's text is remembered so that cornline_end(wait)
  * can repaint the map cells underneath (or redraw everything).  After 22 lines it asks for
  * a key and starts over at the top.
  * ===================================================================================== */
@@ -1011,111 +1011,108 @@ void wait_for_space(void)
 
 void cornline(const char *fmt, ...)
 {
-    if (fmt != NULL) {
-        char buf[0x80];
-        va_list ap;
-        int len;
+    char buf[0x80];
+    va_list ap;
+    int len;
 
-        if (corner_lines == CORN_MAXLINES && fmt != corner_more) {   /* screen full: --More-- and wrap */
-            scr_gotoxy(0, ROWNO);
-            port_puts(more_str);
-            wait_for_space();
-            port_putch('\r');
-            if (corner_ext[CORNER_MORE_ROW] < 8)         /* the --More-- row is repainted when the list ends */
-                corner_ext[CORNER_MORE_ROW] = 8;
-            corner_lines = 0;
-        }
-        va_start(ap, fmt);
-        vsnprintf(buf, sizeof buf, fmt, ap);
-        va_end(ap);
-        len = (int)strlen(buf);
-        if (len > CORN_MAXWIDTH) {
-            buf[CORN_MAXWIDTH] = '\0';
-            len = CORN_MAXWIDTH;
-        }
-        scr_gotoxy(0, corner_lines + 1);
-        port_puts(buf);
-        scr_x += len;
-        if (opt_clear == 0) {
-            if (corner_ext[corner_lines] < len) {
-                corner_ext[corner_lines] = len;
-            } else {
-                /* previous text on this row was wider: repaint the leftover map cells */
-                int x;
-                for (x = len; x <= corner_ext[corner_lines]; x++) {
-                    struct rm *r = &levl[XY2POS(x, corner_lines)];
-                    if ((r->fl & CF_SEEN) == 0)
-                        port_putch(' ');
-                    else
-                        port_putch(r->scrsym);
-                    scr_x++;
-                }
-                corner_ext[corner_lines] = len;
-            }
-        } else {
-            scr_clreol();
-            corner_ext[corner_lines] = SCR_COLS;
-        }
-        corner_lines++;
-        return;
-    } else {
-        int wait, row;
-        va_list ap;
-
-        va_start(ap, fmt);
-        wait = va_arg(ap, int);
-        va_end(ap);
-        if (wait != 0) {
-            cornline(corner_more);
-            wait_for_space();
-        }
+    if (corner_lines == CORN_MAXLINES && fmt != corner_more) {   /* screen full: --More-- and wrap */
+        scr_gotoxy(0, ROWNO);
+        port_puts(more_str);
+        wait_for_space();
+        port_putch('\r');
+        if (corner_ext[CORNER_MORE_ROW] < 8)         /* the --More-- row is repainted when the list ends */
+            corner_ext[CORNER_MORE_ROW] = 8;
         corner_lines = 0;
-        if (u_swallowed != 0 || (corner_ext[CORNER_TALL] != 0 && opt_clear != 0)) {   /* a list of 20+ lines: redraw it all */
-            for (row = 0; row < STATUS_ROW; row++)
-                corner_ext[row] = 0;
-            doredraw(NULL);
-            return;
+    }
+    va_start(ap, fmt);
+    vsnprintf(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    len = (int)strlen(buf);
+    if (len > CORN_MAXWIDTH) {
+        buf[CORN_MAXWIDTH] = '\0';
+        len = CORN_MAXWIDTH;
+    }
+    scr_gotoxy(0, corner_lines + 1);
+    port_puts(buf);
+    scr_x += len;
+    if (opt_clear == 0) {
+        if (corner_ext[corner_lines] < len) {
+            corner_ext[corner_lines] = len;
+        } else {
+            /* previous text on this row was wider: repaint the leftover map cells */
+            int x;
+            for (x = len; x <= corner_ext[corner_lines]; x++) {
+                struct rm *r = &levl[XY2POS(x, corner_lines)];
+                if ((r->fl & CF_SEEN) == 0)
+                    port_putch(' ');
+                else
+                    port_putch(r->scrsym);
+                scr_x++;
+            }
+            corner_ext[corner_lines] = len;
         }
-        for (row = 0; row < ROWNO; row++) {
-            int ext = corner_ext[row], x0, x1, x, blanks;
-            if (ext == 0)
-                continue;
+    } else {
+        scr_clreol();
+        corner_ext[corner_lines] = SCR_COLS;
+    }
+    corner_lines++;
+}
+
+/* End the list (EXE f063 with a NULL format): wait != 0 shows --More-- first; the map cells under the list are redrawn. */
+void cornline_end(int wait)
+{
+    int row;
+
+    if (wait != 0) {
+        cornline(corner_more);
+        wait_for_space();
+    }
+    corner_lines = 0;
+    if (u_swallowed != 0 || (corner_ext[CORNER_TALL] != 0 && opt_clear != 0)) {   /* a list of 20+ lines: redraw it all */
+        for (row = 0; row < STATUS_ROW; row++)
             corner_ext[row] = 0;
-            if (opt_clear == 0) {
-                x0 = 0;
-                x1 = ext;
-                scr_gotoxy(0, row + 1);
+        doredraw(NULL);
+        return;
+    }
+    for (row = 0; row < ROWNO; row++) {
+        int ext = corner_ext[row], x0, x1, x, blanks;
+        if (ext == 0)
+            continue;
+        corner_ext[row] = 0;
+        if (opt_clear == 0) {
+            x0 = 0;
+            x1 = ext;
+            scr_gotoxy(0, row + 1);
+        } else {
+            scr_gotoxy(0, row + 1);
+            scr_clreol();
+            x0 = 0;
+            x1 = SCR_COLS;
+        }
+        blanks = 0;
+        for (x = x0; x < x1; x++) {
+            struct rm *r = &levl[XY2POS(x, row)];
+            if ((r->fl & CF_SEEN) == 0) {
+                blanks++;
             } else {
-                scr_gotoxy(0, row + 1);
-                scr_clreol();
-                x0 = 0;
-                x1 = SCR_COLS;
-            }
-            blanks = 0;
-            for (x = x0; x < x1; x++) {
-                struct rm *r = &levl[XY2POS(x, row)];
-                if ((r->fl & CF_SEEN) == 0) {
-                    blanks++;
-                } else {
-                    if (blanks != 0 && opt_clear == 0) {
-                        while (blanks != 0) {
-                            blanks--;
-                            port_putch(' ');
-                            scr_x++;
-                        }
-                    }
-                    put_map_char(x, row, r->scrsym);
-                }
-            }
-            if (blanks != 0) {
-                if (opt_clear == 0 && blanks + scr_x != SCR_COLS) {
-                    while (blanks-- != 0) {
+                if (blanks != 0 && opt_clear == 0) {
+                    while (blanks != 0) {
+                        blanks--;
                         port_putch(' ');
                         scr_x++;
                     }
-                } else {
-                    scr_clreol();
                 }
+                put_map_char(x, row, r->scrsym);
+            }
+        }
+        if (blanks != 0) {
+            if (opt_clear == 0 && blanks + scr_x != SCR_COLS) {
+                while (blanks-- != 0) {
+                    port_putch(' ');
+                    scr_x++;
+                }
+            } else {
+                scr_clreol();
             }
         }
     }

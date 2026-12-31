@@ -1154,7 +1154,7 @@ int dodescribe(struct obj *unused_obj UNUSED)                               /* E
         discover_class(18, ID_WAND, wand_name, called_wand, "wand");
     if (c == ' ' || c == '=')
         discover_class(18, ID_RING, ring_name, called_ring, "ring");
-    cornline(NULL, 1);
+    cornline_end(1);
     return 0;
 }
 
@@ -1600,7 +1600,7 @@ int doinv(struct obj *unused_obj UNUSED)                                    /* E
         return 0;
     }
     listinv(NULL);
-    cornline(NULL, 1);
+    cornline_end(1);
     return 0;
 }
 
@@ -1610,7 +1610,7 @@ int dounpaid(struct obj *unused_obj UNUSED)                                 /* E
     if (corner_lines == 0)
         pline("You have nothing that is unpaid.");
     else
-        cornline(NULL, 1);
+        cornline_end(1);
     return 0;
 }
 

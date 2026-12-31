@@ -630,7 +630,7 @@ void listinv(const char *let)   /* EXE fcc93 */
     for (b = shop_bill; b != NULL; b = b->next) {
         if ((b->obj->ofl & OF_UNPAID) == 0) {
             if (total == 0) {
-                cornline("");
+                cornline("%s", "");
                 cornline("Unpaid items already used up:");
             }
             total += b->price;
@@ -671,7 +671,7 @@ struct obj *getobj(const char *let, const char *word)   /* EXE fc6fc */
                 ch = ask_key(NULL) & 0xff;
                 if (ch == KEY_ESC) {
                     if (shown != 0)
-                        cornline(NULL, 0);
+                        cornline_end(0);
                     return NULL;
                 }
                 if (ch == 0 || strchr("/?!%*)=[\",", ch) == NULL)
@@ -729,7 +729,7 @@ struct obj *getobj(const char *let, const char *word)   /* EXE fc6fc */
         o = NULL;
     }
     if (shown != 0)
-        cornline(NULL, 0);
+        cornline_end(0);
     return o;
 }
 
@@ -877,7 +877,7 @@ void discover_class(int n, unsigned flagbit, const char *const *names,
     int i;
     int shown = 0;
 
-    cornline("");
+    cornline("%s", "");
     for (i = 0; i < n; i++) {
         if ((objknown[i] & flagbit) == 0) {
             if (called[i] != NULL) {
