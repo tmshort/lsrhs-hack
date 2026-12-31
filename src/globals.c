@@ -112,10 +112,10 @@ int hit_count;
 unsigned hit_flag;
 struct monst * fight_target;
 int topl_col;
-int dirty_lx;
-int dirty_hx;
-int dirty_ly;
-int dirty_hy;
+int dirty_lx = COLNO;      /* the dirty rectangle starts empty, as in the EXE's data segment: (80, -1) x (23, -1) */
+int dirty_hx = -1;
+int dirty_ly = ROWNO;
+int dirty_hy = -1;
 struct rm levl[NCELLS];
 pos_t xupstair;
 pos_t xdnstair;
