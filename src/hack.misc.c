@@ -735,18 +735,14 @@ void shuffle(const char **tab, int n)
 void monnam(const char *fmt, const struct monst *m)
 {
     /* fmt is a literal chosen by the caller, always with two %s conversions; the compiler cannot see that here */
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wformat-nonliteral"
-#endif
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-nonliteral"
     if ((levl[m->mpos].fl & CF_CANSEE) == 0) {
         pline(fmt, "", (*fmt == '%') ? "It" : "it");
     } else {
         pline(fmt, (*fmt == '%') ? "The " : "the ", m->mdat.mname);
     }
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#endif
+#pragma GCC diagnostic pop
 }
 
 /* EXE f4d75 (was mon_line_to_you): if you are within n steps of the current monster (mtmp) along one

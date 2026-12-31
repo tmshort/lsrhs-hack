@@ -245,15 +245,11 @@ static void topl_overlay(const char *old, const char *new_, int col)
  * of it, DS:4e8e), which makes it append with the usual two spaces; a literal "--More--" would not be recognised. */
 void pline_more(void)
 {
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wformat-security"
-#pragma clang diagnostic ignored "-Wformat-nonliteral"
-#endif
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-security"
+#pragma GCC diagnostic ignored "-Wformat-nonliteral"
     pline(more_str);
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#endif
+#pragma GCC diagnostic pop
 }
 
 /* =====================================================================================
