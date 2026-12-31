@@ -2,7 +2,7 @@
 
 What is kept here, and what is not.
 
-**In the repository** (my own notes and tables):
+**In the repository** (the notes and tables written for this work):
 - `NOTES.md`, `NOTES_m1.md` .. `NOTES_m9.md`: facts and open questions from reconstructing each part of the program;
   `NOTES_integration.md`: the deliberate differences from `HACK.EXE`, the defects found, how it was verified.
 - `names.tsv`, `funcs.tsv`, `globals.tsv`: name tables from the first analysis pass.  They still use the placeholder names

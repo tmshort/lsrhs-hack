@@ -5,12 +5,16 @@ by decompiling the binary and rewriting it as readable, portable C99.  The goal 
 Hack 1.21, the version this DOS port calls itself: the same screens, messages and random-number behaviour.  It is a
 reconstruction with its own release numbers, which are the git tags of this repository.  The `version` command (`^V`)
 prints the original's line and then the reconstruction and its latest tag, for example
-`Hack version 1.21 (Slak was here!) -- hamilton's reconstruction v0.1`.  ("hamilton" was the author's user name at the time.)
+`Hack version 1.21 (Slak was here!)  hamilton's reconstruction v0.1.0`.  ("hamilton" was tmshort's user name at the time.)
 A build outside a git checkout, or before the first tag, shows a commit id or `unknown` instead of a tag.
 
 As a faithful reproduction, the intent is to not add new features, but to only fix reconstruction bugs: a difference from
 `HACK.EXE` is a bug, and the fix is to match the EXE.  The few differences that are deliberate are listed in
 `analysis/NOTES_integration.md` (for example, the port does not reproduce the EXE's divide-by-zero crash).
+
+tmshort wanted to recreate the game he played on LSRHS (Lincoln-Sudbury Regional High School) PDP-11/70 and VAX-11/780 Unix machines,
+on modern hardware.  The original HACK.EXE can still be played via DOSBox.  The only source tmshort was able to find was the
+original 1982 version, which does not match what the game had evolved into by the mid 1980s.
 
 **Status:** complete and checked against the original program on a set of recorded games (see "How it was checked").
 Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE` runs.  It uses nothing but the C library and a
@@ -154,11 +158,11 @@ emulator-based tools that check it against `HACK.EXE`.
 This reconstruction was written from the decompilation of `HACK.EXE`, the DOS port.  The recovered 1982 source of Jay Fenlason's
 original Hack (below) was consulted only for vocabulary, that is for names and the general structure of the program (for
 example `struct monst` and the names in `hack.vars`); the game logic and the data tables were taken from the EXE, which is a
-much later and much larger program than that source.  `analysis/` holds my notes and name tables; the data extracted from
+much later and much larger program than that source.  `analysis/` holds the notes and name tables; the data extracted from
 the EXE (its code and data segments and the Ghidra decompilation) is not in the repository, and
 `tools/regen_analysis.sh` recreates it from your own copy of `HACK.EXE`.
 
-Sources I read:
+Sources read:
 - https://github.com/Critlist/protoHack: the original 1981-82 Hack restored to run on modern systems.  Its README gives the
   history: Fenlason's source was long thought lost, and was found in Brian Harvey's preserved backups of the school's PDP-11
   and published by Dan Stormont.
