@@ -24,3 +24,6 @@ help        12:00:00.00   0     0    0    ignore=Letters
 helporig    12:00:00.00   0     0    0    moves=orig
 # Buy a tinderbox, lantern and oil, fill and light the lantern, wait 45 turns: its timer fires (lamp_tick) after 35
 lamp        12:00:00.00   999   0    0
+# Display commands (score, weapon, rings, armor, version, reprint, redraw, hunger, inventory, view, weight, describe, unpaid), then up the
+# stairs at level 1: the game ends ("escaped"), the last screen is the one after the exit
+cmds        12:00:00.00   0     0    0    exit=1

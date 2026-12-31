@@ -13,7 +13,9 @@ Exit status 0 if every compared screen is identical.
 
 Optional words after the five fields of a line in sessions/manifest.txt:
    moves=orig     run the new build with the original CP437 MOVES (../MOVES) instead of data/moves
-   ignore=TEXT    rows that contain TEXT (no spaces) in both screens are not compared (an intended difference)"""
+   ignore=TEXT    rows that contain TEXT (no spaces) in both screens are not compared (an intended difference)
+   exit=1         the game ends in this session: the last screen is the one after it exited, which the port scrolls up one
+                  line and leaves the cursor on the bottom row (so the shell prompt starts on a fresh line)"""
 import argparse, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -29,7 +31,7 @@ def sessions():
         if len(line) >= 5:
             opts = dict(w.split('=', 1) for w in line[5:] if '=' in w)
             out.append(dict(name=line[0], time=line[1], godhp=line[2], dive=line[3], limit=int(line[4]),
-                            moves=opts.get('moves', ''), ignore=opts.get('ignore', '')))
+                            moves=opts.get('moves', ''), ignore=opts.get('ignore', ''), exits=opts.get('exit') == '1'))
     return out
 
 def keys_of(s):
@@ -74,6 +76,9 @@ def check(s, g, n):
         if s['ignore']:                                   # blank the rows that are meant to differ
             e = '\n'.join('' if s['ignore'] in r else r for r in e.split('\n'))
             n = '\n'.join('' if s['ignore'] in r else r for r in n.split('\n'))
+        if s['exits'] and i == min(lim, len(E), len(N)) - 1:   # the screen after the game exited: the port scrolled it up a line
+            e = '\n'.join(e.split('\n')[1:25] + [''])          # (the cursor line is not compared: it is parked at the bottom row)
+            n = '\n'.join(n.split('\n')[:25])
         if e != n:
             return '%-5s FAIL at screen %d of %d' % (s['name'], i, lim), (E[i], N[i])
     if len(N) < min(lim, len(E)):
