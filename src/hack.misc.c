@@ -463,10 +463,11 @@ void getlev(void)
         g->amount = v;
         fgold = g;
     }
-    for (;;) {                                   /* "ftrap" list: pos, flag word */
+    for (;;) {                                   /* "ftrap" list: pos, type word.  The list ends at a zero position (the EXE tests the
+                                                  * position of the 6-byte node, not the type: an unseen trap door has type 0) */
         int pos = rd16(fd);
         v = urd16(fd);
-        if (v == 0) break;
+        if (pos == 0) break;
         tr = alloc(sizeof *tr);
         tr->ntrap = ftrap;
         tr->tpos = pos;

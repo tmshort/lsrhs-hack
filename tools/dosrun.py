@@ -12,7 +12,7 @@ usage: dosrun.py --exe HACK.EXE --dir SANDBOX [--keys "..."] [--time H:M:S.C]
 Key string escapes: \\n = Enter (0x0d), \\e = ESC, \\xNN, ^X = control-X.
 Only int 21h and int 10h are implemented; anything else is reported and ignored.
 """
-import argparse, json, os, struct, sys
+import argparse, json, os, struct, sys, zlib
 from unicorn import *
 from unicorn.x86_const import *
 
@@ -171,6 +171,8 @@ def main():
     ap.add_argument('--dive', type=int, default=0, help='test hook: every N keys, put the player on the down stairs and press >')
     ap.add_argument('--crlog', help='log the level map at every create_room (f734d) call')
     ap.add_argument('--snap', help='write JSON list of screens, one per key request')
+    ap.add_argument('--objlog', help='write the floor object list (pos,olet,otyp,ofl;...), one line per key request')
+    ap.add_argument('--levllog', help='write the 3680 bytes of the map (levl[]) as hex, one line per key request')
     ap.add_argument('--state', help='write one line per key request with the scalar globals of tools/state_vars.json (name=value, 16-bit)')
     a = ap.parse_args()
     os.makedirs(a.dir, exist_ok=True)
@@ -231,7 +233,22 @@ def main():
             if a.snap: dos.snaps.append(dos.text())
             if a.state:
                 dsb = R(UC_X86_REG_DS) << 4
-                stf.write(' '.join('%s=%d' % (v['name'], struct.unpack('<H', bytes(uc.mem_read(dsb + v['offset'], 2)))[0]) for v in sv) + ' \n')
+                cells = bytes(uc.mem_read(dsb + 0x379e, 3680))
+                p_ = struct.unpack('<H', bytes(uc.mem_read(dsb + 0x4602, 2)))[0]; mt = ''
+                while p_ and len(mt) < 20000:
+                    nx, pos, b4, b5 = struct.unpack('<HHBB', bytes(uc.mem_read(dsb + p_, 6)))
+                    mlet = bytes(uc.mem_read(dsb + p_ + 8, 1))[0]; hp = struct.unpack('<h', bytes(uc.mem_read(dsb + p_ + 0x18, 2)))[0]
+                    mt += '%d,%c,%02x,%02x,%d;' % (((pos - 0x379e) // 2) if pos else 0, chr(mlet) if mlet else '?', b4, b5, hp)
+                    p_ = nx
+                o_ = struct.unpack('<H', bytes(uc.mem_read(dsb + 0x4608, 2)))[0]; ot = ''
+                while o_ and len(ot) < 40000:
+                    nx, pos, olet, otyp, ofl = struct.unpack('<HHBBH', bytes(uc.mem_read(dsb + o_, 8)))
+                    ot += '%d,%02x,%d,%04x;' % (((pos - 0x379e) // 2) if pos else 0, olet, otyp, ofl)
+                    o_ = nx
+                if a.objlog: olf.write(ot + '\n')
+                stf.write(' '.join('%s=%d' % (v['name'], struct.unpack('<H', bytes(uc.mem_read(dsb + v['offset'], 2)))[0]) for v in sv)
+                          + ' levl=%08x mons=%08x objs=%08x \n' % (zlib.crc32(cells), zlib.crc32(mt.encode()), zlib.crc32(ot.encode())))
+                if a.levllog: llf.write(cells.hex() + '\n')
             if a.rnglog: rl.write('KEY %d\n' % dos.nkeys)
             if a.monlog:
                 ds = R(UC_X86_REG_DS); p_ = struct.unpack('<H', mem(ds, 0x4602, 2))[0]; out = []
@@ -381,6 +398,8 @@ def main():
             crf.write('%d %d %d %d %s\n' % (p1 - 0, p2, p3, p4, ''.join('%x%x' % (cells[i + 1] & 7, 0) for i in range(0, len(cells), 2))))
         uc.hook_add(UC_HOOK_CODE, crhook, begin=LOAD_SEG * 16 + 0x734d, end=LOAD_SEG * 16 + 0x734d)
     stf = open(a.state, 'w') if a.state else None
+    llf = open(a.levllog, 'w') if a.levllog else None
+    olf = open(a.objlog, 'w') if a.objlog else None
     sv = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'state_vars.json'))) if a.state else []
     if a.rnglog:
         rl = open(a.rnglog, 'w')
@@ -400,6 +419,8 @@ def main():
     for f in dos.files.values():
         f.close()
     if stf: stf.close()
+    if llf: llf.close()
+    if olf: olf.close()
     if a.snap:
         dos.snaps.append(dos.text()); json.dump(dos.snaps, open(a.snap, 'w'))
     dos.dump('final; keys used=%d exit=%s out_of_keys=%s' % (dos.nkeys, dos.exit_code, dos.out_of_keys))

@@ -251,6 +251,14 @@ static int port_keypending(void)
     return select(1, &fds, 0, 0, &tv) > 0;
 }
 #ifdef HACK_TESTHOOKS
+static unsigned long crc32_step(unsigned long crc, unsigned char byte)    /* the usual CRC-32, one byte */
+{
+    int i;
+    crc ^= byte;
+    for (i = 0; i < 8; i++)
+        crc = (crc >> 1) ^ (0xedb88320UL & (0UL - (crc & 1)));
+    return crc;
+}
 static void mon_dump(void)
 {
     { static long kn2; const char *dv = getenv("HACK_DIVE");
@@ -269,6 +277,42 @@ static void mon_dump(void)
 #define STATE_X(n, off) fprintf(sf, "%s=%u ", #n, (unsigned)(unsigned short)(n));
             STATE_VARS(STATE_X)
 #undef STATE_X
+            {   /* the map and the monster list, as checksums (tools/statecmp.py); HACK_LEVLLOG has the map itself */
+                unsigned long crc = 0xffffffffUL;
+                char mtext[64];
+                const struct monst *mm;
+                int k, b;
+                static FILE *lf; static int linit;
+                for (k = 0; k < NCELLS; k++) {
+                    unsigned char cell[2] = { levl[k].scrsym, levl[k].fl };
+                    for (b = 0; b < 2; b++) crc = crc32_step(crc, cell[b]);
+                }
+                fprintf(sf, "levl=%08lx ", ~crc & 0xffffffffUL);
+                crc = 0xffffffffUL;
+                for (mm = fmon; mm; mm = mm->nmon) {
+                    int n = snprintf(mtext, sizeof mtext, "%d,%c,%02x,%02x,%d;", mm->mpos, mm->mdat.mlet ? mm->mdat.mlet : '?', mm->mattr, mm->mmode, mm->mhp);
+                    for (b = 0; b < n; b++) crc = crc32_step(crc, (unsigned char)mtext[b]);
+                }
+                fprintf(sf, "mons=%08lx ", ~crc & 0xffffffffUL);
+                crc = 0xffffffffUL;
+                {
+                    const struct obj *oo;
+                    static FILE *of; static int oinit;
+                    if (!oinit) { const char *n = getenv("HACK_OBJLOG"); oinit = 1; if (n) of = fopen(n, "w"); }
+                    for (oo = fobj; oo; oo = oo->nobj) {
+                        int n = snprintf(mtext, sizeof mtext, "%d,%02x,%d,%04x;", oo->opos, (unsigned char)oo->olet, oo->otyp, oo->ofl);
+                        for (b = 0; b < n; b++) crc = crc32_step(crc, (unsigned char)mtext[b]);
+                        if (of) fputs(mtext, of);
+                    }
+                    if (of) { fputc('\n', of); fflush(of); }
+                }
+                fprintf(sf, "objs=%08lx ", ~crc & 0xffffffffUL);
+                if (!linit) { const char *n = getenv("HACK_LEVLLOG"); linit = 1; if (n) lf = fopen(n, "w"); }
+                if (lf) {
+                    for (k = 0; k < NCELLS; k++) fprintf(lf, "%02x%02x", levl[k].scrsym, levl[k].fl);
+                    fprintf(lf, "\n"); fflush(lf);
+                }
+            }
             fprintf(sf, "\n"); fflush(sf);
         }
     }
