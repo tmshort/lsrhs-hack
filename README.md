@@ -1,6 +1,6 @@
 # HACK.EXE reconstruction
 
-C source recreated from Jay Fenlason's DOS port of Hack (`HACK.EXE`, built with Lattice C 2.1, 16-bit small model)
+C source recreated from the DOS port of Jay Fenlason's Hack (`HACK.EXE`, built with Lattice C 2.1, 16-bit small model)
 by decompiling the binary and rewriting it as readable, portable C99.  The goal is a reasonably faithful reproduction of
 Hack 1.21, the version this DOS port calls itself: the same screens, messages and random-number behaviour.  It is a
 reconstruction with its own release numbers, which are the git tags of this repository.  The `version` command (`^V`)
@@ -117,9 +117,9 @@ of that version is used here.
 - The license covers what was written for this repository.  It grants no rights in `HACK.EXE`, whose DOS port has no
   confirmed author or terms (see the next item), and the same goes for anything you extract from the EXE with
   `tools/regen_analysis.sh`.
-- On `HACK.EXE` itself: the NetHack Wiki describes it as the 16-colour CGA DOS port "Hack 1.21", distributed as `hack121.zip` in
+- On who made the DOS port (`HACK.EXE`), which is not established: the NetHack Wiki describes it as the 16-colour CGA DOS port "Hack 1.21", distributed as `hack121.zip` in
   binary form from Ali Harlow's website, and it prints "Slak was here!" in its version line.  The wiki suggests, with
-  "apparently", that Slak is Jay Fenlason, whose Usenet signature has a "slack"-like bang path; it does not say who made the port,
+  "apparently", that Slak is Jay Fenlason, whose Usenet signature has a "slack"-like bang path; it does not name the porter,
   and no source of it is known.  That is a hint that the port is Fenlason's own work and so under his notice, not a fact this
   repository relies on.
 - `data/moves` and the help text in `data/` are the original program's files, shipped because the game needs them.
@@ -143,14 +143,15 @@ was preserved by Brian Harvey and published by Dan Stormont (see the references 
 Andries Brouwer (Hack 1.0, CWI Amsterdam, 1984) and extended by Huisjes and de Wilde (VU Amsterdam); this reconstruction
 descends from Fenlason's original program, not from those versions.
 
-The files do not say who made the DOS port that `HACK.EXE` is.  `data/HACKINFO.TXT`, its manual, is credited to Todd Short.
+Who made the DOS port that `HACK.EXE` is has not been established: the files do not say, and the NetHack Wiki does not name the
+porter (see the License section).  `data/HACKINFO.TXT`, a manual for it, is by Todd Short.
 The reconstruction (`src/`, `tools/`) is by Todd Short, written with the help of Claude (Anthropic's AI model; Claude
 Sonnet 5.5 running in Claude Code), which analysed the decompilation, wrote and tested the C source, and built the
 emulator-based tools that check it against `HACK.EXE`.
 
 ## Provenance and references
 
-This reconstruction was written from the decompilation of the supplied `HACK.EXE`.  The recovered 1982 source of Jay Fenlason's
+This reconstruction was written from the decompilation of `HACK.EXE`, the DOS port.  The recovered 1982 source of Jay Fenlason's
 original Hack (below) was consulted only for vocabulary, that is for names and the general structure of the program (for
 example `struct monst` and the names in `hack.vars`); the game logic and the data tables were taken from the EXE, which is a
 much later and much larger program than that source.  `analysis/` holds my notes and name tables; the data extracted from
@@ -168,5 +169,5 @@ Sources I read:
 
 Background that was read for the license question only:
 - https://homepages.cwi.nl/~aeb/games/hack/hack.html (Andries Brouwer's Hack page): Fenlason's 1982 BSD notice and CWI's 1985 one
-- https://nethackwiki.com/wiki/HACK (Jay Fenlason's Hack): says the DOS port, Hack 1.21, has an unknown porter and no known source
+- https://nethackwiki.com/wiki/HACK (Jay Fenlason's Hack): says the DOS port, Hack 1.21, has no named porter and no known source
 - https://linux.com/news/train-life-nethacks-papa (an interview with Fenlason): no license terms

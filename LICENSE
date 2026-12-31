@@ -1,6 +1,6 @@
 SPDX-License-Identifier: BSD-3-Clause
 
-This repository is a reconstruction of the program HACK.EXE, a DOS port of Hack, which was written by Jay Fenlason (with Kenny
+This repository is a reconstruction of the program HACK.EXE, a DOS port of Hack (the game was written by Jay Fenlason, with Kenny
 Woodland, Mike Thome and Jon Payne).  It is published under the same BSD license that Jay Fenlason placed his code under.
 Fenlason's own statement of that license is on Andries Brouwer's Hack page:
 

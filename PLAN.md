@@ -1,6 +1,6 @@
 # HACK.EXE reconstruction: status and plan
 
-Goal: portable C99 source (Linux, BSD, macOS) that plays like `HACK.EXE`, Jay Fenlason's DOS port of Hack
+Goal: portable C99 source (Linux, BSD, macOS) that plays like `HACK.EXE`, a DOS port of Jay Fenlason's Hack
 (Lattice C 2.1, 16-bit small model).
 
 ## Status
