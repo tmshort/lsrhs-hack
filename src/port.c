@@ -17,6 +17,9 @@
 #include "hack.h"
 #include "port.h"
 #include "cp437.h"
+#ifdef HACK_TESTHOOKS
+#include "state_vars.h"
+#endif
 
 static void port_beep(void);   /* used by port_putch below its definition */
 
@@ -226,24 +229,24 @@ static void port_flush(void) { fflush(stdout); }
 static void port_beep(void) { putchar('\a'); }
 
 /* ------------------------------------------------------------------ keyboard */
+/* Bytes that were read while looking for an escape sequence but turned out to be ordinary keys: returned first by rawc(). */
+static int pushed[4], npushed;
 static int rawc(void)
 {
     unsigned char c;
-/* Bytes that were read while looking for an escape sequence but turned out to be ordinary keys: returned first by rawc(). */
-static int pushed[4], npushed;
+    if (npushed > 0)
+        return pushed[--npushed];
     port_flush();
     return read(0, &c, 1) == 1 ? c : -1;
 }
-    if (npushed > 0)
-        return pushed[--npushed];
-static int port_keypending(void)
-{
-    fd_set fds; struct timeval tv = {0, 0};
 static void unget_keys(int first, int second)       /* give back `first` and then `second` (if not -1) */
 {
     if (second >= 0) pushed[npushed++] = second;
     if (first >= 0) pushed[npushed++] = first;
 }
+static int port_keypending(void)
+{
+    fd_set fds; struct timeval tv = {0, 0};
     FD_ZERO(&fds); FD_SET(0, &fds);
     return select(1, &fds, 0, 0, &tv) > 0;
 }
@@ -259,6 +262,16 @@ static void mon_dump(void)
     static FILE *f; static int init;
     struct monst *m;
     if (!init) { const char *n = getenv("HACK_MONLOG"); init = 1; if (n) f = fopen(n, "w"); }
+    {   /* HACK_STATELOG=file: the scalar globals whose EXE address is known, one line per key request (see tools/statecmp.py) */
+        static FILE *sf; static int sinit;
+        if (!sinit) { const char *n = getenv("HACK_STATELOG"); sinit = 1; if (n) sf = fopen(n, "w"); }
+        if (sf) {
+#define STATE_X(n, off) fprintf(sf, "%s=%u ", #n, (unsigned)(unsigned short)(n));
+            STATE_VARS(STATE_X)
+#undef STATE_X
+            fprintf(sf, "\n"); fflush(sf);
+        }
+    }
     if (!f) return;
     fprintf(f, "R%d,%d,%d,%d|", u_regeneration, u_searching, u_see_invisible, u_stealth);
     for (m = fmon; m; m = m->nmon)

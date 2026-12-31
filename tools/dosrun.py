@@ -12,7 +12,7 @@ usage: dosrun.py --exe HACK.EXE --dir SANDBOX [--keys "..."] [--time H:M:S.C]
 Key string escapes: \\n = Enter (0x0d), \\e = ESC, \\xNN, ^X = control-X.
 Only int 21h and int 10h are implemented; anything else is reported and ignored.
 """
-import argparse, os, struct, sys
+import argparse, json, os, struct, sys
 from unicorn import *
 from unicorn.x86_const import *
 
@@ -171,6 +171,7 @@ def main():
     ap.add_argument('--dive', type=int, default=0, help='test hook: every N keys, put the player on the down stairs and press >')
     ap.add_argument('--crlog', help='log the level map at every create_room (f734d) call')
     ap.add_argument('--snap', help='write JSON list of screens, one per key request')
+    ap.add_argument('--state', help='write one line per key request with the scalar globals of tools/state_vars.json (name=value, 16-bit)')
     a = ap.parse_args()
     os.makedirs(a.dir, exist_ok=True)
     dos = Dos(a)
@@ -228,6 +229,9 @@ def main():
                     if a.bot: dos.keys.insert(0, ord('>'))        # replays already contain the recorded '>'
             if a.godhp: uc.mem_write((R(UC_X86_REG_DS) << 4) + 0x4874, struct.pack('<HH', a.godhp, a.godhp))
             if a.snap: dos.snaps.append(dos.text())
+            if a.state:
+                dsb = R(UC_X86_REG_DS) << 4
+                stf.write(' '.join('%s=%d' % (v['name'], struct.unpack('<H', bytes(uc.mem_read(dsb + v['offset'], 2)))[0]) for v in sv) + ' \n')
             if a.rnglog: rl.write('KEY %d\n' % dos.nkeys)
             if a.monlog:
                 ds = R(UC_X86_REG_DS); p_ = struct.unpack('<H', mem(ds, 0x4602, 2))[0]; out = []
@@ -376,6 +380,8 @@ def main():
             cells = mem(ds, 0x379e, 1840 * 2)
             crf.write('%d %d %d %d %s\n' % (p1 - 0, p2, p3, p4, ''.join('%x%x' % (cells[i + 1] & 7, 0) for i in range(0, len(cells), 2))))
         uc.hook_add(UC_HOOK_CODE, crhook, begin=LOAD_SEG * 16 + 0x734d, end=LOAD_SEG * 16 + 0x734d)
+    stf = open(a.state, 'w') if a.state else None
+    sv = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'state_vars.json'))) if a.state else []
     if a.rnglog:
         rl = open(a.rnglog, 'w')
         def rnghook(uc, addr, size, ud):      # at f631: cx = n, ds:4fa8 = state after the step, di = caller
@@ -393,8 +399,9 @@ def main():
     if a.keys_out: open(a.keys_out, 'w').write(''.join('\\x%02x' % k for k in dos.record))
     for f in dos.files.values():
         f.close()
+    if stf: stf.close()
     if a.snap:
-        import json; dos.snaps.append(dos.text()); json.dump(dos.snaps, open(a.snap, 'w'))
+        dos.snaps.append(dos.text()); json.dump(dos.snaps, open(a.snap, 'w'))
     dos.dump('final; keys used=%d exit=%s out_of_keys=%s' % (dos.nkeys, dos.exit_code, dos.out_of_keys))
     for l in dos.log: sys.stderr.write('file: %r\n' % (l,))
     if dos.unknown: sys.stderr.write('unhandled: %s\n' % sorted(dos.unknown))

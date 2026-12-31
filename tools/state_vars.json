@@ -1,0 +1,427 @@
+[
+{
+"name": "room_free_area",
+"offset": 5738,
+"pos": false
+},
+{
+"name": "mkobj_class",
+"offset": 5960,
+"pos": false
+},
+{
+"name": "hit_count",
+"offset": 6002,
+"pos": false
+},
+{
+"name": "hit_flag",
+"offset": 6004,
+"pos": false
+},
+{
+"name": "topl_col",
+"offset": 13514,
+"pos": false
+},
+{
+"name": "dirty_lx",
+"offset": 13562,
+"pos": false
+},
+{
+"name": "dirty_hx",
+"offset": 13564,
+"pos": false
+},
+{
+"name": "dirty_ly",
+"offset": 13566,
+"pos": false
+},
+{
+"name": "dirty_hy",
+"offset": 13568,
+"pos": false
+},
+{
+"name": "xupstair",
+"offset": 17918,
+"pos": true
+},
+{
+"name": "xdnstair",
+"offset": 17920,
+"pos": true
+},
+{
+"name": "shop_markup",
+"offset": 18290,
+"pos": false
+},
+{
+"name": "shop_door",
+"offset": 18296,
+"pos": true
+},
+{
+"name": "u_adornment",
+"offset": 18624,
+"pos": false
+},
+{
+"name": "redraw_flags",
+"offset": 18504,
+"pos": false
+},
+{
+"name": "topl_state",
+"offset": 18506,
+"pos": false
+},
+{
+"name": "maze_level",
+"offset": 18508,
+"pos": false
+},
+{
+"name": "move_flag",
+"offset": 18510,
+"pos": false
+},
+{
+"name": "run_mode",
+"offset": 18512,
+"pos": false
+},
+{
+"name": "moved_flag",
+"offset": 18514,
+"pos": false
+},
+{
+"name": "opt_passgo",
+"offset": 18516,
+"pos": false
+},
+{
+"name": "opt_clear",
+"offset": 18518,
+"pos": false
+},
+{
+"name": "opt_take",
+"offset": 18520,
+"pos": false
+},
+{
+"name": "opt_takeask",
+"offset": 18522,
+"pos": false
+},
+{
+"name": "opt_list",
+"offset": 18524,
+"pos": false
+},
+{
+"name": "u_pos",
+"offset": 18526,
+"pos": true
+},
+{
+"name": "u_oldx",
+"offset": 18544,
+"pos": false
+},
+{
+"name": "u_oldy",
+"offset": 18546,
+"pos": false
+},
+{
+"name": "u_hp",
+"offset": 18548,
+"pos": false
+},
+{
+"name": "u_hpmax",
+"offset": 18550,
+"pos": false
+},
+{
+"name": "u_ac",
+"offset": 18552,
+"pos": false
+},
+{
+"name": "u_gold",
+"offset": 18554,
+"pos": false
+},
+{
+"name": "u_lev",
+"offset": 18556,
+"pos": false
+},
+{
+"name": "u_exp",
+"offset": 18558,
+"pos": false
+},
+{
+"name": "u_wtcur",
+"offset": 18560,
+"pos": false
+},
+{
+"name": "u_wtmax",
+"offset": 18562,
+"pos": false
+},
+{
+"name": "u_lamps",
+"offset": 18564,
+"pos": false
+},
+{
+"name": "u_score_lo",
+"offset": 18566,
+"pos": false
+},
+{
+"name": "u_score_hi",
+"offset": 18568,
+"pos": false
+},
+{
+"name": "u_str",
+"offset": 18570,
+"pos": false
+},
+{
+"name": "u_strmax",
+"offset": 18572,
+"pos": false
+},
+{
+"name": "u_dmgbonus",
+"offset": 18574,
+"pos": false
+},
+{
+"name": "u_tohit",
+"offset": 18576,
+"pos": false
+},
+{
+"name": "u_inshop",
+"offset": 18578,
+"pos": false
+},
+{
+"name": "u_confuse_touch",
+"offset": 18580,
+"pos": false
+},
+{
+"name": "u_hunger_state",
+"offset": 18582,
+"pos": false
+},
+{
+"name": "u_trap_turns",
+"offset": 18584,
+"pos": false
+},
+{
+"name": "u_trap_is_pit",
+"offset": 18586,
+"pos": false
+},
+{
+"name": "u_swallowed",
+"offset": 18588,
+"pos": false
+},
+{
+"name": "u_fast",
+"offset": 18590,
+"pos": false
+},
+{
+"name": "u_confused",
+"offset": 18592,
+"pos": false
+},
+{
+"name": "u_invisible",
+"offset": 18594,
+"pos": false
+},
+{
+"name": "u_blind",
+"offset": 18596,
+"pos": false
+},
+{
+"name": "u_teleportitis",
+"offset": 18598,
+"pos": false
+},
+{
+"name": "u_aggravate",
+"offset": 18600,
+"pos": false
+},
+{
+"name": "u_hunger_ring",
+"offset": 18602,
+"pos": false
+},
+{
+"name": "u_monster_creation",
+"offset": 18604,
+"pos": false
+},
+{
+"name": "u_berserk",
+"offset": 18606,
+"pos": false
+},
+{
+"name": "u_regeneration",
+"offset": 18608,
+"pos": false
+},
+{
+"name": "u_searching",
+"offset": 18610,
+"pos": false
+},
+{
+"name": "u_see_invisible",
+"offset": 18612,
+"pos": false
+},
+{
+"name": "u_stealth",
+"offset": 18614,
+"pos": false
+},
+{
+"name": "u_another_chance",
+"offset": 18616,
+"pos": false
+},
+{
+"name": "u_poison_res",
+"offset": 18618,
+"pos": false
+},
+{
+"name": "u_fire_cold_res",
+"offset": 18620,
+"pos": false
+},
+{
+"name": "u_magic_prot",
+"offset": 18622,
+"pos": false
+},
+{
+"name": "scr_x",
+"offset": 18626,
+"pos": false
+},
+{
+"name": "scr_y",
+"offset": 18628,
+"pos": false
+},
+{
+"name": "scr_lasty",
+"offset": 18630,
+"pos": false
+},
+{
+"name": "topl_cur",
+"offset": 18632,
+"pos": false
+},
+{
+"name": "topl_end0",
+"offset": 18634,
+"pos": false
+},
+{
+"name": "topl_end1",
+"offset": 18636,
+"pos": false
+},
+{
+"name": "last_key",
+"offset": 18638,
+"pos": false
+},
+{
+"name": "dlevel",
+"offset": 18640,
+"pos": false
+},
+{
+"name": "cx",
+"offset": 18642,
+"pos": false
+},
+{
+"name": "cy",
+"offset": 18644,
+"pos": false
+},
+{
+"name": "u_dir",
+"offset": 18646,
+"pos": false
+},
+{
+"name": "moves",
+"offset": 18648,
+"pos": false
+},
+{
+"name": "multi",
+"offset": 18650,
+"pos": false
+},
+{
+"name": "nroom",
+"offset": 19964,
+"pos": false
+},
+{
+"name": "hack_version_major",
+"offset": 20306,
+"pos": false
+},
+{
+"name": "hack_version_minor",
+"offset": 20308,
+"pos": false
+},
+{
+"name": "corner_lines",
+"offset": 20387,
+"pos": false
+},
+{
+"name": "rng_seed",
+"offset": 20392,
+"pos": false
+},
+{
+"name": "rng_acc",
+"offset": 20394,
+"pos": false
+}
+]

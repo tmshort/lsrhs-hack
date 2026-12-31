@@ -16,7 +16,8 @@ os.makedirs(run + '/exe'); os.makedirs(run + '/new')
 for f in ('HACKINFO.TXT', 'MOVES', 'MOVES.1'): shutil.copy(os.path.join(root, '..', f), run + '/exe')
 for f in os.listdir(os.path.join(root, 'data')): shutil.copy(os.path.join(root, 'data', f), run + '/new')
 subprocess.run([py, root + '/tools/dosrun.py', '--exe', root + '/../HACK.EXE', '--dir', run + '/exe', '--keys', a.keys,
-                '--time', a.time, '--env', a.env, '--snap', run + '/exe.json'] + (['--godhp', a.godhp] if a.godhp else []) + (['--dive', a.dive] if a.dive else []), stdout=subprocess.DEVNULL, stderr=open(run + '/exe.err', 'w'))
+                '--time', a.time, '--env', a.env, '--snap', run + '/exe.json', '--state', run + '/exe.state'] + (['--godhp', a.godhp] if a.godhp else []) + (['--dive', a.dive] if a.dive else []), stdout=subprocess.DEVNULL, stderr=open(run + '/exe.err', 'w'))
+os.environ['HACK_STATELOG'] = run + '/new.state'
 os.environ['HACK_GODHP'] = a.godhp if a.godhp else ''
 if not a.godhp: os.environ.pop('HACK_GODHP', None)
 if a.dive: os.environ['HACK_DIVE'] = a.dive
@@ -25,13 +26,26 @@ subprocess.run([py, root + '/tools/ptyrun.py', '--bin', root + '/hack_test', '--
                 '--time', a.time, '--env', a.env + ('' if not a.godhp else ''), '--snap', run + '/new.json', '--delay', a.delay], stdout=subprocess.DEVNULL, stderr=open(run + '/new.err', 'w'))
 E = json.load(open(run + '/exe.json')); N = json.load(open(run + '/new.json'))
 print('snapshots: exe=%d new=%d' % (len(E), len(N)))
+def state_report():
+    if os.path.exists(run + '/exe.state') and os.path.exists(run + '/new.state'):
+        r = subprocess.run([py, root + '/tools/statecmp.py', run + '/exe.state', run + '/new.state'], capture_output=True, text=True)
+        print('state: ' + r.stdout.strip())
+
+def same_after_exit(e, n):
+    """The game ended and exited: the port then moves to the bottom row and writes a newline (so the shell prompt starts on a fresh
+    line), which scrolls its screen up one line; the emulated DOS screen does not."""
+    el, nl = e.split('\n'), n.split('\n')
+    return el[0].startswith('Goodbye') and el[1:25] + [''] == nl[:25]
+
 for i in range(min(len(E), len(N))):
-    if E[i] != N[i]:
+    if E[i] != N[i] and not (i == len(E) - 1 and same_after_exit(E[i], N[i])):
         print('FIRST DIFFERENCE before key #%d (keys so far: %r)' % (i, a.keys[:0]))
         el, nl = E[i].split('\n'), N[i].split('\n')
         for r in range(max(len(el), len(nl))):
             x = el[r] if r < len(el) else ''; y = nl[r] if r < len(nl) else ''
             if x != y: print('  row %2d EXE: %s\n         NEW: %s' % (r, x, y))
         if i > 0: print('--- previous screen (identical in both):'); print(E[i - 1])
+        state_report()
         sys.exit(1)
 print('all %d snapshots identical' % min(len(E), len(N)))
+state_report()
