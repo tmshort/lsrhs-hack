@@ -197,7 +197,7 @@ static void savemon(int fd, struct monst *m)
     wr8(fd, m->mdat.mlet);
     wr16(fd, m->mdat.mhd);
     wr16(fd, (int)m->mdat.mspeed);
-    wr16(fd, (int)m->mdat.mac);
+    wr16(fd, (int)m->mdat.mdefense);
     wr16(fd, attack_owner(&m->mdat));
     wr16(fd, m->mdat.mflags);
     wr16(fd, m->mdat.mexp);
@@ -332,7 +332,7 @@ static struct monst *restmon(int fd, unsigned elapsed)
         rec.mdat.mlet = (unsigned char)rd8(fd);
         rec.mdat.mhd = (short)rd16(fd);
         rec.mdat.mspeed = (unsigned short)rd16(fd);
-        rec.mdat.mac = (unsigned short)rd16(fd);
+        rec.mdat.mdefense = (unsigned short)rd16(fd);
         {
             const struct permonst *owner = template_from_index(rd16(fd));
             if (owner == NULL)

@@ -1331,7 +1331,7 @@ int dozap(struct obj *obj)                         /* EXE f1ed8 */
         break;
     }
     case WA_STRIKING:                                        /* striking */
-        if (rnd(20) < 20 - tgt->mdat.mac) {
+        if (rnd(20) < 20 - tgt->mdat.mdefense) {
             int dmg = d(2, 12);
             tgt->mhp -= dmg;
             if (tgt->mhp < 1)

@@ -99,7 +99,7 @@ struct permonst {
     unsigned char mlet;  /* +2: display letter; 0 = genocided */
     short mhd;           /* +3: hit dice (0 => rn2-based hp, else d(mhd,8)) */
     unsigned short mspeed;  /* movement points per turn (bat 40, lizard 12): see monster_speed() */
-    unsigned short mac;     /* GUESS: armour class; the to-hit roll is rnd(20) < 20 - mac */
+    unsigned short mdefense; /* how hard it is to hit: the hero's to-hit is reduced by it (hit if rnd(20) <= to-hit + 10 - mdefense) */
     const struct attack *attacks;  /* the attack list; the first entry's sides are 0 if it has none */
     mattk_fn_t hook;     /* the monster's special function, or NULL; mflags MF_HOOK_* say when it is called */
     unsigned short mflags; /* +12: bit 0x10 => call attk fn with arg 2 after creation (makemon) */

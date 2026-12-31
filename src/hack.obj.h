@@ -9,7 +9,7 @@
 #include "hack.h"
 
 /* accessors for the monster template copy in a struct monst */
-#define MON_DEFENSE(m)  ((m)->mdat.mac)  /* GUESS: armour class in all to-hit rolls */
+#define MON_DEFENSE(m)  ((m)->mdat.mdefense)  /* subtracted from the hero's to-hit by melee, thrown objects and rays */
 #define MON_NAME(m)     ((m)->mdat.mname)
 #define MON_LETTER(m)   ((m)->mdat.mlet)
 #define MON_EXP(m)      ((m)->mdat.mexp) /* experience value */
