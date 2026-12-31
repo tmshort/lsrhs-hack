@@ -1005,8 +1005,8 @@ void cornline(const char *fmt, ...)
             port_puts(more_str);
             wait_for_space();
             port_putch('\r');
-            if (corner_width < 8)
-                corner_width = 8;
+            if (corner_ext[CORNER_MORE_ROW] < 8)         /* the --More-- row is repainted when the list ends */
+                corner_ext[CORNER_MORE_ROW] = 8;
             corner_lines = 0;
         }
         va_start(ap, fmt);
@@ -1054,7 +1054,7 @@ void cornline(const char *fmt, ...)
             wait_for_space();
         }
         corner_lines = 0;
-        if (u_swallowed != 0 || (corner_overlay != 0 && opt_clear != 0)) {
+        if (u_swallowed != 0 || (corner_ext[CORNER_TALL] != 0 && opt_clear != 0)) {   /* a list of 20+ lines: redraw it all */
             for (row = 0; row < STATUS_ROW; row++)
                 corner_ext[row] = 0;
             doredraw(NULL);

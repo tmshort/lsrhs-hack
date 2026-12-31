@@ -212,8 +212,6 @@ int nroom;
 const char * killer;
 int hack_version_major = 1;      /* the version 'version' prints: 1.21, as in the EXE's data segment */
 int hack_version_minor = 21;
-int corner_overlay;
-int corner_width;
 int corner_lines;
 unsigned rng_seed;
 int rng_acc;

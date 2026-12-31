@@ -78,8 +78,6 @@ static const struct save_scalar save_scalars[] = {
     {&nroom, NULL},
     {&hack_version_major, NULL},
     {&hack_version_minor, NULL},
-    {&corner_overlay, NULL},
-    {&corner_width, NULL},
     {NULL, &rng_seed},
     {&rng_acc, NULL},
 };

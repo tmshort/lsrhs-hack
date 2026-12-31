@@ -570,8 +570,6 @@ extern int nroom;  /* DS:4dfc M number of rooms (saved in level file) */
 extern const char * killer;  /* DS:4dfe M death cause string pointer: 'died'/'quit'/'escaped' */
 extern int hack_version_major;  /* DS:4f52 version number printed by the version command */
 extern int hack_version_minor;  /* DS:4f54 minor part of the version number */
-extern int corner_overlay;  /* DS:4f99 a corner text list is on the screen */
-extern int corner_width;  /* DS:4f9f corner text list: widest line */
 extern int corner_lines;  /* DS:4fa3 corner text list: lines so far */
 extern unsigned rng_seed;  /* DS:4fa8 H LFSR state for rn2 (DS init 0; randomize adds DOS time) */
 extern int rng_acc;  /* DS:4faa H accumulator inside d(n,x) */

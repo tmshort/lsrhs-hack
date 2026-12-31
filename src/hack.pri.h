@@ -11,6 +11,8 @@
 #define MSGLEN_MAX   0x45        /* messages are cut to 69 characters */
 #define MSG_COLS     0x46        /* a message fits if col + len < 70 */
 #define STATUS_ROW   0x18
+#define CORNER_MORE_ROW 22   /* the list row above the --More-- line (the EXE's DS:4f9f is corner_ext[22]) */
+#define CORNER_TALL  19      /* a corner list that reached its 20th line is closed by redrawing the whole screen (the EXE tests DS:4f99, which is corner_ext[19]) */
 /* the columns of the fields on the status line, and where the line ends (without / with the hunger word) */
 #define STATUS_COL_GOLD    0x0f
 #define STATUS_COL_HP      0x19
