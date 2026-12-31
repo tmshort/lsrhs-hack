@@ -1070,7 +1070,7 @@ static int main_loop(void)
 
                     pline("You die...");
                     if (topl_state != 2) {
-                        pline("--More--");
+                        pline_more();
                         scr_clreol();
                         wait_for_space();
                         topl_state = 2;

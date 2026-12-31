@@ -39,6 +39,7 @@
 void bot(void);                          /* 0xd8b5 status line (redraw_flags bits) */
 void clear_dirty_rect(void);             /* 0xdab9 */
 PRINTF_LIKE(1, 2) void pline(const char *fmt, ...);        /* 0xdb10 top-line message; pline(NULL) repeats previous */
+void pline_more(void);                    /* pline("--More--") the way the EXE does it: with the two-space separator */
 int  ask_key(const char *accept);        /* 0xde64: read key, only chars of accept (or ESC) */
 int  getlin(void);                       /* 0xdeb9: read line into linebuf, returns end key */
 void swallowed_screen(void);             /* 0xdfe1 */

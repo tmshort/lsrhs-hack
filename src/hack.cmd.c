@@ -1122,7 +1122,7 @@ static void dodescribe_under(pos_t p)                     /* EXE f1b82 */
         return;
     if (p == u_pos)
         pline("(Under you)");
-    pline("--More--");
+    pline_more();
     scr_clreol();
     pos2xy(p);
     scr_gotoxy(cx, cy + 1);
