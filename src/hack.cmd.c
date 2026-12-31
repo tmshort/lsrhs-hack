@@ -9,7 +9,7 @@
  *
  * Conventions used in this file (see analysis/NOTES_m1.md):
  *   - Objects:  ofl bit layout (Lattice, MSB first):  bits 0..5 = stack count, 0x40 = lit,
- *     0x80 = unpaid/"belongs to the shop" (GUESS), 0x100 = known, 0x200 = cursed,
+ *     0x80 = unpaid (on the shop bill), 0x100 = known, 0x200 = cursed,
  *     bits 10..15 = signed 6-bit spe (enchantment / charges).
  *   - Lists: fgold (DS:4604) = gold piles, fobj (DS:4608) = floor objects.
  *   - Cell flag byte levl[p].fl:  &7 = cell type, 0x08 = remembered/seen, 0x10 = lit,

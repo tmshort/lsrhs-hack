@@ -49,8 +49,9 @@ Every variable the program reads.  The first group works in every build; the oth
 
 The original `HACK.EXE` can be run headless in an x86 emulator (it uses only two DOS interrupts), with a fixed clock and
 scripted keystrokes.  The same keystrokes and clock drive this reconstruction, and the 80x25 screen after every key and
-every call of the random number generator are compared.  Fourteen recorded sessions (about 10,000 screens, including
-bot-driven dives to dungeon level 14) are identical.  Comparing them found and fixed a number of bugs; see
+every call of the random number generator are compared.  Seventeen recorded sessions (about 10,200 screens, including
+bot-driven dives to dungeon level 14) are identical, apart from one row of the help text that was deliberately realigned.  They
+exercise about 70% of the functions and 52% of the lines, so some areas are checked only by the other tests (see `PLAN.md`).  Comparing them found and fixed a number of bugs; see
 `analysis/NOTES_integration.md`.  To repeat it: `tools/README.md` (it needs your own copy of `HACK.EXE`, which is not part
 of this repository).
 
@@ -87,7 +88,7 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
 ## Layout
 
 `src/` the game, `data/` help text (`moves` is UTF-8; the game also reads the original CP437 `MOVES`), `analysis/` notes and name tables (see `analysis/README.md`), `tools/` analysis, test and comparison tools,
-`PLAN.md` status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`, `make timertest`, `make objtest`; `make warn` compiles with (almost) every warning as an error.
+`PLAN.md` status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`, `make timertest`, `make objtest`, `make attacktest`; `make warn` compiles with (almost) every warning as an error.
 
 ## License
 

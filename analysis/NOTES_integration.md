@@ -128,8 +128,9 @@ Known differences that remain:
 `tools/regress.py` replays the recorded key sessions in `tools/sessions/` (listed in `manifest.txt` with the clock and
 test hooks each one used) on `./hack_test` and compares every screen with the screens HACK.EXE produced for the same keys.
 The EXE's screens are generated once (by `dosrun.py`) and cached in `run/golden/`; `--refresh` regenerates them,
-`--quick` runs three short sessions.  Run `make testbin` first, otherwise it tests a stale binary.  All 14 sessions
-(about 10,000 screens, dungeon levels 1 to 14) match.
+`--quick` runs three short sessions.  Run `make testbin` first, otherwise it tests a stale binary.  All 17 sessions
+(about 10,200 screens, dungeon levels 1 to 14) match; `help` ignores the one row that was realigned on purpose, and `helporig`
+runs the same keys with the original CP437 `MOVES` file and must match exactly.
 
 Defects found and fixed while cleaning up the source (each is its own commit):
 - `rn2` with a negative argument returned 0; the EXE divides by the argument as an unsigned 16-bit word.
@@ -140,5 +141,15 @@ Defects found and fixed while cleaning up the source (each is its own commit):
 - `hack.pri.h` had declarations after its closing `#endif`.
 - The same name meant different map-cell bits in different modules (`CF_SEEN` was 0x20 in one, 0x08 in another).
   Cell types, cell flags, monster flags, object flags and redraw bits are now defined once in `hack.h`.
+- `start_timer` stored its argument as an `int`, but a lit lamp passes a pointer: on a 64-bit system whose heap is above 4 GB
+  the pointer lost its high bits and `lamp_tick` crashed 35 turns after the lamp was lit.  Every timer callback now has one
+  signature (`void f(intptr_t)`), and the same cleanup made `cancel_slow_poison` stop matching until it was fixed.
+- The hunger and regeneration timers were not in the save file's callback table, so a restored game never got hungry or
+  regenerated (`savetest.py` now compares the hunger message before and after).
+- Thrown ammunition that breaks was freed and then passed to `attack()`, which reads it.
+- Several calls used a message buffer as the format string (`pline(linebuf)`): an object the player had named with a `%` would
+  print garbage.  The printf-style functions are now checked at compile time.
+- The `?` help command looked for `moves` only in the game directory; it falls back to the source tree's `data/`.
+- Three pointers that the static analyzer showed could be null are guarded; none is known to happen.
 - Names that were wrong: `put_gold_at` (it makes an object: `mkobj_at`), `shk_pos` (`shop_door`), and the ring-effect
   globals, which are named after the EXE's ring table.  `gv_XXXX` and `fn_XXXX` placeholders are gone from the source.

@@ -23,8 +23,8 @@
 #define STATUS_COL_END         0x3e
 #define STATUS_COL_END_HUNGRY  0x4a
 
-/* shopkeeper "mood": 2-bit field at bits 2..3 of monst byte +5 (mmode).  0 = angry (charges +1/3,
- * must be calmed with gold), 2 = calm.  GUESS for the name; behaviour is exact. */
+/* shopkeeper "mood": the peaceful field of mmode (MMODE_PEACE_MASK).  0 = angry (charges +1/3, must be calmed with gold),
+ * 2 = calm (MMODE_CALM). */
 #define SHK_MOOD(m)       (((m)->mmode & MMODE_PEACE_MASK) >> MMODE_PEACE_SHIFT)
 #define SHK_SET_CALM(m)   ((m)->mmode = (unsigned char)(((m)->mmode & BITS_NOT(MMODE_PEACE_MASK)) | MMODE_CALM))
 #define SHK_SET_ANGRY(m)  ((m)->mmode = (unsigned char)((m)->mmode & BITS_NOT(MMODE_PEACE_MASK)))

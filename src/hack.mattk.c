@@ -14,17 +14,13 @@
  *      0x10  hook(2) once at creation (makemon);  also hook(0) from newcham
  *      0x20  hook(3) every turn while the monster has engulfed you (u_stuck)
  *      0x40  hook(4) broadcast event for all visible monsters (dochug case 1)
- *      0x80  hook(5) "where do you want to go?" -- returns a goal position  (GUESS)
+ *      0x80  hook(5) "where do you want to go?" -- returns a goal position
  *
  * The other functions here (steal_gold_effect, purr_paralyze_effect, shock_effect ...) are *attack effects*
  * named in the attack lists, run when the attack hits.  Hooks and effects are all `int f(int)`.
  *
- * monst.mattr bits (GUESS names):   0x04 hiding/dormant (dochug skips)   0x08 invisible
- *                                 0x10 shape changed                    0x20 unknown
- *                                 0x40 unknown (invisibility display)
- * monst.mmode low 2 bits = mode:    0 normal, 1 fleeing(GUESS), 2 dormant until you are
- *                                 in view, 3 frozen.  bits 2..3 = monster kind
- *                                 (2 == shopkeeper).
+ * The monster's attribute and mode bytes (monst.mattr, monst.mmode) are described by the MATTR_*, MSPEED_*, MMODE_* and
+ * MSTAT_* names in hack.h.
  *
  * Positions are pos_t indices (see hack.h), so DS-address arithmetic in the
  * EXE ("+0x30" == "+24 cells") is written in cell units.
