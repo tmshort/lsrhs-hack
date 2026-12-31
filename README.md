@@ -21,8 +21,29 @@ The terminal must be at least 80x25.  Options come from the `HACK` environment v
     HACK="name Todd,takeask,passgo,istring bruvxxxAAA" ./hack
 
 (`name <your name>`, `passgo`, `clear`, `take`, `takeask`, `list`, `keys <file>`, `istring <canned input>`.)  The game draws with IBM PC
-(CP437) characters; `HACK_CHARSET=utf8|ascii|cp437` chooses how they are shown (default: UTF-8 if the locale is
-UTF-8, otherwise plain ASCII).  `S` saves and quits; running the game again restores.
+(CP437) characters; `HACK_CHARSET=utf8|ascii|cp437` chooses how they are shown (see below).  `S` saves and quits;
+running the game again restores.
+
+### Environment variables
+
+Every variable the program reads.  The first group works in every build; the others only exist in the test builds.
+
+| Variable | Meaning |
+|---|---|
+| `HACK` | The options string (`name`, `passgo`, `clear`, `take`, `takeask`, `list`, `keys <file>`, `istring <canned input>`), as in the DOS `hack.bat`. |
+| `HACKDIR` | The directory for `hack.sav`, `level.N` and the score file `hack.lst`.  Default: the current directory.  The help text `moves` is looked up there first (so the original DOS `MOVES` file works too), then in the source tree's `data/`; that path is fixed when you build, so move the tree and you must rebuild. |
+| `HACK_CHARSET` | How the map characters are written to the terminal.  The game draws with IBM PC code page 437 bytes (the walls, the floor shade, the doors, the hero's smiley); plain ASCII `0x20`..`0x7e` is always written as is.  `cp437`: the raw bytes, for a terminal that is in CP437 mode.  `utf8`: the matching Unicode characters (box drawing, shades, the smiley).  `ascii`: a plain ASCII look-alike for each (the hero is `@`, the walls `\|` and `-`).  Any other non-empty value means `ascii`.  If it is unset the locale decides: the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set, and `utf8` if it mentions UTF-8, otherwise `ascii`.  It only changes the output; the keys you type are not affected. |
+| `LC_ALL`, `LC_CTYPE`, `LANG` | Read only to choose the default for `HACK_CHARSET`, in that order. |
+| `SHELL` | The shell the `!` command starts (default `/bin/sh`). |
+| `HACK_DOSTIME=H:M:S.C` | *`hack_test`* (`make testbin`).  A fixed "DOS clock", which seeds the random numbers, so a run can be compared with `HACK.EXE`. |
+| `HACK_GODHP=N` | *`hack_test`*.  Set hit points and maximum to N at every key request. |
+| `HACK_DIVE=N` | *`hack_test`*.  At every Nth key request (after the first 20) put the hero on the down stairs, if the level has any. |
+| `HACK_RNGLOG=file` | *`hack_test`*.  Write every call of the random number generator, and a `KEY n` line at each key request, to the file. |
+| `HACK_RNGBT=n` | *`hack_test`*, with `HACK_RNGLOG`.  Also write a backtrace into the log at the n-th random number call (0 is the first), to find who made it. |
+| `HACK_MONLOG=file` | *`hack_test`*.  At each key request write one line listing the monsters (position, letter, state bytes, hit points). |
+| `HACK_CRLOG=file` | *`hack_test`*.  Write the room-creation attempts of the level generator (the rectangle and the map of cell types). |
+| `HACK_FXLOG=file` | *`hack_test`*.  Append a line for every monster hook (`H`) and attack effect (`E`) that runs, with the function's offset (`nm` gives the names); `make attacktest` uses it. |
+| `HACK_FUZZ_LEVEL=N`, `HACK_FUZZ_HP=N` | *`hack_fuzz`* (`make fuzz`).  Start on dungeon level N, and with N hit points. |
 
 ## How it was checked
 

@@ -26,10 +26,9 @@ Run everything from the repository root.  `run/` is scratch space and is git-ign
 | `bot.py` | The stair-diving bot used by `dosrun.py --bot`. |
 | `sessions/` | Recorded key sequences (`*.keys`, escapes: `\n`, `\e`, `\xNN`, `^X`) and `manifest.txt` (clock and test hooks for each). |
 
-Test hooks (compiled into `hack_test` only, selected by environment variables): `HACK_DOSTIME=H:M:S.C` (fixed DOS clock),
-`HACK_GODHP=N` (set HP to N at every key request), `HACK_DIVE=N` (every N keys put the player on the down stairs),
-`HACK_RNGLOG=file`, `HACK_MONLOG=file`, `HACK_CRLOG=file`.  `dosrun.py` has the matching options (`--time`, `--godhp`, `--dive`,
-`--rnglog`, `--monlog`, `--crlog`).
+Test hooks (compiled into `hack_test` only, selected by environment variables, all listed in the README under "Environment
+variables"): `HACK_DOSTIME`, `HACK_GODHP`, `HACK_DIVE`, `HACK_RNGLOG`, `HACK_RNGBT`, `HACK_MONLOG`, `HACK_CRLOG`, `HACK_FXLOG`.
+`dosrun.py` has the matching options (`--time`, `--godhp`, `--dive`, `--rnglog`, `--monlog`, `--crlog`).
 
 ## Other tests
 
