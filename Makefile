@@ -19,6 +19,8 @@ override CFLAGS += -fno-common $(STRICT) -Isrc -DHACK_DATADIR='"$(CURDIR)/data"'
 LDLIBS  ?=
 OBJDIR  ?= obj
 BIN     ?= hack
+
+.DEFAULT_GOAL := $(BIN)           # plain `make` builds ./hack, whatever rules follow
 SRCS    := globals port hack.cmd hack.obj hack.misc hack.lev hack.mon hack.mattk hack.move hack.inv hack.pri hack.save
 OBJS    := $(addprefix $(OBJDIR)/,$(addsuffix .o,$(SRCS)))
 HDRS    := $(wildcard src/*.h)
