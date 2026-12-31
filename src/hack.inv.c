@@ -1034,7 +1034,7 @@ void newsym(pos_t p)   /* EXE fd4cf */
     if (m != NULL) {
         if (((m->mattr & MATTR_INVIS) == 0 || u_see_invisible != 0) && levl[p].scrsym != m->mdat.mlet)
             set_glyph(p, m->mdat.mlet);
-        m->mattr &= BITS_NOT(MATTR_ONMEM);
+        m->mattr &= BITS_NOT(MATTR_UNSEEN_CELL);
     }
     if ((levl[p].fl & CF_NEW) && levl[p].scrsym == ' ')
         show_background(p);

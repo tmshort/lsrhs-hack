@@ -131,8 +131,8 @@ struct monst {           /* 0x20 bytes, alloc(0x20) in makemon */
 #define MATTR_INVIS      0x08     /* invisible (seen only with see invisible) */
 #define MATTR_CHAM       0x10     /* shape changer (chameleon, vampire): changes shape 1 turn in 6 */
 #define MATTR_CANCELLED  0x20     /* cancelled: no special abilities */
-#define MATTR_SHOWN      0x40     /* GUESS: drawn regardless of sight (detected/remembered monster) */
-#define MATTR_ONMEM      0x80     /* GUESS: the glyph shown sits on a remembered/unseen cell */
+#define MATTR_DETECTED    0x40     /* shown by monster detection (the potion): its glyph is drawn wherever it is, in sight or not */
+#define MATTR_UNSEEN_CELL 0x80     /* a detected monster's glyph is on a cell you have not seen: when it leaves, the cell is blanked, not redrawn */
 
 /* monst.mmode (+5) */
 #define MMODE_MSTAT_MASK 0x03     /* monster state: */

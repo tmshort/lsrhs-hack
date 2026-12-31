@@ -222,10 +222,10 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
         }
         for (m = fmon; m != NULL; m = m->nmon) {
             unsigned char b;
-            m->mattr |= MATTR_SHOWN;
+            m->mattr |= MATTR_DETECTED;
             b = levl[m->mpos].fl;
             if ((b & 8) == 0 && (b & 0x40) == 0)
-                m->mattr |= MATTR_ONMEM;
+                m->mattr |= MATTR_UNSEEN_CELL;
             set_glyph(m->mpos, m->mdat.mlet);
         }
         pline("You sense monsters.");
@@ -525,8 +525,8 @@ int doread(struct obj *obj)                        /* EXE f09ba */
         if (xdnstair != 0 && (levl[xdnstair].fl & CF_SEEN) == 0)
             set_glyph(xdnstair, '>');
         for (m = fmon; m != NULL; m = m->nmon) {
-            if ((m->mattr & MATTR_SHOWN) != 0 && (levl[m->mpos].fl & CF_TYPE) != CT_ROOM)
-                m->mattr &= BITS_NOT(MATTR_ONMEM);
+            if ((m->mattr & MATTR_DETECTED) != 0 && (levl[m->mpos].fl & CF_TYPE) != CT_ROOM)
+                m->mattr &= BITS_NOT(MATTR_UNSEEN_CELL);
         }
         break;
     }

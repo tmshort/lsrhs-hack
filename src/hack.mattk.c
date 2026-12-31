@@ -571,7 +571,7 @@ static int phase_shifter_hook(int when)
         if ((b4 & MATTR_INVIS) == 0) {
             b4 = mtmp->mattr;
             mtmp->mattr |= MATTR_INVIS;
-            if ((b4 & MATTR_SHOWN) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CF_CANSEE) != 0)
+            if ((b4 & MATTR_DETECTED) == 0 && u_see_invisible == 0 && (LEVL(p).fl & CF_CANSEE) != 0)
                 show_background(p);
         } else {
             mtmp->mattr = (unsigned char)(b4 & ~MATTR_INVIS);

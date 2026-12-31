@@ -124,15 +124,15 @@ void mon_display(struct monst *m)
 {
     pos_t p = m->mpos;
 
-    if (!(m->mattr & MATTR_SHOWN)) {
+    if (!(m->mattr & MATTR_DETECTED)) {
         if ((levl[p].fl & CF_CANSEE) && (!(m->mattr & MATTR_INVIS) || u_see_invisible))
             set_glyph(p, m->mdat.mlet);
     } else {
         unsigned char fl = levl[p].fl;
         if ((!(fl & CF_SEEN) && !(fl & CF_NEW)) || levl[p].scrsym == ' ')
-            m->mattr |= MATTR_ONMEM;
+            m->mattr |= MATTR_UNSEEN_CELL;
         else
-            m->mattr &= BITS_NOT(MATTR_ONMEM);
+            m->mattr &= BITS_NOT(MATTR_UNSEEN_CELL);
         set_glyph(p, m->mdat.mlet);
     }
 }
@@ -315,23 +315,23 @@ static int m_move(void)
 
     m = mtmp;
     m->mpos = nmp;
-    if (!(m->mattr & MATTR_SHOWN)) {
+    if (!(m->mattr & MATTR_DETECTED)) {
         if (levl[omp].scrsym == m->mdat.mlet)
             show_background(omp);
         mon_display(mtmp);
     } else {
-        if (!(m->mattr & MATTR_ONMEM) || (levl[omp].fl & CF_CANSEE)) {
+        if (!(m->mattr & MATTR_UNSEEN_CELL) || (levl[omp].fl & CF_CANSEE)) {
             show_background(omp);
         } else {
             set_glyph(omp, ' ');
-            mtmp->mattr &= BITS_NOT(MATTR_ONMEM);
+            mtmp->mattr &= BITS_NOT(MATTR_UNSEEN_CELL);
         }
         {
             unsigned char fl = levl[nmp].fl;
             if (!(fl & CF_SEEN) && !(fl & CF_NEW))
-                mtmp->mattr |= MATTR_ONMEM;
+                mtmp->mattr |= MATTR_UNSEEN_CELL;
             if (levl[nmp].scrsym == ' ')
-                mtmp->mattr |= MATTR_ONMEM;
+                mtmp->mattr |= MATTR_UNSEEN_CELL;
             set_glyph(nmp, mtmp->mdat.mlet);
         }
     }
@@ -803,7 +803,7 @@ void delmon(struct monst *m)
     }
     graveyard[ngrave++] = m;
 
-    if (!(mattr & MATTR_ONMEM)) {
+    if (!(mattr & MATTR_UNSEEN_CELL)) {
         if (levl[p].scrsym == mlet || (mattr & MATTR_CHAM))
             show_background(p);
     } else {
