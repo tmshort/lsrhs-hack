@@ -1,8 +1,12 @@
 # HACK.EXE reconstruction
 
 C source recreated from Jay Fenlason's DOS port of Hack (`HACK.EXE`, built with Lattice C 2.1, 16-bit small model)
-by decompiling the binary and rewriting it as readable, portable C99.  The goal is a game that behaves exactly like
-the original.
+by decompiling the binary and rewriting it as readable, portable C99.  The goal is a reasonably faithful reproduction of
+Hack 1.21, the version this DOS port calls itself: the same screens, messages and random-number behaviour.  It is a
+reconstruction with its own release numbers, which are the git tags of this repository.  The `version` command (`^V`)
+prints the original's line and then the reconstruction and its latest tag, for example
+`Hack version 1.21 (Slak was here!) -- hamilton's reconstruction v0.1`.  ("hamilton" was the author's user name at the time.)
+A build outside a git checkout, or before the first tag, shows a commit id or `unknown` instead of a tag.
 
 **Status:** complete and checked against the original program on a set of recorded games (see "How it was checked").
 Developed and tested on macOS only; it uses nothing but the C library and a POSIX terminal, so Linux and BSD should work,
@@ -105,9 +109,14 @@ on Andries Brouwer's Hack page, in the section "Hack copyright", where it is sig
 https://homepages.cwi.nl/~aeb/games/hack/hack.html.  The same page gives CWI's separate BSD license for Hack 1.0.3 (1985); nothing
 of that version is used here.
 
-- The license covers what was written for this repository.  It grants no rights in `HACK.EXE`, whose DOS port has no known
-  author or terms (the NetHack Wiki says the porter is unknown), and the same goes for anything you extract from the EXE with
+- The license covers what was written for this repository.  It grants no rights in `HACK.EXE`, whose DOS port has no
+  confirmed author or terms (see the next item), and the same goes for anything you extract from the EXE with
   `tools/regen_analysis.sh`.
+- On `HACK.EXE` itself: the NetHack Wiki describes it as the 16-colour CGA DOS port "Hack 1.21", distributed as `hack121.zip` in
+  binary form from Ali Harlow's website, and it prints "Slak was here!" in its version line.  The wiki suggests, with
+  "apparently", that Slak is Jay Fenlason, whose Usenet signature has a "slack"-like bang path; it does not say who made the port,
+  and no source of it is known.  That is a hint that the port is Fenlason's own work and so under his notice, not a fact this
+  repository relies on.
 - `data/moves` and the help text in `data/` are the original program's files, shipped because the game needs them.
   `data/HACKINFO.TXT` is by Todd Short.
 - Earlier versions of this repository said CC BY-NC-SA 4.0, taken from the READMEs of the two GitHub copies of the 1982 source

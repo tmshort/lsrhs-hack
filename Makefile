@@ -23,6 +23,16 @@ SRCS    := globals port hack.cmd hack.obj hack.misc hack.lev hack.mon hack.mattk
 OBJS    := $(addprefix $(OBJDIR)/,$(addsuffix .o,$(SRCS)))
 HDRS    := $(wildcard src/*.h)
 
+# The version command also names this reconstruction: "hamilton's reconstruction <tag>", the latest git tag (git describe, so
+# "v1.2-3-gabc123" after commits past the tag, "-dirty" with local changes, or a bare commit id when there is no tag yet).
+RECON_VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo unknown)
+$(OBJDIR)/.version: FORCE
+	@mkdir -p $(OBJDIR)
+	@echo '$(RECON_VERSION)' | cmp -s - $@ || echo '$(RECON_VERSION)' > $@
+$(OBJDIR)/hack.cmd.o: $(OBJDIR)/.version
+$(OBJDIR)/hack.cmd.o: override CFLAGS += -DHACK_RECON_VERSION='"$(RECON_VERSION)"'
+FORCE:
+
 $(BIN): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LDLIBS)
 
@@ -96,4 +106,4 @@ coverage:
 
 clean:
 	rm -rf obj_cov hack_cov run/coverage obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM attacktest attacktest.dSYM attacktest.log
-.PHONY: clean asan play levtest timertest objtest attacktest fuzz testbin coverage
+.PHONY: FORCE clean asan play levtest timertest objtest attacktest fuzz testbin coverage

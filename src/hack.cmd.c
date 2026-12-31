@@ -649,9 +649,15 @@ int doreprint(struct obj *unused_obj UNUSED)                                /* E
     return 0;
 }
 
+#ifndef HACK_RECON_VERSION
+#define HACK_RECON_VERSION "unknown"      /* the Makefile and CMakeLists.txt set it from `git describe --tags` */
+#endif
+
 int doversion(struct obj *unused_obj UNUSED)                                /* EXE f1170 */
 {
-    pline("Hack version %d.%02d (Slak was here!)", hack_version_major, hack_version_minor);
+    /* The EXE prints only "Hack version 1.21 (Slak was here!)"; the rest names this reconstruction and its release tag. */
+    pline("Hack version %d.%02d (Slak was here!) -- hamilton's reconstruction %s", hack_version_major, hack_version_minor,
+          HACK_RECON_VERSION);
     return 0;
 }
 

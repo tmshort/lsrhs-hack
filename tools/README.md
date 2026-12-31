@@ -54,3 +54,5 @@ Sanitizer build with the test hooks: `make OBJDIR=obj_tasan BIN=hack_tasan CFLAG
 `ds_strings.txt`, `decomp.c`, `functions2.txt`) from your own copy of the EXE; the Ghidra half uses the scripts in `ghidra/`
 (see `analysis/README.md`).  `match.py` is a leftover from the first analysis pass.
 `first-pass/` is retired, see its README: do not run it.
+
+The `cmds` session ignores the row with "Slak": the version command also prints the reconstruction's name and tag, which the EXE does not.

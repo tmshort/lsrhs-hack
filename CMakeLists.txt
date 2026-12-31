@@ -16,5 +16,12 @@ add_executable(hack
 target_include_directories(hack PRIVATE src)
 # The help text is found here when it is not in $HACKDIR or the current directory.
 target_compile_definitions(hack PRIVATE HACK_DATADIR="${CMAKE_SOURCE_DIR}/data")
+# the version command names the reconstruction and the latest git tag (fixed when cmake runs)
+execute_process(COMMAND git describe --tags --always --dirty WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                OUTPUT_VARIABLE RECON_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT RECON_VERSION)
+  set(RECON_VERSION unknown)
+endif()
+set_source_files_properties(src/hack.cmd.c PROPERTIES COMPILE_DEFINITIONS HACK_RECON_VERSION="${RECON_VERSION}")
 # Data files (help text, manual) next to the build: run with HACKDIR pointing at a writable copy.
 file(COPY data/ DESTINATION ${CMAKE_BINARY_DIR}/play)
