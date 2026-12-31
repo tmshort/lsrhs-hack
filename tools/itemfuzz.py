@@ -38,9 +38,30 @@ def inventory(buys, clock):
                 break
     return inv
 
-def make_keys(seed, nkeys, clock, deep=False):
+def gold_at(clock):
+    """How much gold the start shop gives at this clock (the bottom line says 'N gp.  Buy What?')."""
+    d = root + '/run/itemfuzz/gold%d' % (hash(clock) % 10**8)
+    shutil.rmtree(d, ignore_errors=True); os.makedirs(d + '/dir')
+    for f in os.listdir(root + '/data'):
+        shutil.copy(os.path.join(root, 'data', f), d + '/dir')
+    subprocess.run([py, root + '/tools/ptyrun.py', '--bin', root + '/hack_test', '--dir', d + '/dir', '--keys', '',
+                    '--time', clock, '--env', 'HACK=name Todd,takeask,passgo,istring bruvxxxAAA', '--snap', d + '/s.json', '--delay', '0.05'],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        m = re.search(r'(\d+) gp\.\s+Buy What', json.load(open(d + '/s.json'))[0])
+    except (OSError, ValueError, IndexError):
+        m = None
+    shutil.rmtree(d, ignore_errors=True)
+    return int(m.group(1)) if m else 0
+
+PRICE = {'C': 18, 'D': 36, 'E': 75, 'F': 100}
+
+def make_keys(seed, nkeys, clock, gold, deep=False):
     r = random.Random(seed)
-    buys = ''.join(r.choice('CCCDDEEF') for _ in range(r.randint(1, 4)))      # random potion, scroll, staff, ring
+    # What 110 gold buys (a random potion is 18, scroll 36, staff 75, ring 100): a kit that includes a staff or a ring has to be bought
+    # first, so pick one kit instead of random letters.
+    kits = ['E', 'EC', 'E', 'F', 'F', 'CCCC', 'CCCCC', 'CDD', 'DDD', 'CCD', 'CCDC', 'EC', 'C', 'D']
+    buys = r.choice([k for k in kits if sum(PRICE[c] for c in k) <= gold] or ['C'])
     inv = inventory(buys, clock)
     letters = 'abcdefghij'
     out = [buys, 'Q\\n']
@@ -70,8 +91,12 @@ def make_keys(seed, nkeys, clock, deep=False):
 
 def run_one(seed, nkeys, deep=False):
     r = random.Random(seed * 7 + 1)
-    t = '%d:%02d:%02d.%02d' % (r.randint(0, 23), r.randint(0, 59), r.randint(0, 59), r.randint(0, 99))
-    keys = make_keys(seed, nkeys, t, deep)
+    for _ in range(14):                       # an even seed looks for a clock that gives enough gold for a staff or a ring
+        t = '%d:%02d:%02d.%02d' % (r.randint(0, 23), r.randint(0, 59), r.randint(0, 59), r.randint(0, 99))
+        gold = gold_at(t)
+        if seed % 2 == 1 or gold >= 100:
+            break
+    keys = make_keys(seed, nkeys, t, gold, deep)
     tag = 'itemfuzz/s%d' % seed
     cmd = [py, root + '/tools/stepcmp.py', keys, '--tag', tag, '--time', t, '--godhp', '900' if deep else '300'] + (['--dive', '12'] if deep else [])
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
