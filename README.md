@@ -21,6 +21,22 @@ Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE
 POSIX terminal.  On Linux with GCC, `make` and `make warn` build without warnings (checked by the author); the comparison tests
 have only been run on macOS, and BSD has not been tried.
 
+## Requirements
+
+To build and play:
+- a C99 compiler (Apple clang, clang or GCC);
+- GNU make (`make` on macOS and Linux; `gmake` on the BSDs), or CMake 3.10 or later: the `CMakeLists.txt` builds just the game;
+- a POSIX system with `termios` and the C library; there is no curses or other library, and nothing to install on macOS (Xcode
+  command line tools: `xcode-select --install`) or on Linux (Debian and Ubuntu: `sudo apt install build-essential`;
+  Fedora: `sudo dnf install gcc make`);
+- a terminal of at least 80x25 that understands ANSI escape sequences; UTF-8 for the default character set (see `HACK_CHARSET`);
+- git is optional: the `version` command shows the latest git tag, or `unknown` when the source is not a git checkout.
+
+Only for the optional checks (see `tools/README.md`): Python 3 with the `unicorn` and `pyte` packages, your own copy of `HACK.EXE`,
+and, for `make warn`, `make analyze` and `make coverage`, clang (`make warn` also works with GCC).  `make testbin`, which builds
+the game with the test hooks, uses `execinfo.h` (glibc or macOS; not musl).  Regenerating the analysis files needs Ghidra and a
+JDK (`analysis/README.md`).
+
 ## Building and playing
 
     make            # builds ./hack  (needs a C99 compiler; no curses, it drives the terminal with ANSI escapes)
