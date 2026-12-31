@@ -70,6 +70,20 @@ attacktest:
 	$(CC) -std=c99 -O1 -g -Wall -Wextra -DHACK_TESTHOOKS -Isrc -Dmain=game_main -o attacktest tools/attacktest.c $(addprefix src/,$(addsuffix .c,$(SRCS)))
 	yes ' ' | timeout 300 ./attacktest 2>&1 >/dev/null | grep -a .   # the game's --More-- prompts read the keyboard: feed it spaces
 
+# Everything that runs without HACK.EXE (what the GitHub workflow runs): the unit tests, then random keys on the sanitizer build, starting
+# on dungeon levels 3 to 18 with many hit points so that the deep levels, mazes and special rooms are reached.  Needs python3.
+PYTHON ?= python3
+check: levtest timertest objtest attacktest fuzz
+	@set -e; for sd in 1 2 3 4 5 6; do \
+	    echo "smoke seed $$sd"; HACK_FUZZ_HP=900 HACK_FUZZ_LEVEL=$$((sd * 3)) $(PYTHON) tools/smoke.py ./hack_fuzz 3000 $$sd | grep -a -E "^(sent|signal|SAN)"; \
+	    HACK_FUZZ_HP=900 HACK_FUZZ_LEVEL=$$((sd * 3)) $(PYTHON) tools/smoke.py ./hack_fuzz 3000 $$sd >/dev/null; \
+	done
+	@echo "check: ok"
+
+# save and restore round trip (needs python3 with pyte: pip install pyte).  Seeds 2 and 3 end with a save that restores; 1 does not
+check-save: hack
+	@set -e; for sd in 2 3; do $(PYTHON) tools/savetest.py ./hack $$sd | tail -1; done
+
 # build with the HACK_DOSTIME test hook for comparison against HACK.EXE: ./hack_test
 testbin:
 	$(MAKE) OBJDIR=obj_test BIN=hack_test CFLAGS="-std=c99 -O1 -g -Wall -Wextra -DHACK_TESTHOOKS" hack_test
@@ -108,4 +122,4 @@ coverage:
 
 clean:
 	rm -rf obj_cov hack_cov run/coverage obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM attacktest attacktest.dSYM attacktest.log
-.PHONY: FORCE clean asan play levtest timertest objtest attacktest fuzz testbin coverage
+.PHONY: FORCE check check-save clean asan play levtest timertest objtest attacktest fuzz testbin coverage

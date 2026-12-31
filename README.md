@@ -53,6 +53,21 @@ The terminal must be at least 80x25.  Options come from the `HACK` environment v
 (CP437) characters; `HACK_CHARSET=utf8|ascii|cp437` chooses how they are shown (see below).  `S` saves and quits;
 running the game again restores.
 
+### Tests without `HACK.EXE`, CI and releases
+
+    make check          # unit tests (levtest, timertest, objtest, attacktest) and random-key runs on the sanitizer build
+    make check-save     # save and restore round trip (python3 with `pip install pyte`; use PYTHON=.venv/bin/python for the venv)
+
+`.github/workflows/ci.yml` runs `make`, `make warn`, `make check` and `make check-save` on Linux (GCC and clang) and macOS, and a CMake
+build, for every push to `main` and every pull request.  None of it needs `HACK.EXE`; the comparison with the original
+(`tools/regress.py`, `tools/itemfuzz.py`) runs only where the EXE is.  Pushing a tag that starts with `v` runs
+`.github/workflows/release.yml`: it builds and tests on Linux and macOS, packs the game with its data files (`tools/package.sh`),
+and publishes a GitHub release with those archives and their SHA-256 sums.  To release:
+
+    git tag -a v0.2.0 -m "Release 0.2.0" && git push origin main v0.2.0
+
+An unpacked archive runs from its own directory (`./hack`), or with `HACKDIR` set to that directory.
+
 ### Environment variables
 
 Every variable the program reads.  The first group works in every build; the others only exist in the test builds.

@@ -112,5 +112,7 @@ hunger_after = top_line(t2)
 print("after restore:", after)
 print("hack.sav removed after restore:", not os.path.exists(d + "/hack.sav"))
 print("hunger      : before %r, after restore %r" % (hunger_before, hunger_after))
-print("MATCH" if before and before == after and hunger_before == hunger_after else "MISMATCH")
+ok = bool(before) and before == after and hunger_before == hunger_after
+print("MATCH" if ok else "MISMATCH")
 t3, s3 = session([], wait_exit=False, nrand=0)  # fresh: no sav -> new game prompt
+sys.exit(0 if ok else 1)          # make check-save needs a MATCH

@@ -1,0 +1,67 @@
+# Build, test and publish a GitHub release when a tag is pushed:  git tag -a v0.2.0 -m "..." && git push origin v0.2.0
+# The release has one archive per platform (the game and its data files, no HACK.EXE) and its SHA-256 sums; GitHub adds the source.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the version command shows the tag, from git describe
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Build
+        run: make
+      - name: Check that the version command shows the tag
+        run: |
+          strings hack | grep -F "hamilton's reconstruction" > /dev/null
+          strings hack | grep -x -F "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} is not in the binary"; exit 1; }
+      - name: Warnings as errors, unit tests, sanitizer fuzzing
+        run: |
+          make warn
+          make check PYTHON=python
+      - name: Package
+        run: tools/package.sh "${GITHUB_REF_NAME}" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.os }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: publish the release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write             # create the release and attach the files
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: dist-*
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --notes "Unpack an archive and run \`./hack\` from inside its directory (or set \`HACKDIR\` to it). The archive holds the game, its data files, the README and the LICENSE; it does not include HACK.EXE."

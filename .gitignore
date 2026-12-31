@@ -48,3 +48,7 @@ analysis/decomp.c
 # archives made to copy the tree to another machine
 *.tgz
 *.tar.gz
+
+# release archives (tools/package.sh) and the CMake build directory
+dist/
+build/

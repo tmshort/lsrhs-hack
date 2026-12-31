@@ -66,6 +66,9 @@ print("sent", sent, "keys; exit status:", status)
 sig = os.WTERMSIG(status) if isinstance(status, int) and os.WIFSIGNALED(status) else None
 print("signal:", sig)
 import re as _re
+bad = sig is not None
 for m in _re.finditer(r"(runtime error:[^\n]*|ERROR: AddressSanitizer[^\n]*|SUMMARY:[^\n]*|#\d+ 0x[0-9a-f]+ in [^\n]*)", txt):
     print("SAN:", m.group(0)[:200])
+    bad = True
 print("--- tail of output ---"); print(txt[-600:].replace("\r", ""))
+sys.exit(1 if bad else 0)       # a crash or a sanitizer report fails the run (make check)
