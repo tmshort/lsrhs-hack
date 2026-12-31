@@ -23,7 +23,8 @@ Not yet done:
   explores and fights but does not use items) and a wider regression set.
 - Save/restore is only tested by a round trip (`tools/savetest.py`), not against the EXE (whose save files are dumps of its
   16-bit data segment).
-- Build and test on Linux and with GCC (only macOS and Apple clang have been used; the GCC flags of `make warn` have never run).
+- Test on Linux and with GCC beyond the build: `make` and `make warn` are clean with GCC on Linux, but the comparison with `HACK.EXE`
+  (`tools/regress.py`, `itemfuzz.py`; they need the `unicorn` emulator and the EXE) and the sanitizer builds have only been run on macOS.
 - Behaviour that the EXE leaves undefined (an uninitialised value, an unchecked pointer) is marked `/* GUESS: ... */` where the
   port had to pick something; grep the source.  No flag or field name is a guess any more.
 - Save files use a portable format and are not compatible with the DOS program.

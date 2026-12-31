@@ -13,8 +13,9 @@ As a faithful reproduction, the intent is to not add new features, but to only f
 `analysis/NOTES_integration.md` (for example, the port does not reproduce the EXE's divide-by-zero crash).
 
 **Status:** complete and checked against the original program on a set of recorded games (see "How it was checked").
-Developed and tested on macOS only; it uses nothing but the C library and a POSIX terminal, so Linux and BSD should work,
-but that has not been tried yet.
+Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE` runs.  It uses nothing but the C library and a
+POSIX terminal.  On Linux with GCC, `make` and `make warn` build without warnings (checked by the author); the comparison tests
+have only been run on macOS, and BSD has not been tried.
 
 ## Building and playing
 
