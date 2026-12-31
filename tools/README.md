@@ -55,4 +55,4 @@ Sanitizer build with the test hooks: `make OBJDIR=obj_tasan BIN=hack_tasan CFLAG
 (see `analysis/README.md`).  `match.py` is a leftover from the first analysis pass.
 `first-pass/` is retired, see its README: do not run it.
 
-The `cmds` session ignores the row with "Slak": the version command also prints the reconstruction's name and tag, which the EXE does not.
+The version command also prints the reconstruction's name and tag, which the EXE does not; `hack_test` leaves that out, so its `^V` line is the EXE's.

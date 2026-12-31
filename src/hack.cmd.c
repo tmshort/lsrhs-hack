@@ -659,7 +659,9 @@ int doversion(struct obj *unused_obj UNUSED)                                /* E
      * it is separate because pline cuts a message at MSGLEN_MAX (69) characters, as the EXE does, and a git describe string such as
      * "v0.1.0-12-gabc1234-dirty" would not fit after the first.  pline puts it on the same line when it fits. */
     pline("Hack version %d.%02d (Slak was here!)", hack_version_major, hack_version_minor);
+#ifndef HACK_TESTHOOKS                    /* the test build prints exactly what the EXE does, so the sessions compare the line */
     pline("hamilton's reconstruction %s", HACK_RECON_VERSION);
+#endif
     return 0;
 }
 
