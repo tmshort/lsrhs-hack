@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: CC-BY-NC-SA-4.0
  * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
  * Mike Thome and Jon Payne.  See LICENSE and README.md. */
-/* generated: CP437 -> UTF-8 and ASCII fallback tables (tools in PLAN.md) */
+/* CP437 -> UTF-8 and ASCII fallback tables (generated once, edited by hand since: the ASCII corridor is '#') */
 static const char *const cp437_utf8[256] = {
     "\x00",
     "\xe2\x98\xba",
@@ -272,7 +272,7 @@ static const char cp437_ascii[256] = {
     'C', 'u', 'e', 'a', 'a', 'a', 'a', 'c', 'e', 'e', 'e', 'i', 'i', 'i', 'A', 'A',
     'E', '?', '?', 'o', 'o', 'o', 'u', 'u', 'y', 'O', 'U', '?', '?', '?', '?', '?',
     'a', 'i', 'o', 'u', 'n', 'N', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?',
-    '.', '+', '#', '|', '+', '+', '+', '-', '-', '+', '|', '-', '-', '-', '-', '-',
+    '.', '#', '#', '|', '+', '+', '+', '-', '-', '+', '|', '-', '-', '-', '-', '-',
     '-', '+', '+', '+', '-', '+', '+', '+', '-', '-', '+', '+', '+', '-', '+', '+',
     '+', '+', '+', '-', '-', '-', '-', '+', '+', '-', '-', '#', '#', '#', '#', '#',
     '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?',
