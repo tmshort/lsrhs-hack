@@ -44,3 +44,7 @@ analysis/ds.bin
 analysis/ds_image.c
 analysis/ds_strings.txt
 analysis/decomp.c
+
+# archives made to copy the tree to another machine
+*.tgz
+*.tar.gz
