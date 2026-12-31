@@ -58,7 +58,7 @@ Not yet done:
   DS:48a6.. follow the EXE's ring table.
 
 ## Testing and verification
-- `make testbin` builds `./hack_test` (test hooks, all listed under "Environment variables" in the README).
+- `make testbin` builds `./hack_test` (test hooks, all listed under [Test-build environment variables](DEVELOPING.md#test-build-environment-variables) in DEVELOPING.md).
 - Tests that need no copy of the EXE: `make timertest`, `make objtest`, `make attacktest`, `make levtest`, `make asan`, `make fuzz`;
   `make warn` and `make analyze` check the build.
 - `tools/regress.py [--quick] [--refresh]`: replays the sessions in `tools/sessions/` and compares every screen with
@@ -69,7 +69,7 @@ Not yet done:
 
 ## Rules
 - Behaviour identical to the EXE unless a deviation is listed in [`NOTES_integration.md`](analysis/NOTES_integration.md).
-- Header discipline as in the README ("Source conventions"): definitions in headers, file-local things `static`,
+- Header discipline as in [DEVELOPING.md](DEVELOPING.md#source-conventions) ("Source conventions"): definitions in headers, file-local things `static`,
   each `.c` includes only the headers it uses.
 - One fix per commit; run `make testbin && tools/regress.py` before committing (`--quick` for small changes).
 - Mark guesses with `/* GUESS */`; record confirmed facts in the notes.
@@ -77,5 +77,5 @@ Not yet done:
 ## Provenance
 Reconstructed from the decompilation of the supplied `HACK.EXE`.  The 1982 source recovered by others
 (github.com/Critlist/protoHack, github.com/Critlist/fenlason-hack and the upstream github.com/Sustainable-Games/fenlason-hack;
-dated 1982, under Fenlason's BSD notice) was used only for vocabulary.  Full references are in the README.  The data extracted from
+dated 1982, under Fenlason's BSD notice) was used only for vocabulary.  Full references are in [DEVELOPING.md](DEVELOPING.md#provenance-and-references).  The data extracted from
 the EXE (code and data segments, decompilation) is not in the repository; see [`analysis/README.md`](analysis/README.md).

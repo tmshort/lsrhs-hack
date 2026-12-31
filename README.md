@@ -16,32 +16,32 @@ tmshort wanted to recreate the game he played on LSRHS (Lincoln-Sudbury Regional
 on modern hardware.  The original HACK.EXE can still be played via DOSBox.  The only source tmshort was able to find was the
 original 1982 version, which does not match what the game had evolved into by the mid 1980s.
 
-**Status:** complete and checked against the original program on a set of recorded games (see [How it was checked](#how-it-was-checked)).
-Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE` runs (the characters and their colours).  It uses nothing but the C library and a
-POSIX terminal.  On Linux with GCC, `make` and `make warn` build without warnings (checked by the author); the comparison tests
-have only been run on macOS, and BSD has not been tried.
+**Status:** complete.  It plays like `HACK.EXE`, and it has been checked against the original screen by screen, with the same
+keystrokes and clock (how: [DEVELOPING.md](DEVELOPING.md#how-it-was-checked)).  It is developed on macOS (Apple clang) and builds
+without warnings on Linux with GCC; BSD has not been tried.  It uses nothing but the C library and a POSIX terminal.
+
+## Download
+
+Prebuilt archives for Linux (x86_64) and macOS (arm64) are on the
+[Releases page](https://github.com/tmshort/lsrhs-hack/releases), each with a SHA-256 file.  Unpack one, `cd` into the directory
+and run `./hack`.  The archive holds the game, its data files, this README and the license; it does not include `HACK.EXE`.
 
 ## Requirements
 
 To build and play:
 - a C99 compiler (Apple clang, clang or GCC);
-- GNU make (`make` on macOS and Linux; `gmake` on the BSDs), or CMake 3.10 or later: the `CMakeLists.txt` builds just the game;
+- GNU make (`make` on macOS and Linux; `gmake` on the BSDs), or CMake 3.10 or later;
 - a POSIX system with `termios` and the C library; there is no curses or other library, and nothing to install on macOS (Xcode
   command line tools: `xcode-select --install`) or on Linux (Debian and Ubuntu: `sudo apt install build-essential`;
   Fedora: `sudo dnf install gcc make`);
-- a terminal of at least 80x25 that understands ANSI escape sequences; a UTF-8 terminal and locale for the box-drawing look; otherwise the game falls back to ASCII (see `HACK_CHARSET`);
+- a terminal of at least 80x25 that understands ANSI escape sequences; a UTF-8 terminal and locale for the box-drawing look,
+  otherwise the game falls back to ASCII (see `HACK_CHARSET` below);
 - git is optional: the `version` command shows the latest git tag, or `unknown` when the source is not a git checkout.
-
-Only for the optional checks (see [`tools/README.md`](tools/README.md)): Python 3 with the `unicorn` and `pyte` packages, your own copy of `HACK.EXE`,
-and, for `make analyze` and `make coverage`, clang (`make warn` works with clang or GCC).  `make testbin`, which builds
-the game with the test hooks, uses `execinfo.h` (glibc or macOS; not musl).  Regenerating the analysis files needs Ghidra and a
-JDK ([`analysis/README.md`](analysis/README.md)).
 
 ## Building and playing
 
-    make            # builds ./hack  (needs a C99 compiler; no curses, it drives the terminal with ANSI escapes)
+    make            # builds ./hack
     make play       # runs it in ./play, a scratch directory holding a copy of data/
-    make warn       # compiles everything with (almost) every warning enabled, as errors; `make analyze` runs clang's static analyzer
     HACKDIR=/some/dir ./hack      # score, save and level files live in $HACKDIR (default: the current directory); the help text is looked up there first, then in the source tree's `data/`
 
 The terminal must be at least 80x25.  Options come from the `HACK` environment variable, written as in the DOS
@@ -50,27 +50,14 @@ The terminal must be at least 80x25.  Options come from the `HACK` environment v
     HACK="name Todd,takeask,passgo,istring bruvxxxAAA" ./hack
 
 (`name <your name>`, `passgo`, `clear`, `take`, `takeask`, `list`, `keys <file>`, `istring <canned input>`.)  The game draws with IBM PC
-(CP437) characters; `HACK_CHARSET=utf8|ascii|cp437` chooses how they are shown (see [Environment variables](#environment-variables)).  `S` saves and quits;
-running the game again restores.
+(CP437) characters; `HACK_CHARSET=utf8|ascii|cp437` chooses how they are shown (see [Environment variables](#environment-variables)).
+`S` saves and quits; running the game again restores.  `?` shows the in-game help, and the manual
+[`data/HACKINFO.TXT`](data/HACKINFO.TXT) lists the monsters, items, commands and options.
 
-### Tests without `HACK.EXE`, CI and releases
+A save or level file from another version of the program is refused with a message (a save starts a new game; a level file stops the
+game and tells you which files to remove).
 
-    make check          # unit tests (levtest, timertest, objtest, attacktest) and random-key runs on the sanitizer build
-    make check-save     # save and restore round trip (python3 with `pip install pyte`; use PYTHON=.venv/bin/python for the venv)
-
-`.github/workflows/ci.yml` runs `make`, `make warn`, `make check` and `make check-save` on Linux (GCC and clang) and macOS, and a CMake
-build, for every push to `main` and every pull request.  None of it needs `HACK.EXE`; the comparison with the original
-(`tools/regress.py`, `tools/itemfuzz.py`) runs only where the EXE is.  Pushing a tag that starts with `v` runs
-`.github/workflows/release.yml`: it builds and tests on Linux and macOS, packs the game with its data files (`tools/package.sh`),
-and publishes a GitHub release with those archives and their SHA-256 sums.  To release:
-
-    git tag -a v0.2.0 -m "Release 0.2.0" && git push origin main v0.2.0
-
-An unpacked archive runs from its own directory (`./hack`), or with `HACKDIR` set to that directory.
-
-### Environment variables
-
-Every variable the program reads.  The first group works in every build; the others only exist in the test builds.
+## Environment variables
 
 | Variable | Meaning |
 |---|---|
@@ -81,27 +68,8 @@ Every variable the program reads.  The first group works in every build; the oth
 | `HACK_CURSOR` | The DOS cursor is a blinking underscore; a terminal's block cursor would sit on top of the hero.  The game sets an underscore cursor (the DECSCUSR sequence, which xterm, iTerm2, macOS Terminal, GNOME Terminal, kitty and Windows Terminal understand; others ignore it) when the output is a terminal, and puts the terminal's own shape back on exit or in a shell.  `HACK_CURSOR=0` leaves the cursor alone. |
 | `LC_ALL`, `LC_CTYPE`, `LANG` | Read only to choose the default for `HACK_CHARSET`, in that order. |
 | `SHELL` | The shell the `!` command starts (default `/bin/sh`). |
-| `HACK_DOSTIME=H:M:S.C` | *`hack_test`* (`make testbin`).  A fixed "DOS clock", which seeds the random numbers, so a run can be compared with `HACK.EXE`. |
-| `HACK_GODHP=N` | *`hack_test`*.  Set hit points and maximum to N at every key request. |
-| `HACK_DIVE=N` | *`hack_test`*.  At every Nth key request (after the first 20) put the hero on the down stairs, if the level has any. |
-| `HACK_RNGLOG=file` | *`hack_test`*.  Write every call of the random number generator, and a `KEY n` line at each key request, to the file. |
-| `HACK_RNGBT=n` | *`hack_test`*, with `HACK_RNGLOG`.  Also write a backtrace into the log at the n-th random number call (0 is the first), to find who made it. |
-| `HACK_MONLOG=file` | *`hack_test`*.  At each key request write one line listing the monsters (position, letter, state bytes, hit points). |
-| `HACK_CRLOG=file` | *`hack_test`*.  Write the room-creation attempts of the level generator (the rectangle and the map of cell types). |
-| `HACK_STATELOG=file` | *`hack_test`*.  At each key request write one line with the scalar globals whose address in the EXE is known (`tools/state_vars.json`); `tools/statecmp.py` compares it with the same dump of HACK.EXE. |
-| `HACK_LEVLLOG=file`, `HACK_OBJLOG=file` | *`hack_test`*.  At each key request write the whole map (hex of `scrsym`,`flags` for every cell) or the floor object list; `dosrun.py --levllog/--objlog` writes the same for the EXE and `tools/levldiff.py` shows the differing cells. The state log's `levl=`, `mons=` and `objs=` fields are checksums of the same data. |
-| `HACK_FXLOG=file` | *`hack_test`*.  Append a line for every monster hook (`H`) and attack effect (`E`) that runs, with the function's offset (`nm` gives the names); `make attacktest` uses it. |
-| `HACK_FUZZ_LEVEL=N`, `HACK_FUZZ_HP=N` | *`hack_fuzz`* (`make fuzz`).  Start on dungeon level N, and with N hit points. |
 
-## How it was checked
-
-The original `HACK.EXE` can be run headless in an x86 emulator (it uses only two DOS interrupts), with a fixed clock and
-scripted keystrokes.  The same keystrokes and clock drive this reconstruction, and the 80x25 screen after every key and
-every call of the random number generator are compared.  Nineteen recorded sessions (about 10,500 screens, including
-bot-driven dives to dungeon level 14) are identical, apart from one row of the help text that was deliberately realigned.  They
-exercise about 70% of the functions and 52% of the lines, so some areas are checked only by the other tests (see [`PLAN.md`](PLAN.md)).  Comparing them found and fixed a number of bugs; see
-[`analysis/NOTES_integration.md`](analysis/NOTES_integration.md).  To repeat it: [`tools/README.md`](tools/README.md) (it needs your own copy of `HACK.EXE`, which is not part
-of this repository).
+Variables that exist only in the test builds are listed in [DEVELOPING.md](DEVELOPING.md#test-build-environment-variables).
 
 ## Differences from the original
 
@@ -112,31 +80,6 @@ of this repository).
   cursor is left on the bottom line when the game ends.
 
 The full list is in [`analysis/NOTES_integration.md`](analysis/NOTES_integration.md).
-
-## Source conventions
-
-Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes where:
-
-- `hack.h` holds what several files share: the types (`struct obj`, `struct monst`, ...), constants and flag bits, the
-  global variables (declared `extern`), and a few generic helpers.  It does not include the other headers.
-- `hack.X.h` declares the functions of `hack.X.c` that other files call, plus the constants and types private to
-  that file (they live in a header, not in the `.c`).  Every header includes `hack.h` itself.
-- `port.h` is the platform layer (terminal, files, clock); `config.h` the feature-test macros, which `port.c`
-  includes before anything else; `save_scalars.h` is generated (`tools/gen_save_scalars.py`).
-- A `.c` file includes `hack.h`, its own header, and exactly the other `hack.Y.h` headers it uses.  It contains
-  no `#define`, `struct`, `enum` or `typedef` at file scope, no `extern` declarations, and no function or variable
-  that is not either declared in a header or `static`.  A file-local function or variable is `static`; a
-  `static` function used before its definition gets a forward declaration at the top of the `.c`.
-- Every source file starts with the license identifier, the reconstruction copyright, the attribution to Hack's authors and the CWI page that has Fenlason's notice
-  (see [License](#license) and [Credits](#credits)); a new file gets the same three lines.  `src/save_scalars.h` is generated, so the notice is written
-  by `tools/gen_save_scalars.py`.
-- The Makefile builds with `-Wmissing-prototypes -Wmissing-variable-declarations -Wstrict-prototypes
-  -Wold-style-definition -fno-common`, so a violation of the last rule shows up as a warning.
-
-## Layout
-
-`src/` the game, `data/` help text (`moves` is UTF-8; the game also reads the original CP437 `MOVES`), `analysis/` notes and name tables (see [`analysis/README.md`](analysis/README.md)), `tools/` analysis, test and comparison tools,
-[`PLAN.md`](PLAN.md) status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`, `make timertest`, `make objtest`, `make attacktest`, `make coverage` (needs HACK.EXE); `make warn` compiles with (almost) every warning as an error.
 
 ## License
 
@@ -176,7 +119,7 @@ original source he says "Most of hack was written by me, with help from":
 He also thanks the SFSU Logo Workshop ("this entire program would not have been possible without" it), "all of our
 students" (without whom he would never have seen Rogue) and Mike Clancy (without whose help he would never have got to
 play it).  The original source
-was preserved by Brian Harvey and published by Dan Stormont (see the references below).  Hack was later rewritten by
+was preserved by Brian Harvey and published by Dan Stormont (see [Provenance and references](DEVELOPING.md#provenance-and-references)).  Hack was later rewritten by
 Andries Brouwer (Hack 1.0, CWI Amsterdam, 1984) and extended by Huisjes and de Wilde (VU Amsterdam); this reconstruction
 descends from Fenlason's original program, not from those versions.
 
@@ -186,25 +129,8 @@ The reconstruction (`src/`, `tools/`) is by Todd Short (tmshort), written with t
 Sonnet 5.5 running in Claude Code), which analysed the decompilation, wrote and tested the C source, and built the
 emulator-based tools that check it against `HACK.EXE`.
 
-## Provenance and references
+## For developers
 
-This reconstruction was written from the decompilation of `HACK.EXE`, the DOS port.  The recovered 1982 source of Jay Fenlason's
-original Hack (below) was consulted only for vocabulary, that is for names and the general structure of the program (for
-example `struct monst` and the names in `hack.vars`); the game logic and the data tables were taken from the EXE, which is a
-much later and much larger program than that source.  `analysis/` holds the notes and name tables; the data extracted from
-the EXE (its code and data segments and the Ghidra decompilation) is not in the repository, and
-`tools/regen_analysis.sh` recreates it from your own copy of `HACK.EXE`.
-
-Sources read:
-- https://github.com/Critlist/protoHack: the original 1981-82 Hack restored to run on modern systems.  Its README gives the
-  history: Fenlason's source was long thought lost, and was found in Brian Harvey's preserved backups of the school's PDP-11
-  and published by Dan Stormont.
-- https://github.com/Critlist/fenlason-hack: the original source tree, as submitted for the USENIX 1982-1 tape
-  (K&R C for a PDP-11 running BSD UNIX; its README says CC BY-NC-SA 4.0, but see [License](#license)).
-- https://github.com/Sustainable-Games/fenlason-hack: where protoHack's README says Dan Stormont published the original
-  working tree; https://github.com/Sustainable-Games/snaphack is the Snap!Hack project it was recovered for.
-
-Background that was read for the license question only:
-- https://homepages.cwi.nl/~aeb/games/hack/hack.html (Andries Brouwer's Hack page): Fenlason's 1982 BSD notice and CWI's 1985 one
-- https://nethackwiki.com/wiki/HACK (Jay Fenlason's Hack): says the DOS port, Hack 1.21, has no named porter and no known source
-- https://linux.com/news/train-life-nethacks-papa (an interview with Fenlason): no license terms
+[`DEVELOPING.md`](DEVELOPING.md) covers building with the tests, how the reconstruction was checked against `HACK.EXE`, the
+source conventions, CI and releases.  [`PLAN.md`](PLAN.md) is the status and what remains, [`tools/README.md`](tools/README.md) describes the tools, and
+[`analysis/README.md`](analysis/README.md) the notes and name tables.
