@@ -81,7 +81,7 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
   no `#define`, `struct`, `enum` or `typedef` at file scope, no `extern` declarations, and no function or variable
   that is not either declared in a header or `static`.  A file-local function or variable is `static`; a
   `static` function used before its definition gets a forward declaration at the top of the `.c`.
-- Every source file starts with the license identifier, the reconstruction copyright and the attribution to Hack's authors
+- Every source file starts with the license identifier, the reconstruction copyright, the attribution to Hack's authors and the CWI page that has Fenlason's notice
   (see License and Credits); a new file gets the same three lines.  `src/save_scalars.h` is generated, so the notice is written
   by `tools/gen_save_scalars.py`.
 - The Makefile builds with `-Wmissing-prototypes -Wmissing-variable-declarations -Wstrict-prototypes
@@ -94,19 +94,25 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
 
 ## License
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: BSD-3-Clause
 
-Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason and others (see Credits).
+Copyright (c) 2026 Todd Short (the reconstruction).  Based on Hack, Copyright (c) 1982 Jay Fenlason, with Kenny Woodland,
+Mike Thome and Jon Payne.
 
-The source in `src/`, the tools and the documentation of this repository are licensed under the Creative Commons
-Attribution-NonCommercial-ShareAlike 4.0 International license: see `LICENSE`, or
-https://creativecommons.org/licenses/by-nc-sa/4.0/.  You may share and adapt it for non-commercial purposes if you give
-credit (including to Hack and its authors, see below) and distribute your changes under the same license.
+The source in `src/`, the tools and the documentation of this repository are under the BSD license in `LICENSE`.  It is the
+license that Jay Fenlason placed all the Hack code he wrote under, and `LICENSE` reproduces his notice.  His own statement of it is
+on Andries Brouwer's Hack page, in the section "Hack copyright", where it is signed "Jay Fenlason":
+https://homepages.cwi.nl/~aeb/games/hack/hack.html.  The same page gives CWI's separate BSD license for Hack 1.0.3 (1985); nothing
+of that version is used here.
 
-- It is the same license as the recovered 1982 source of Hack that this work consulted (see the references below).
-- Creative Commons itself recommends other licenses for software; this one has no wording about source and object code.
-- The license covers only what was written for this repository.  It grants no rights in `HACK.EXE` or in Hack itself, which
-  remain with their authors (and the same goes for anything you extract from the EXE with `tools/regen_analysis.sh`).
+- The license covers what was written for this repository.  It grants no rights in `HACK.EXE`, whose DOS port has no known
+  author or terms (the NetHack Wiki says the porter is unknown), and the same goes for anything you extract from the EXE with
+  `tools/regen_analysis.sh`.
+- `data/moves` and the help text in `data/` are the original program's files, shipped because the game needs them.
+  `data/HACKINFO.TXT` is by Todd Short.
+- Earlier versions of this repository said CC BY-NC-SA 4.0, taken from the READMEs of the two GitHub copies of the 1982 source
+  (they chose it as "the closest modern license"); Fenlason's own 1982 notice, found on the CWI page, is a BSD license, which is
+  why it was changed.
 
 ## Credits
 
@@ -142,12 +148,12 @@ Sources I read:
   history: Fenlason's source was long thought lost, and was found in Brian Harvey's preserved backups of the school's PDP-11
   and published by Dan Stormont.
 - https://github.com/Critlist/fenlason-hack: the original source tree, as submitted for the USENIX 1982-1 tape
-  (K&R C for a PDP-11 running BSD UNIX; CC BY-NC-SA 4.0).
+  (K&R C for a PDP-11 running BSD UNIX; its README says CC BY-NC-SA 4.0, but see License).
 - https://github.com/Sustainable-Games/fenlason-hack: where protoHack's README says Dan Stormont published the original
   working tree; https://github.com/Sustainable-Games/snaphack is the Snap!Hack project it was recovered for.
 
-Background I know only from search-result titles and have not read:
-- https://nethackwiki.com/wiki/HACK (Jay Fenlason's Hack)
-- https://homepages.cwi.nl/~aeb/games/hack/hack.html (Andries Brouwer's Hack page)
-- https://linux.com/news/train-life-nethacks-papa (an interview with Fenlason)
+Background that was read for the license question only:
+- https://homepages.cwi.nl/~aeb/games/hack/hack.html (Andries Brouwer's Hack page): Fenlason's 1982 BSD notice and CWI's 1985 one
+- https://nethackwiki.com/wiki/HACK (Jay Fenlason's Hack): says the DOS port, Hack 1.21, has an unknown porter and no known source
+- https://linux.com/news/train-life-nethacks-papa (an interview with Fenlason): no license terms
 

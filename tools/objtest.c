@@ -1,6 +1,7 @@
-/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+/* SPDX-License-Identifier: BSD-3-Clause
  * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
- * Mike Thome and Jon Payne.  See LICENSE and README.md. */
+ * Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+ * https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md. */
 /* objtest.c -- checks that the object type names (PO_*, SC_*, WA_*, RG_*, WP_*, AR_*, TL_*, FD_*, KY_* in hack.h) are
  * the types the game prints for those numbers: each object is described with objnam() and the description must
  * end with the expected words.  Build and run: make objtest (hack.lev.c's main is renamed). */

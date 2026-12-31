@@ -1,6 +1,7 @@
-# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# SPDX-License-Identifier: BSD-3-Clause
 # Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
-# Mike Thome and Jon Payne.  See LICENSE and README.md.
+# Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+# https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md.
 # name      clock         godhp dive limit   (limit = number of screens to compare; 0 = all)
 # Sessions recorded from the stair-diving bot (tools/bot.py) playing HACK.EXE with god-mode HP and a dive hook.
 bt2         12:00:00.00   500   60   372     # EXE dies with a divide error on the next move (see NOTES_integration.md)

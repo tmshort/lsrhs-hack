@@ -1,7 +1,8 @@
 #!/bin/sh
-# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# SPDX-License-Identifier: BSD-3-Clause
 # Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
-# Mike Thome and Jon Payne.  See LICENSE and README.md.
+# Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+# https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md.
 # usage: tools/botcmp.sh BOTSEED NKEYS TIME   -- let the bot dive in the EXE, replay its keys on the new build, compare
 cd "$(dirname "$0")/.." || exit 1
 S="$1"; N="$2"; T="${3:-12:00:00.00}"

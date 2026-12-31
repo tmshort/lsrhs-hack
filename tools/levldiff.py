@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# SPDX-License-Identifier: BSD-3-Clause
 # Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
-# Mike Thome and Jon Payne.  See LICENSE and README.md.
+# Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+# https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md.
 """Show which map cells differ between HACK.EXE and the port at a key request.  Run both with the map log
 (dosrun.py --levllog FILE; HACK_LEVLLOG=FILE for ./hack_test) and give the two files.
 usage: levldiff.py EXE_LEVL NEW_LEVL [KEY_REQUEST]      (default: the first key request at which the maps differ)"""

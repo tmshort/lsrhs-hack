@@ -1,6 +1,7 @@
-/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+/* SPDX-License-Identifier: BSD-3-Clause
  * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
- * Mike Thome and Jon Payne.  See LICENSE and README.md. */
+ * Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+ * https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md. */
 /* levtest.c -- stress the level generator: build levels 1..30 with many random seeds, with the
  * monster/object/trap lists emptied between runs.  Build: make levtest (uses hack.lev.c with main renamed). */
 #include "hack.h"

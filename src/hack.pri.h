@@ -1,6 +1,7 @@
-/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+/* SPDX-License-Identifier: BSD-3-Clause
  * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
- * Mike Thome and Jon Payne.  See LICENSE and README.md. */
+ * Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+ * https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md. */
 /* hack.pri.h -- declarations from hack.pri.c: status line, pline(), dirty-rect screen
  * bookkeeping, lamp/room-light vision helpers, search, shop bill + pay. (EXE offsets: analysis/NOTES_m9.md) */
 #ifndef HACK_PRI_H

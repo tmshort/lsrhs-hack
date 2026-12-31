@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# SPDX-License-Identifier: BSD-3-Clause
 # Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
-# Mike Thome and Jon Payne.  See LICENSE and README.md.
+# Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+# https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md.
 """Compare the state logs of HACK.EXE (dosrun.py --state) and ./hack_test (HACK_STATELOG): one line per key request, name=value for the
 scalar globals of tools/state_vars.json.  Prints the first key request at which a variable differs and which ones.
 Variables listed in tools/state_ignore.txt (the port stores them differently, e.g. a cell index where the EXE has an address) are skipped.

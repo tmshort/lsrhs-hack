@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# SPDX-License-Identifier: BSD-3-Clause
 # Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
-# Mike Thome and Jon Payne.  See LICENSE and README.md.
+# Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+# https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md.
 """Differential fuzzer for the commands the recorded sessions never reach: random purchases in the start shop, then random item
 commands (quaff, read, zap, put on, remove, take off, wear, wield, eat, drop, throw, the display commands) and moves, with a random
 clock.  Every session is run on HACK.EXE (emulated) and on ./hack_test and every screen is compared.

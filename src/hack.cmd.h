@@ -1,6 +1,7 @@
-/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+/* SPDX-License-Identifier: BSD-3-Clause
  * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
- * Mike Thome and Jon Payne.  See LICENSE and README.md. */
+ * Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+ * https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md. */
 /* hack.cmd.h -- declarations from hack.cmd.c: command handlers: save, drink, read, wear/wield,
  * stairs, rings, look, eat, help, drop, inventory.
  * (EXE offsets and evidence: analysis/NOTES_m1.md.)  Handlers that take an object are called by the command dispatcher

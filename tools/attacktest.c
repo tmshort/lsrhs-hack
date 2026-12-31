@@ -1,6 +1,7 @@
-/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+/* SPDX-License-Identifier: BSD-3-Clause
  * Reconstruction copyright (c) 2026 Todd Short.  Based on Hack by Jay Fenlason, with Kenny Woodland,
- * Mike Thome and Jon Payne.  See LICENSE and README.md. */
+ * Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
+ * https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md. */
 /* attacktest.c -- does every monster that has an attack effect or a special function actually use it?  Each such monster is
  * put next to the hero on a generated level and made to take turns (dochug) until its effect has run, or 4000 turns have
  * passed.  The test build logs the special functions that run (HACK_FXLOG); the monster names in that log are the result.
