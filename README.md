@@ -10,13 +10,13 @@ A build outside a git checkout, or before the first tag, shows a commit id or `u
 
 As a faithful reproduction, the intent is to not add new features, but to only fix reconstruction bugs: a difference from
 `HACK.EXE` is a bug, and the fix is to match the EXE.  The few differences that are deliberate are listed in
-`analysis/NOTES_integration.md` (for example, the port does not reproduce the EXE's divide-by-zero crash).
+[`analysis/NOTES_integration.md`](analysis/NOTES_integration.md) (for example, the port does not reproduce the EXE's divide-by-zero crash).
 
 tmshort wanted to recreate the game he played on LSRHS (Lincoln-Sudbury Regional High School) PDP-11/70 and VAX-11/780 Unix machines,
 on modern hardware.  The original HACK.EXE can still be played via DOSBox.  The only source tmshort was able to find was the
 original 1982 version, which does not match what the game had evolved into by the mid 1980s.
 
-**Status:** complete and checked against the original program on a set of recorded games (see "How it was checked").
+**Status:** complete and checked against the original program on a set of recorded games (see [How it was checked](#how-it-was-checked)).
 Developed and tested on macOS (Apple clang), where the comparison with `HACK.EXE` runs.  It uses nothing but the C library and a
 POSIX terminal.  On Linux with GCC, `make` and `make warn` build without warnings (checked by the author); the comparison tests
 have only been run on macOS, and BSD has not been tried.
@@ -32,10 +32,10 @@ To build and play:
 - a terminal of at least 80x25 that understands ANSI escape sequences; a UTF-8 terminal and locale for the box-drawing look; otherwise the game falls back to ASCII (see `HACK_CHARSET`);
 - git is optional: the `version` command shows the latest git tag, or `unknown` when the source is not a git checkout.
 
-Only for the optional checks (see `tools/README.md`): Python 3 with the `unicorn` and `pyte` packages, your own copy of `HACK.EXE`,
+Only for the optional checks (see [`tools/README.md`](tools/README.md)): Python 3 with the `unicorn` and `pyte` packages, your own copy of `HACK.EXE`,
 and, for `make analyze` and `make coverage`, clang (`make warn` works with clang or GCC).  `make testbin`, which builds
 the game with the test hooks, uses `execinfo.h` (glibc or macOS; not musl).  Regenerating the analysis files needs Ghidra and a
-JDK (`analysis/README.md`).
+JDK ([`analysis/README.md`](analysis/README.md)).
 
 ## Building and playing
 
@@ -50,7 +50,7 @@ The terminal must be at least 80x25.  Options come from the `HACK` environment v
     HACK="name Todd,takeask,passgo,istring bruvxxxAAA" ./hack
 
 (`name <your name>`, `passgo`, `clear`, `take`, `takeask`, `list`, `keys <file>`, `istring <canned input>`.)  The game draws with IBM PC
-(CP437) characters; `HACK_CHARSET=utf8|ascii|cp437` chooses how they are shown (see below).  `S` saves and quits;
+(CP437) characters; `HACK_CHARSET=utf8|ascii|cp437` chooses how they are shown (see [Environment variables](#environment-variables)).  `S` saves and quits;
 running the game again restores.
 
 ### Tests without `HACK.EXE`, CI and releases
@@ -97,8 +97,8 @@ The original `HACK.EXE` can be run headless in an x86 emulator (it uses only two
 scripted keystrokes.  The same keystrokes and clock drive this reconstruction, and the 80x25 screen after every key and
 every call of the random number generator are compared.  Nineteen recorded sessions (about 10,500 screens, including
 bot-driven dives to dungeon level 14) are identical, apart from one row of the help text that was deliberately realigned.  They
-exercise about 70% of the functions and 52% of the lines, so some areas are checked only by the other tests (see `PLAN.md`).  Comparing them found and fixed a number of bugs; see
-`analysis/NOTES_integration.md`.  To repeat it: `tools/README.md` (it needs your own copy of `HACK.EXE`, which is not part
+exercise about 70% of the functions and 52% of the lines, so some areas are checked only by the other tests (see [`PLAN.md`](PLAN.md)).  Comparing them found and fixed a number of bugs; see
+[`analysis/NOTES_integration.md`](analysis/NOTES_integration.md).  To repeat it: [`tools/README.md`](tools/README.md) (it needs your own copy of `HACK.EXE`, which is not part
 of this repository).
 
 ## Differences from the original
@@ -109,7 +109,7 @@ of this repository).
 - Memory-safety fixes where the original read or wrote outside its buffers; the terminal replaces the BIOS screen, so the
   cursor is left on the bottom line when the game ends.
 
-The full list is in `analysis/NOTES_integration.md`.
+The full list is in [`analysis/NOTES_integration.md`](analysis/NOTES_integration.md).
 
 ## Source conventions
 
@@ -126,15 +126,15 @@ Each source file `hack.X.c` has a header `hack.X.h`; the headers and what goes w
   that is not either declared in a header or `static`.  A file-local function or variable is `static`; a
   `static` function used before its definition gets a forward declaration at the top of the `.c`.
 - Every source file starts with the license identifier, the reconstruction copyright, the attribution to Hack's authors and the CWI page that has Fenlason's notice
-  (see License and Credits); a new file gets the same three lines.  `src/save_scalars.h` is generated, so the notice is written
+  (see [License](#license) and [Credits](#credits)); a new file gets the same three lines.  `src/save_scalars.h` is generated, so the notice is written
   by `tools/gen_save_scalars.py`.
 - The Makefile builds with `-Wmissing-prototypes -Wmissing-variable-declarations -Wstrict-prototypes
   -Wold-style-definition -fno-common`, so a violation of the last rule shows up as a warning.
 
 ## Layout
 
-`src/` the game, `data/` help text (`moves` is UTF-8; the game also reads the original CP437 `MOVES`), `analysis/` notes and name tables (see `analysis/README.md`), `tools/` analysis, test and comparison tools,
-`PLAN.md` status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`, `make timertest`, `make objtest`, `make attacktest`, `make coverage` (needs HACK.EXE); `make warn` compiles with (almost) every warning as an error.
+`src/` the game, `data/` help text (`moves` is UTF-8; the game also reads the original CP437 `MOVES`), `analysis/` notes and name tables (see [`analysis/README.md`](analysis/README.md)), `tools/` analysis, test and comparison tools,
+[`PLAN.md`](PLAN.md) status and remaining work.  Tests that need no copy of the original: `make asan`, `make fuzz`, `make levtest`, `make timertest`, `make objtest`, `make attacktest`, `make coverage` (needs HACK.EXE); `make warn` compiles with (almost) every warning as an error.
 
 ## License
 
@@ -143,8 +143,8 @@ SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 Todd Short (the reconstruction).  Based on Hack, Copyright (c) 1982 Jay Fenlason, with Kenny Woodland,
 Mike Thome and Jon Payne.
 
-The source in `src/`, the tools and the documentation of this repository are under the BSD license in `LICENSE`.  It is the
-license that Jay Fenlason placed all the Hack code he wrote under, and `LICENSE` reproduces his notice.  His own statement of it is
+The source in `src/`, the tools and the documentation of this repository are under the BSD license in [`LICENSE`](LICENSE).  It is the
+license that Jay Fenlason placed all the Hack code he wrote under, and [`LICENSE`](LICENSE) reproduces his notice.  His own statement of it is
 on Andries Brouwer's Hack page, in the section "Hack copyright", where it is signed "Jay Fenlason":
 https://homepages.cwi.nl/~aeb/games/hack/hack.html.  The same page gives CWI's separate BSD license for Hack 1.0.3 (1985); nothing
 of that version is used here.
@@ -158,7 +158,7 @@ of that version is used here.
   and no source of it is known.  That is a hint that the port is Fenlason's own work and so under his notice, not a fact this
   repository relies on.
 - `data/moves` and the help text in `data/` are the original program's files, shipped because the game needs them.
-  `data/HACKINFO.TXT` is by Todd Short.
+  [`data/HACKINFO.TXT`](data/HACKINFO.TXT) is by Todd Short.
 - Earlier versions of this repository said CC BY-NC-SA 4.0, taken from the READMEs of the two GitHub copies of the 1982 source
   (they chose it as "the closest modern license"); Fenlason's own 1982 notice, found on the CWI page, is a BSD license, which is
   why it was changed.
@@ -179,7 +179,7 @@ Andries Brouwer (Hack 1.0, CWI Amsterdam, 1984) and extended by Huisjes and de W
 descends from Fenlason's original program, not from those versions.
 
 Who made the DOS port that `HACK.EXE` is has not been established: the files do not say, and the NetHack Wiki does not name the
-porter (see the License section).  `data/HACKINFO.TXT`, a manual for it, is by Todd Short.
+porter (see the [License](#license) section).  [`data/HACKINFO.TXT`](data/HACKINFO.TXT), a manual for it, is by Todd Short.
 The reconstruction (`src/`, `tools/`) is by Todd Short (tmshort), written with the help of Claude (Anthropic's AI model; Claude
 Sonnet 5.5 running in Claude Code), which analysed the decompilation, wrote and tested the C source, and built the
 emulator-based tools that check it against `HACK.EXE`.
@@ -198,7 +198,7 @@ Sources read:
   history: Fenlason's source was long thought lost, and was found in Brian Harvey's preserved backups of the school's PDP-11
   and published by Dan Stormont.
 - https://github.com/Critlist/fenlason-hack: the original source tree, as submitted for the USENIX 1982-1 tape
-  (K&R C for a PDP-11 running BSD UNIX; its README says CC BY-NC-SA 4.0, but see License).
+  (K&R C for a PDP-11 running BSD UNIX; its README says CC BY-NC-SA 4.0, but see [License](#license)).
 - https://github.com/Sustainable-Games/fenlason-hack: where protoHack's README says Dan Stormont published the original
   working tree; https://github.com/Sustainable-Games/snaphack is the Snap!Hack project it was recovered for.
 

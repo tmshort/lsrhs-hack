@@ -54,7 +54,7 @@ Sanitizer build with the test hooks: `make OBJDIR=obj_tasan BIN=hack_tasan CFLAG
 `hack.h`; run it after adding, removing or renaming a global.  `rename_globals.py MAP` renames globals across the source.
 `regen_analysis.sh` recreates the files extracted from `HACK.EXE` (`analysis/code.bin`, `ds.bin`, `ds_image.c`,
 `ds_strings.txt`, `decomp.c`, `functions2.txt`) from your own copy of the EXE; the Ghidra half uses the scripts in `ghidra/`
-(see `analysis/README.md`).  `match.py` is a leftover from the first analysis pass.
+(see [`analysis/README.md`](../analysis/README.md)).  `match.py` is a leftover from the first analysis pass.
 `first-pass/` is retired, see its README: do not run it.
 
 The version command also prints the reconstruction's name and tag, which the EXE does not; `hack_test` leaves that out, so its `^V` line is the EXE's.
