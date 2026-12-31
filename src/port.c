@@ -192,12 +192,30 @@ void port_putglyph(int c)
         port_putch(c);
         return;
     }
-    printf("\033[%dm", ((a & 8) ? 90 : 30) + ansi[a & 7]);
+    if (a == 6)                                     /* CGA brown is orange-brown (170,85,0); ANSI's "yellow" 33 is a dim yellow or olive */
+        fputs("\033[38;5;130m", stdout);
+    else
+        printf("\033[%dm", ((a & 8) ? 90 : 30) + ansi[a & 7]);
     port_putch(c);
     fputs("\033[0m", stdout);
 }
+/* The DOS cursor is a blinking underscore (BIOS cursor shape 0x0607); a terminal's block cursor would cover the hero.  Set it with
+ * DECSCUSR (xterm, iTerm2, GNOME Terminal, kitty, Windows Terminal ...; others ignore it) and put the terminal's own shape back on
+ * exit.  $HACK_CURSOR=0 leaves the cursor alone. */
+static int cursor_set;
+static void set_cursor_shape(void)
+{
+    const char *e = getenv("HACK_CURSOR"), *t = getenv("TERM");
+
+    if (cursor_set || !isatty(1) || (e && !strcmp(e, "0")) || (t && !strcmp(t, "dumb")))
+        return;
+    fputs("\033[3 q", stdout);
+    fflush(stdout);
+    cursor_set = 1;
+}
 static void restore_tty(void)
 {
+    if (cursor_set) { fputs("\033[0 q", stdout); fflush(stdout); cursor_set = 0; }
     if (tty_raw) { tcsetattr(0, TCSAFLUSH, &saved_tio); tty_raw = 0; }
 }
 static void on_sig(int s) { restore_tty(); fputs("\033[0m\r\n", stdout); fflush(stdout); signal(s, SIG_DFL); raise(s); }
@@ -214,6 +232,7 @@ void port_init(void)
         tty_raw = 1;
     }
     signal(SIGTERM, on_sig); signal(SIGHUP, on_sig);
+    set_cursor_shape();
     port_cls();
 }
 void port_exit(int status)
@@ -465,5 +484,6 @@ int port_shell(void)
     fputs("\033[0m\r\n", stdout); fflush(stdout);
     int r = system(sh && *sh ? sh : "/bin/sh");
     if (isatty(0)) { struct termios t = saved_tio; t.c_lflag &= ~(tcflag_t)(ICANON | ECHO | ISIG | IEXTEN); t.c_iflag &= ~(tcflag_t)(ICRNL | IXON); t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0; tcsetattr(0, TCSAFLUSH, &t); tty_raw = 1; }
+    set_cursor_shape();
     return r;
 }

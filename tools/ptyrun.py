@@ -43,7 +43,8 @@ def main():
         return '\n'.join(r.rstrip() for r in screen.display) + '\ncursor=(%d,%d)' % (screen.cursor.x, screen.cursor.y)
     PYTE_COLORS = {'default': 7, 'white': 7, 'black': 0, 'blue': 1, 'green': 2, 'cyan': 3, 'red': 4, 'magenta': 5, 'brown': 6,
                    'brightblack': 8, 'brightblue': 9, 'brightgreen': 10, 'brightcyan': 11, 'brightred': 12, 'brightmagenta': 13,
-                   'brightbrown': 14, 'brightyellow': 14, 'brightwhite': 15}
+                   'brightbrown': 14, 'brightyellow': 14, 'brightwhite': 15,
+                   'af5f00': 6}        # 256-colour 130, how the port draws CGA brown
     def attr_text():
         """One hex digit per cell, 25 rows of 80: the foreground colour (0-f); blank cells count as 7 (as dosrun.py's --attrs)."""
         out = []
