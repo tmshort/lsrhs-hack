@@ -156,7 +156,7 @@ void port_init(void)
     pick_charset();
     if (isatty(0) && tcgetattr(0, &saved_tio) == 0) {
         struct termios t = saved_tio;
-        t.c_lflag &= ~(tcflag_t)(ICANON | ECHO | ISIG);
+        t.c_lflag &= ~(tcflag_t)(ICANON | ECHO | ISIG | IEXTEN);
         t.c_iflag &= ~(tcflag_t)(ICRNL | IXON);
         t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0;
         tcsetattr(0, TCSAFLUSH, &t);
@@ -348,6 +348,6 @@ int port_shell(void)
     restore_tty();
     fputs("\033[0m\r\n", stdout); fflush(stdout);
     int r = system(sh && *sh ? sh : "/bin/sh");
-    if (isatty(0)) { struct termios t = saved_tio; t.c_lflag &= ~(tcflag_t)(ICANON | ECHO | ISIG); t.c_iflag &= ~(tcflag_t)(ICRNL | IXON); t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0; tcsetattr(0, TCSAFLUSH, &t); tty_raw = 1; }
+    if (isatty(0)) { struct termios t = saved_tio; t.c_lflag &= ~(tcflag_t)(ICANON | ECHO | ISIG | IEXTEN); t.c_iflag &= ~(tcflag_t)(ICRNL | IXON); t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0; tcsetattr(0, TCSAFLUSH, &t); tty_raw = 1; }
     return r;
 }
