@@ -180,11 +180,11 @@ void port_putglyph(int c)
 
     if (color_on < 0) {
         const char *e = getenv("HACK_COLOR");
-        const char *t = getenv("TERM");
+        const char *t = getenv("TERM"), *nc = getenv("NO_COLOR");
         if (e && *e)
             color_on = strcmp(e, "0") != 0;
         else
-            color_on = isatty(1) && getenv("NO_COLOR") == NULL && !(t && !strcmp(t, "dumb"));
+            color_on = isatty(1) && !(nc && *nc) && !(t && !strcmp(t, "dumb"));
     }
     if (color_on)
         a = glyph_attr(c);
