@@ -16,6 +16,8 @@
 #define REC_POINTS 2                             /* long (low word, high word) */
 #define REC_NAME   6                             /* char[40] */
 #define REC_KILLER 0x2e                          /* char[20] */
+#define REC_NAME_LEN   40
+#define REC_KILLER_LEN 20
 
 /* a line of the start-of-game shop (the table is at DS:14c8) */
 struct shopitem {                                /* 8 bytes at DS:14c8, a..z then A..F */

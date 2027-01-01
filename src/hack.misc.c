@@ -636,6 +636,10 @@ void done(const char *how)
         memset(rec, 0, sizeof rec);
         port_read(fd, rec, REC_SIZE * REC_COUNT);
         port_close(fd);
+        for (i = 0; i < REC_COUNT; i++) {        /* a damaged file must not make the strings run on */
+            rec[i][REC_KILLER + REC_KILLER_LEN - 1] = 0;
+            rec[i][REC_NAME + REC_NAME_LEN - 1] = 0;
+        }
     } else {
         for (i = 0; i < REC_COUNT; i++) {
             memset(rec[i], 0, REC_SIZE);
@@ -655,8 +659,8 @@ void done(const char *how)
         e = rec[k + 1];
         rec_set_points(e, score_get());
         rec_set_level(e, dlevel);
-        rec_copy_str(e + REC_KILLER, killer, 20);
-        rec_copy_str(e + REC_NAME, plname, 40);
+        rec_copy_str(e + REC_KILLER, killer, REC_KILLER_LEN);
+        rec_copy_str(e + REC_NAME, plname, REC_NAME_LEN);
         fd = port_open(HACK_SCOREFILE, 'w');
         if (fd < 0) {
             dputs("Cannot write record file!\r\n");
