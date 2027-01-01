@@ -722,6 +722,8 @@ int dowieldq(struct obj *unused_obj UNUSED)                                 /* E
 
 int donumber(struct obj *unused_obj UNUSED)                                 /* EXE f1236: digit typed as a repeat count */
 {
+    if (multi > COUNT_MAX)
+        multi = COUNT_MAX;                     /* the EXE's 16-bit count wraps to a negative one (a long faint) */
     multi = multi * 10 + last_key - 0x2f;
     return 0;
 }
@@ -1657,7 +1659,8 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
         } else {
             n = 0;
             for (s = linebuf; *s > '/' && *s < ':'; s++)
-                n = n * 10 + *s - '0';
+                if (n <= COUNT_MAX)                /* already more than a stack holds */
+                    n = n * 10 + *s - '0';
             if (n < 1 || (obj->ofl & OF_QUANMASK) < n) {
                 pline("You can't drop that many!");
                 multi = 0;

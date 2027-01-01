@@ -559,6 +559,7 @@ extern int cx;  /* DS:48d2 H scratch x from pos2xy */
 extern int cy;  /* DS:48d4 H scratch y from pos2xy */
 extern int u_dir;  /* DS:48d6 direction delta chosen by getdir() */
 extern unsigned moves;  /* DS:48d8 H game turn counter (score line, timers) */
+#define COUNT_MAX 3276       /* a typed count above this takes no more digits (so it stays near 16 bits, without overflow) */
 #define MULTI_RUN 0x50       /* a run adds this to multi; a multi above it is a run still going */
 extern int multi;  /* DS:48da H <0 helpless countdown ('You can move again.'), >0 repeat count */
 extern char linebuf[512];  /* DS:48fa M formatted message / object-name buffer (to 0x4972) */
