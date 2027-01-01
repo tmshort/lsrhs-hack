@@ -595,6 +595,16 @@ int dosearch(struct obj *unused_obj UNUSED)                                 /* E
 /* ---------------------------------------------------------------------------------------
  * 0x106c  'wear'   (armor: otyp 0 = shield, otyp 1.. = body armor, AC bonus = otyp + spe)
  * --------------------------------------------------------------------------------------- */
+static int in_invent(const struct obj *obj)
+{
+    const struct obj *o;
+
+    for (o = invent; o != NULL; o = o->nobj)
+        if (o == obj)
+            return 1;
+    return 0;
+}
+
 int dowear(struct obj *obj)                        /* EXE f106c */
 {
     if (obj->otyp != AR_SHIELD) {
@@ -604,6 +614,8 @@ int dowear(struct obj *obj)                        /* EXE f106c */
         }
         movemon();
         movemon();
+        if (!in_invent(obj))
+            return 0;                          /* a robber took it meanwhile (the EXE goes on with the robber's object) */
         multi = -3;
         obj->ofl |= OF_KNOWN;
         u_ac += obj->otyp;
@@ -1005,6 +1017,8 @@ int doremove(struct obj *unused_obj UNUSED)                                 /* E
         movemon();
         movemon();
         nomul(-3);
+        if (uarm != a)
+            return 0;                          /* a robber took it meanwhile; steal() has already adjusted the armor class */
         u_ac -= a->otyp + obj_spe(a);
         redraw_flags |= REDRAW_AC;
         uarm = NULL;
