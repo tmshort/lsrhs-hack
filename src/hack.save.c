@@ -157,13 +157,13 @@ int port_savegame(void)
     int n;
     struct bill *b;
 
-    clear_dirty_rect();
-    savelev();                                   /* level.N; frees the level's lists */
-
-    sfd = port_open(HACK_SAVEFILE, 'w');
+    sfd = port_open(HACK_SAVEFILE, 'w');         /* first: savelev() gives up the level in memory */
     if (sfd < 0)
         return 1;
     save_failed = 0;
+    clear_dirty_rect();
+    savelev();                                   /* level.N; frees the level's lists */
+
     w32((int32_t)SAVE_MAGIC);
     w32(SAVE_VERSION);
     w32((int32_t)N_SAVE_SCALARS);
@@ -230,8 +230,11 @@ int port_savegame(void)
     }
     w32((int32_t)SAVE_MAGIC);                    /* trailer: detects truncation */
     port_close(sfd);
-    if (save_failed) {
+    if (save_failed) {                           /* a full disk: the game goes on, so take the level back */
         port_unlink(HACK_SAVEFILE);
+        getlev();
+        u_room = roomat(u_pos);
+        pos2xy(u_pos);
         return 1;
     }
     return 0;

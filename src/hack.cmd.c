@@ -104,6 +104,7 @@ int dosave(struct obj *unused_obj UNUSED)                                   /* E
         scr_clear();
         port_exit(0);
     } else {
+        doredraw(NULL);
         pline("Save lost!");
     }
     return 0;
