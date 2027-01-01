@@ -814,7 +814,7 @@ int start_timer(int dur, timer_fn_t fn, intptr_t arg, const char *msg, int *flag
             timers[*flagp].when += (unsigned)dur;
         return 0;
     }
-    for (t = timers; t->when != 0 && t < timers + NTIMER; t++)
+    for (t = timers; t < timers + NTIMER && t->when != 0; t++)
         ;
     if (t >= timers + NTIMER)
         return 0;                                /* GUESS: the EXE ran off the table here */
