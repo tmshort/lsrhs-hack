@@ -131,7 +131,7 @@ static int steal_gold_effect(int unused_when UNUSED)
     if (u_gold != 0) {
         if (rn2(2) == 0) {
             amount = (unsigned)rnd((int)u_gold);
-            if ((int)amount < 200) {
+            if ((short)amount < 200) {            /* a 16-bit signed test, as in the EXE */
                 amount = 200;
                 if (u_gold < 200)
                     amount = u_gold;

@@ -353,7 +353,7 @@ static struct monst *restmon(int fd, unsigned elapsed)
         rec.mdat.mexp = (short)rd16(fd);
         rec.mhp = rd16(fd);
         rec.orig_hp = rd16(fd);
-        rec.mgold = rd16(fd);
+        rec.mgold = (int)urd16(fd);              /* a shopkeeper can have more than 32767 */
         hasinv = rd16(fd);
         rec.mdat.mname = rec.data ? rec.data->mname : NULL;
 
@@ -555,7 +555,7 @@ int merged(const struct obj *a, const struct obj *b)
 /* the score is a 32-bit value kept as two 16-bit words at DS:4886/4888 */
 long score_get(void)
 {
-    return (long)(((unsigned long)(unsigned)u_score_hi << 16) | (u_score_lo & 0xffffu));
+    return (long)(int32_t)(((uint32_t)u_score_hi << 16) | (u_score_lo & 0xffffu));
 }
 
 void score_add(long n)
