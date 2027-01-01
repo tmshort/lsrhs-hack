@@ -265,6 +265,32 @@ int port_savegame(void)
 
 /* ---- restore ---- */
 
+/* Say why hack.sav cannot be used and wait, because the start-of-game shop scrolls the message away. */
+static int unusable_save(const char *why)
+{
+    port_close(sfd);
+    port_puts("hack.sav ");
+    port_puts(why);
+    port_puts(".\r\nA new game starts; saving it will replace that file.  Type space to continue: ");
+    wait_for_space();
+    port_puts("\r\n");
+    return 1;
+}
+
+/* Does the file end with the trailer?  Checked before anything is restored, so that a truncated file changes nothing.  Leaves the
+ * file at its start. */
+static int has_trailer(void)
+{
+    uint32_t last = 0;
+    unsigned char c;
+
+    while (port_read(sfd, &c, 1) == 1)
+        last = last >> 8 | (uint32_t)c << 24;
+    port_close(sfd);
+    sfd = port_open(HACK_SAVEFILE, 'r');
+    return last == SAVE_MAGIC;
+}
+
 /* If hack.sav exists, load it, read the level back and return 0 (the caller then just redraws).
  * Returns 1 for "start a new game" (no save file, or it was unusable). */
 int lib_check_savefile(void)
@@ -272,10 +298,13 @@ int lib_check_savefile(void)
     size_t i, nscalars;
     int n, k;
     struct obj *tail = NULL, *o;
-    int ix[5];
+    int ix[5], trailer;
     int32_t version;
 
     sfd = port_open(HACK_SAVEFILE, 'r');
+    if (sfd < 0)
+        return 1;
+    trailer = has_trailer();
     if (sfd < 0)
         return 1;
     save_failed = 0;
@@ -284,16 +313,12 @@ int lib_check_savefile(void)
         size_t nsc;
         version = r32();
         nsc = (size_t)r32();
-        if (magic != SAVE_MAGIC) {
-            port_close(sfd);
-            port_puts("hack.sav is not a save file of this program; starting a new game.\r\n");
-            return 1;
-        }
-        if (version < SAVE_VERSION_MIN || version > SAVE_VERSION || nsc != N_SAVE_SCALARS) {
-            port_close(sfd);
-            port_puts("hack.sav was written by an incompatible version of Hack; starting a new game.\r\n");
-            return 1;
-        }
+        if (magic != SAVE_MAGIC)
+            return unusable_save("is not a save file of this program");
+        if (version < SAVE_VERSION_MIN || version > SAVE_VERSION || nsc != N_SAVE_SCALARS)
+            return unusable_save("was written by an incompatible version of Hack");
+        if (!trailer)
+            return unusable_save("is damaged (incomplete)");
     }
     port_puts("Restoring save file...\r\n");
     nscalars = N_SAVE_SCALARS;
@@ -384,10 +409,10 @@ int lib_check_savefile(void)
             last = b;
         }
     }
-    if ((uint32_t)r32() != SAVE_MAGIC || save_failed) {
+    if ((uint32_t)r32() != SAVE_MAGIC || save_failed) {     /* damaged inside: half of it is loaded, so do not play on */
         port_close(sfd);
-        port_puts("The save file is damaged; starting a new game.\r\n");
-        return 1;
+        port_puts("hack.sav is damaged.  Remove it to start a new game.\r\n");
+        port_exit(1);
     }
     port_close(sfd);
     port_unlink(HACK_SAVEFILE);                  /* a save can be restored only once (GUESS: as the EXE) */
