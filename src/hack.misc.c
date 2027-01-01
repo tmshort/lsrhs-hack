@@ -307,6 +307,12 @@ void savelev(void)
     fmon = NULL;
     ftrap = NULL;
     fgold = NULL;
+    /* Every monster is gone, also one that grabbed or swallowed you in the monster pass just before you took the stairs.  (The EXE
+     * keeps the pointers; here they would point to freed memory.)  getlev() sets shopkeeper. */
+    u_stuck = NULL;
+    u_swallowed = 0;
+    fight_target = NULL;
+    shopkeeper = NULL;
     port_close(fd);
 }
 
