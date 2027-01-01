@@ -772,7 +772,8 @@ int mhitu_roll(int mlev, int dmg, int count_hit)
 
     if (mlev > 16)
         mlev = 16;
-    tmp = mon_tohit_base[mlev] - u_ac;
+    /* An archer with a badly cursed bow has a negative level.  The EXE reads the word before its table, 46: the arrow always hits. */
+    tmp = (mlev < 0 ? 46 : mon_tohit_base[mlev]) - u_ac;
     if (multi < 0)
         tmp += 4;
     if (u_invisible != 0)
