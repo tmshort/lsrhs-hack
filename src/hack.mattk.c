@@ -902,9 +902,9 @@ static void archer_hook(int when)
         hit = mhitu_roll(tlev, spe + rnd(6), 0);   /* EXE f3d9e: does the missile hit you? (applies damage) */
         if (hit == 0) {
             monnam("%s%s's arrow missed you.", mtmp);
-            addobj(arrows, &fobj, u_pos);     /* arrow lands on the floor list at your feet */
+            addobj(arrows, &fobj, u_pos);     /* arrow lands on the floor list at your feet; it may merge into a stack and be freed */
             if (u_invisible != 0)
-                set_glyph(u_pos, arrows->olet);
+                set_glyph(u_pos, ')');
         } else {
             monnam("%s%s shot you!", mtmp);
             if (u_hp < 1)
