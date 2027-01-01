@@ -196,12 +196,14 @@ pos_t m_goal(void)
         /* run away: head for an exit far from you */
         n = 0;
         if (room != u_room || cell_typ(mpos) == CT_ROOM) {
-            if (room == NULL) {
+            /* The maze has no rooms, but u_room may still be set there: the EXE dies with a divide error in rn2(0). */
+            if (room == NULL && (nroom > 1 || (nroom == 1 && u_room != &rooms[0]))) {
                 do {
                     room = &rooms[rn2(nroom)];
                 } while (room == u_room);
             }
-            n = door_goals(room, u_pos, list);
+            if (room != NULL)
+                n = door_goals(room, u_pos, list);
         }
         if (n == 0) {
             for (k = 0; k < NDIR; k++) {
