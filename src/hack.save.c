@@ -146,6 +146,12 @@ static void get_appearance(const char **cur, const char *const *init)
     }
 }
 
+/* monster template i: mon[][] and then mon_extra[] (vampire bat, shopkeeper, guard) */
+static struct permonst *template_at(size_t i)
+{
+    return i < 56 ? &mon[i / 7][i % 7] : &mon_extra[i - 56];
+}
+
 /* ---- save ---- */
 
 /* Write the game to hack.sav.  Returns 0 on success, nonzero if it could not be written.
@@ -156,11 +162,19 @@ int port_savegame(void)
     size_t i;
     int n;
     struct bill *b;
+    unsigned char *used_up;
 
     sfd = port_open(HACK_SAVEFILE, 'w');         /* first: savelev() gives up the level in memory */
     if (sfd < 0)
         return 1;
     save_failed = 0;
+    /* Goods you used up are only on the bill, not in the inventory: note which they are while every object still exists (a stolen
+     * one belongs to a monster, which savelev() frees). */
+    for (n = 0, b = shop_bill; b != NULL; b = b->next)
+        n++;
+    used_up = alloc((unsigned)n + 1);
+    for (n = 0, b = shop_bill; b != NULL; b = b->next)
+        used_up[n++] = (b->obj->ofl & OF_UNPAID) == 0;
     clear_dirty_rect();
     savelev();                                   /* level.N; frees the level's lists */
 
@@ -181,6 +195,11 @@ int port_savegame(void)
     put_appearance(scroll_app_p, scroll_app_init);
     put_appearance(wand_app_p, wand_app_init);
     put_appearance(ring_app_p, ring_app_init);
+    for (i = 0; i < MON_TEMPLATES; i++)          /* what changes in the monster tables: genocided letters, the tougher guard and shopkeeper */
+        w32(template_at(i)->mlet);
+    for (i = MON_TOUGHER; i < MON_TEMPLATES; i++) {
+        w32(template_at(i)->mhd); w32(template_at(i)->mdefense);
+    }
 
     n = 0;
     for (o = invent; o != NULL; o = o->nobj)
@@ -224,10 +243,14 @@ int port_savegame(void)
     for (n = 0, b = shop_bill; b != NULL; b = b->next)
         n++;
     w32(n);
-    for (b = shop_bill; b != NULL; b = b->next) {
-        w32(obj_index(invent, b->obj));
+    for (n = 0, b = shop_bill; b != NULL; b = b->next, n++) {
+        w32(used_up[n] ? BILL_USED_UP : obj_index(invent, b->obj));
         w32(b->price);
+        if (used_up[n]) {                        /* the object itself: nothing else has it */
+            w32((unsigned char)b->obj->olet); w32(b->obj->otyp); w32(b->obj->ofl);
+        }
     }
+    free(used_up);
     w32((int32_t)SAVE_MAGIC);                    /* trailer: detects truncation */
     port_close(sfd);
     if (save_failed) {                           /* a full disk: the game goes on, so take the level back */
@@ -250,6 +273,7 @@ int lib_check_savefile(void)
     int n, k;
     struct obj *tail = NULL, *o;
     int ix[5];
+    int32_t version;
 
     sfd = port_open(HACK_SAVEFILE, 'r');
     if (sfd < 0)
@@ -257,14 +281,15 @@ int lib_check_savefile(void)
     save_failed = 0;
     {
         uint32_t magic = (uint32_t)r32();
-        int32_t version = r32();
-        size_t nsc = (size_t)r32();
+        size_t nsc;
+        version = r32();
+        nsc = (size_t)r32();
         if (magic != SAVE_MAGIC) {
             port_close(sfd);
             port_puts("hack.sav is not a save file of this program; starting a new game.\r\n");
             return 1;
         }
-        if (version != SAVE_VERSION || nsc != N_SAVE_SCALARS) {
+        if (version < SAVE_VERSION_MIN || version > SAVE_VERSION || nsc != N_SAVE_SCALARS) {
             port_close(sfd);
             port_puts("hack.sav was written by an incompatible version of Hack; starting a new game.\r\n");
             return 1;
@@ -288,6 +313,14 @@ int lib_check_savefile(void)
     get_appearance(scroll_app_p, scroll_app_init);
     get_appearance(wand_app_p, wand_app_init);
     get_appearance(ring_app_p, ring_app_init);
+    if (version >= 5) {
+        for (i = 0; i < MON_TEMPLATES; i++)
+            template_at(i)->mlet = (unsigned char)r32();
+        for (i = MON_TOUGHER; i < MON_TEMPLATES; i++) {
+            template_at(i)->mhd = (short)r32();
+            template_at(i)->mdefense = (unsigned short)r32();
+        }
+    }
 
     invent = NULL;
     n = r32();
@@ -336,8 +369,16 @@ int lib_check_savefile(void)
         struct bill *last = NULL;
         for (k = 0; k < n && !save_failed; k++) {
             struct bill *b = alloc(sizeof *b);
-            b->obj = obj_at_index(invent, r32());
+            int idx = r32();
             b->price = (unsigned short)r32();
+            if (idx == BILL_USED_UP) {
+                b->obj = alloc(sizeof *b->obj);
+                b->obj->olet = (char)r32();
+                b->obj->otyp = (unsigned char)r32();
+                b->obj->ofl = (unsigned short)r32();
+            } else {
+                b->obj = obj_at_index(invent, idx);
+            }
             if (b->obj == NULL) { free(b); continue; }
             if (last == NULL) shop_bill = b; else last->next = b;
             last = b;
