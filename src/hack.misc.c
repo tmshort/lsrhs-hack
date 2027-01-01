@@ -602,6 +602,8 @@ void done(const char *how)
     port_cls();                                  /* EXE f4ef39: video re-init (clears screen) */
     if (plname == NULL)
         plname = "J. Random Hacker";
+    if (killer == NULL)
+        killer = "unknown cause";                /* a death that names no killer; the EXE prints what is at address 0 */
     con_printf("Goodbye %s...\r\n\n", plname);
 
     if (strcmp(how, "quit") == 0) {
