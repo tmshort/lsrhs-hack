@@ -727,7 +727,7 @@ void killed(struct monst *mp)
     }
     delmon(mp);                                      /* unlink and free the monster */
 
-    need = (unsigned short)((1 << ((u_lev - 1) & 0x1f)) * 10);
+    need = (unsigned short)((1u << ((unsigned)(u_lev - 1) & 0x1f)) * 10u);   /* level 0 (drained) gives 0, as in the EXE */
     if ((unsigned short)u_exp < need)
         return;
     if ((unsigned)u_lev > 13)
