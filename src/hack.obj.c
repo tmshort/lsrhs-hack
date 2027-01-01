@@ -819,6 +819,7 @@ int dothrow(struct obj *obj)
     pos_t endpos;
     struct monst *mp;
     int wt, oil_dmg;
+    struct obj thrown;           /* a copy: obj itself may be merged into a stack of the monster's and freed */
 
     if (u_inshop != 0) {
         pline("Some magic force prevents you!");
@@ -886,6 +887,7 @@ int dothrow(struct obj *obj)
         }
     }
 
+    thrown = *obj;
     if (range == 5) {                                /* not a weapon: a monster may pick it up */
         mon_give_obj(mp, obj);                       /* into the monster's own object list */
         if (rn2(3) == 0)
@@ -894,15 +896,15 @@ int dothrow(struct obj *obj)
         case MF_LIKES_NOTHING:
             return 0;
         case MF_LIKES_FOOD:
-            if (obj->olet != '%')
+            if (thrown.olet != '%')
                 return 0;
             break;
         case MF_LIKES_MAGIC:
-            if (strchr("!?*=/", obj->olet) == NULL)
+            if (strchr("!?*=/", thrown.olet) == NULL)
                 return 0;
             break;
         case MF_LIKES_ARMOR:
-            if (obj->olet != '[' || obj->otyp == AR_LEATHER)
+            if (thrown.olet != '[' || thrown.otyp == AR_LEATHER)
                 return 0;
             break;
         default:
@@ -923,8 +925,8 @@ int dothrow(struct obj *obj)
     broke = rn2(obj->otyp <= WP_DART ? 6 : 0x28) == 0;      /* ammunition breaks */
     if (!broke)
         mon_give_obj(mp, obj);
-    attack(mp, obj);
-    if (broke)
-        free(obj);                                   /* the EXE freed it first and still read it in attack() */
+    else
+        free(obj);
+    attack(mp, &thrown);                             /* the EXE reads the freed object here */
     return 0;
 }
