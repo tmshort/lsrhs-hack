@@ -30,6 +30,8 @@ objtest.dSYM/
 attacktest
 attacktest.dSYM/
 attacktest.log
+crashtest
+crashtest.dSYM/
 obj2/
 obj_fuzz/
 obj_asan/

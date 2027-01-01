@@ -73,6 +73,15 @@ fuzz and level-generation tests listed at the end.
     "weilded", "hungary", "COMMMAND" and "automaticaly" are spelled correctly, "pay fred" is "pay the shopkeeper" and "!" is listed
     as the shell command, not redraw.  The regression's `help` session ignores the changed rows (`ignore=` takes several markers); the
     `helporig` session still matches the EXE's own help file exactly.
+16. **Crashes, hangs and dangling pointers of the EXE that are fixed.**  DOS memory forgave most of them.  `make crashtest` has a case for each.
+    - Every monster is freed when you change levels, and one can be removed without being killed by you (destroy monsters, genocide, an
+      explosion).  The EXE then keeps `u_stuck` (the monster holding you) or `shopkeeper` pointing at it; here they are cleared, so you are free.
+    - Armor that a robber steals while you put it on or take it off stays stolen; a thrown, dropped or shot object that merges into a stack is
+      not read after that.  An unpaid item that is stolen and picked up again stays on the bill.
+    - A monster fleeing in the maze (no rooms) and a guard toughened to 18 hit dice are divide errors in the EXE; a faker created in the maze
+      when a monster stands on every gold pile recurses for ever.
+    - Typed counts stop growing at about 32760 (16-bit wrap in the EXE), the shop's input line is limited, a full timer table is not overrun.
+    - Map reads west of x = 0 (reachable by digging) find stone.
 
 ## Known gaps and open questions
 - **Verified against HACK.EXE** (see "Verification" below): screens and random-number streams match for every

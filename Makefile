@@ -71,10 +71,16 @@ attacktest:
 	@# the game's --More-- prompts read the keyboard: feed it spaces.  `timeout` is not on every system (not on macOS), so it is optional
 	@t=$$(command -v timeout || command -v gtimeout || true); yes ' ' | $$t $${t:+300} ./attacktest 2>&1 >/dev/null | grep -a .
 
+# situations that used to crash or hang, with the sanitizers:  make crashtest
+crashtest:
+	$(CC) -std=c99 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined -Isrc -Dmain=game_main \
+	    -o crashtest tools/crashtest.c $(addprefix src/,$(addsuffix .c,$(SRCS)))
+	ASAN_OPTIONS=detect_leaks=0 ./crashtest
+
 # Everything that runs without HACK.EXE (what the GitHub workflow runs): the unit tests, then random keys on the sanitizer build, starting
 # on dungeon levels 3 to 18 with many hit points so that the deep levels, mazes and special rooms are reached.  Needs python3.
 PYTHON ?= python3
-check: levtest timertest objtest attacktest fuzz
+check: levtest timertest objtest attacktest crashtest fuzz
 	@set -e; for sd in 1 2 3 4 5 6; do \
 	    echo "smoke seed $$sd"; rc=0; out=$$(HACK_FUZZ_HP=900 HACK_FUZZ_LEVEL=$$((sd * 3)) $(PYTHON) tools/smoke.py ./hack_fuzz 3000 $$sd 2>&1) || rc=$$?; \
 	    echo "$$out" | grep -a -E "^(sent|signal|SAN|Traceback|[A-Za-z]*Error)"; test $$rc -eq 0; \
@@ -123,5 +129,5 @@ coverage:
 	tools/coverage.sh $(FUZZ)
 
 clean:
-	rm -rf obj_cov hack_cov run/coverage obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM attacktest attacktest.dSYM attacktest.log
-.PHONY: FORCE check check-save clean asan play levtest timertest objtest attacktest fuzz testbin coverage
+	rm -rf obj_cov hack_cov run/coverage obj obj_asan obj2 obj_fuzz obj_test hack hack2 hack_fuzz hack_asan hack_test levtest levtest.dSYM timertest timertest.dSYM objtest objtest.dSYM attacktest attacktest.dSYM attacktest.log crashtest crashtest.dSYM
+.PHONY: FORCE check check-save clean asan play levtest timertest objtest attacktest crashtest fuzz testbin coverage

@@ -18,13 +18,13 @@ Building and playing need only a C99 compiler and `make` (see the [README](READM
     make testbin    # ./hack_test: the game with the test hooks, for the comparison with HACK.EXE
     make asan       # ./hack_asan: AddressSanitizer and UBSan
     make fuzz       # ./hack_fuzz: sanitizers and test hooks, started deep and with many hit points
-    make levtest timertest objtest attacktest    # the unit tests
+    make levtest timertest objtest attacktest crashtest    # the unit tests
     make coverage   # coverage of the recorded and random sessions (needs HACK.EXE)
 
 
 ## Tests, CI and releases
 
-    make check          # unit tests (levtest, timertest, objtest, attacktest) and random-key runs on the sanitizer build
+    make check          # unit tests (levtest, timertest, objtest, attacktest, crashtest) and random-key runs on the sanitizer build
     make check-save     # save and restore round trip (python3 with `pip install pyte`; use PYTHON=.venv/bin/python for the venv)
 
 `.github/workflows/ci.yml` runs `make`, `make warn`, `make check` and `make check-save` on Linux (GCC and clang) and macOS, and a CMake
