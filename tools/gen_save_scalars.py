@@ -4,7 +4,7 @@
 # Mike Thome and Jon Payne.  See LICENSE (Fenlason's 1982 BSD notice is at
 # https://homepages.cwi.nl/~aeb/games/hack/hack.html) and README.md.
 """Generate src/save_scalars.h: the table of scalar int/unsigned globals saved in hack.sav.
-Run from the reconstruct/ directory after changing the globals in src/hack.h."""
+Run from the top directory of the repository after changing the globals in src/hack.h."""
 import re
 skip = {"cx", "cy",                       # scratch values recomputed from positions
         "scr_x", "scr_y", "scr_lasty", "topl_state", "corner_lines", "topl_col",   # screen state: keep the fresh values

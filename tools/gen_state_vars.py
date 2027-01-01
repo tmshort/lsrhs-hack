@@ -6,7 +6,7 @@
 """Generate src/state_vars.h and tools/state_vars.json: the scalar globals of hack.h whose address in the EXE's data segment is
 known (the `DS:xxxx` in their comment).  The test build logs them at every key request (HACK_STATELOG), dosrun.py --state
 dumps the same words from the emulated EXE, and statecmp.py finds the first one that differs.
-Run from the reconstruct/ directory after changing hack.h."""
+Run from the top directory of the repository after changing hack.h."""
 import json, re
 rows = []
 for m in re.finditer(r"^extern (int|unsigned|pos_t|short|unsigned short)\s+(\w+);\s*/\*\s*DS:([0-9a-fA-F]{4})", open("src/hack.h").read(), re.M):
