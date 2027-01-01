@@ -823,6 +823,9 @@ void addtobill(struct obj *o)
     unsigned short price;
 
     if (o->ofl & OF_UNPAID) {
+        for (b = shop_bill; b != NULL; b = b->next)
+            if (b->obj == o)
+                return;                         /* stolen from you unpaid and picked up again: you still owe for it */
         o->ofl &= (unsigned short)~OF_UNPAID;
         return;
     }
