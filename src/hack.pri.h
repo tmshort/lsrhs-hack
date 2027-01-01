@@ -54,6 +54,7 @@ void search_cell(pos_t p);               /* 0xe473 */
 void set_cell_lit(pos_t p);              /* 0xe57d */
 void mkobj_at(pos_t p);                  /* 0xe596: make an object of class mkobj_class at cell p */
 void shop_walk_out(void);                /* 0xe73a */
+void shopkeeper_gone(void);              /* the shopkeeper died: no shop, no bill */
 int dopay(struct obj *obj);                        /* 0xe7c2 */
 void addtobill(struct obj *o);           /* 0xea61 */
 void sellobj(struct obj *o);             /* 0xeb01 */

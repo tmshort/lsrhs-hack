@@ -820,4 +820,16 @@ void delmon(struct monst *m)
     } else {
         set_glyph(p, ' ');
     }
+
+    /* killed() has done these already; a monster removed any other way (destroy monsters, genocide, an explosion) must not leave
+     * pointers to it behind, as it does in the EXE. */
+    if (m == shopkeeper)
+        shopkeeper_gone();
+    if (m == u_stuck) {
+        u_stuck = NULL;
+        if (u_swallowed != 0) {
+            u_swallowed = 0;
+            doredraw(NULL);
+        }
+    }
 }

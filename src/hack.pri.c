@@ -724,6 +724,16 @@ void shop_walk_out(void)
         SHK_SET_ANGRY(shopkeeper);
 }
 
+/* The shopkeeper is dead (part of EXE f3b94): the shop is an ordinary room now and the bill is void. */
+void shopkeeper_gone(void)
+{
+    shop_room->rtype = ROOM_ORDINARY;
+    shopkeeper = NULL;
+    shop_room = NULL;
+    shop_walk_out();
+    u_inshop = 0;
+}
+
 /* EXE f ed22: list price of one stack of obj (before shopkeeper adjustments) */
 static int getprice(const struct obj *o)
 {

@@ -705,11 +705,7 @@ void killed(struct monst *mp)
             (&mon_extra[1])->mhd += 1;
     }
     if (mp == shopkeeper) {                             /* shopkeeper bookkeeping */
-        shop_room->rtype = ROOM_ORDINARY;
-        shopkeeper = NULL;
-        shop_room = NULL;
-        shop_walk_out();
-        u_inshop = 0;
+        shopkeeper_gone();
     }
     if (u_confuse_touch != 0 && (mp->mattr & MATTR_SPEED_MASK) != MSPEED_CONF) {
         if (--u_confuse_touch == 0)
