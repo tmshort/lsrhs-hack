@@ -1332,6 +1332,8 @@ static int shop_getchar(void)
             input_ptr = linebuf;
             c = (unsigned char)*input_ptr++;
             return c;
+        } else if (input_ptr >= linebuf + sizeof linebuf - 2) {
+            port_putch('\a');                     /* the line is full (the EXE has no limit): keep room for the newline and the 0 */
         } else {
             port_putch(k);
             *input_ptr++ = (char)k;
