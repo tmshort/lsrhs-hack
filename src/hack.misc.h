@@ -34,6 +34,7 @@ struct obj; struct monst;
  * again) instead of being misread. */
 #define LEVEL_MAGIC   0x564c4b48u   /* "HKLV" */
 #define LEVEL_VERSION 1
+#define SHOP_MAXQTY   COUNT_MAX
 void savelev(void);                               /* 0x4209 write level.N and free all level lists */
 void getlev(void);                                /* 0x44bb read level.N (or mklev() if missing) */
 void delete_levelfiles(void);                     /* 0x481f remove level.1 .. level.N */

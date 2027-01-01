@@ -1360,6 +1360,8 @@ static int shop_command(int *qty)
                         c = shop_getchar();
                         if (c < '0' || c > '9')
                             break;
+                        if (q > SHOP_MAXQTY)
+                            q = SHOP_MAXQTY;     /* far more than anyone can afford; the EXE's 16-bit count wraps */
                         c = q * 10 + c;          /* sic: the '0' bias is removed on the next pass */
                     }
                 }
@@ -1518,7 +1520,7 @@ void startshop(void)
             con_printf("You can't buy a '%c'\r\n", c);
             continue;
         }
-        cost = (unsigned)(unsigned short)(it->price * qty);
+        cost = (unsigned)(it->price * qty);          /* not cut to 16 bits: 65536 slings must not cost 0 */
         if (u_gold < cost) {
             con_printf("You can't afford %d '%c'.\r\n", qty, c);
             continue;
