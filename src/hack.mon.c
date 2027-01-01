@@ -391,8 +391,8 @@ void dochug(void)
 
     /* regeneration */
     if (mtmp->mhp < mtmp->orig_hp) {
-        if ((mtmp->mdat.mflags & MF_REGEN) ||
-            moves % (0x12u - (unsigned)mtmp->mdat.mhd) == 0)
+        unsigned div = 0x12u - (unsigned)mtmp->mdat.mhd;     /* 0 for a guard toughened to 18: a divide error in the EXE */
+        if ((mtmp->mdat.mflags & MF_REGEN) || (div != 0 && moves % div == 0))
             mtmp->mhp++;
         if (mtmp->mdat.mflags & MF_REGEN2) {
             if (mtmp->mhp < mtmp->orig_hp)
