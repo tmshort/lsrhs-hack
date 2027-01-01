@@ -64,6 +64,9 @@ fuzz and level-generation tests listed at the end.
 13. **A monster that hits you more than 8 times in one turn** (deep levels, many attacks): the EXE looks the count up in a
     table of the words three to eight (DS:1796) and, past its end, takes the bytes that follow as a string pointer and prints
     whatever is there.  The reconstruction prints the number ("hits 9 times!").  Found by `make check` (the sanitizer build).
+14. **"ressurection" is spelled "resurrection".**  The EXE's scroll name table (DS:2d84) has the typo "ressurection", so the scroll of
+    resurrection shows as "scroll of ressurection" in the EXE.  It is treated as a bug and fixed in the name table, the tests and the comments.
+    The only screens that show the name are the discoveries list and a called or identified scroll.
 
 ## Known gaps and open questions
 - **Verified against HACK.EXE** (see "Verification" below): screens and random-number streams match for every

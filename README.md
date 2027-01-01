@@ -80,6 +80,7 @@ Variables that exist only in the test builds are listed in [DEVELOPING.md](DEVEL
 ## Differences from the original
 
 - Save files use a portable format; they cannot be exchanged with the DOS program.
+- The scroll of resurrection is spelled correctly (the DOS program prints "ressurection").
 - The original crashes with a divide error when you step on a falling-boulder trap with armor class 0 to 3; this
   version does not.  (A deliberate fix, documented in the code.)
 - Memory-safety fixes where the original read or wrote outside its buffers; the terminal replaces the BIOS screen, so the

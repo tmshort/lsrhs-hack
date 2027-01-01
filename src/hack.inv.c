@@ -41,8 +41,10 @@ const char *const potion_name[NOBJ] = {
     "object detection", "poison", "confusion", "gain strength", "speed",
     "blindness", "gain level", "extra healing"
 };
+
+/* scroll names.  The EXE spells "resurrection" as "ressurection"; it is fixed here on purpose (NOTES_integration.md, item 14). */
 const char *const scroll_name[NOBJ] = {
-    "enchant armor", "confuse monster", "destroy monsters", "scare monsters", "ressurection",
+    "enchant armor", "confuse monster", "destroy monsters", "scare monsters", "resurrection",
     "remove curse", "enchant weapon", "create monster", "damage weapon", "rust armor",
     "genocide", "light", "teleportation", "gold detection", "identify",
     "magic mapping", "fire", "charge wand"

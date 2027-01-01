@@ -26,7 +26,7 @@ static const struct tcase cases[] = {
     T('!', PO_GAIN_LEVEL, "potion of gain level"), T('!', PO_EXTRA_HEALING, "potion of extra healing"),
     T('?', SC_ENCHANT_ARMOR, "scroll of enchant armor"), T('?', SC_CONFUSE_MONSTER, "scroll of confuse monster"),
     T('?', SC_DESTROY_MONSTERS, "scroll of destroy monsters"), T('?', SC_SCARE_MONSTERS, "scroll of scare monsters"),
-    T('?', SC_RESURRECTION, "scroll of ressurection"), T('?', SC_REMOVE_CURSE, "scroll of remove curse"),
+    T('?', SC_RESURRECTION, "scroll of resurrection"), T('?', SC_REMOVE_CURSE, "scroll of remove curse"),
     T('?', SC_ENCHANT_WEAPON, "scroll of enchant weapon"), T('?', SC_CREATE_MONSTER, "scroll of create monster"),
     T('?', SC_DAMAGE_WEAPON, "scroll of damage weapon"), T('?', SC_RUST_ARMOR, "scroll of rust armor"),
     T('?', SC_GENOCIDE, "scroll of genocide"), T('?', SC_LIGHT, "scroll of light"),

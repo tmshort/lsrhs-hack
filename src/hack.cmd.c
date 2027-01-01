@@ -319,7 +319,7 @@ int dodrink(struct obj *obj)                       /* EXE f0470 */
 /* ---------------------------------------------------------------------------------------
  * 0x09ba  'read'
  * Scroll types: 0 enchant armor, 1 confuse monster, 2 destroy monsters, 3 scare monsters,
- * 4 ressurection (another-chance timer), 5 remove curse, 6 enchant weapon, 7 create monster,
+ * 4 resurrection (another-chance timer), 5 remove curse, 6 enchant weapon, 7 create monster,
  * 8 damage weapon, 9 rust armor, 10 genocide, 11 light, 12 teleportation, 13 gold detection,
  * 14 identify, 15 magic mapping, 16 fire, 17 charge wand.
  * --------------------------------------------------------------------------------------- */
