@@ -995,6 +995,12 @@ static void place_hidden_mimic(int force_door)
         mtmp->mpos = g->gpos;
         return;
     }
+    if (xdnstair == 0) {                             /* the maze: no doors to try, so some gold must be free (the EXE recurses for ever) */
+        for (g = fgold; g != NULL && mon_at(g->gpos) != NULL; g = g->ngold)
+            ;
+        if (g == NULL)
+            return;
+    }
     place_hidden_mimic(0);
 }
 
