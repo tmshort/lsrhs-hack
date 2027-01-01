@@ -67,6 +67,12 @@ fuzz and level-generation tests listed at the end.
 14. **"ressurection" is spelled "resurrection".**  The EXE's scroll name table (DS:2d84) has the typo "ressurection", so the scroll of
     resurrection shows as "scroll of ressurection" in the EXE.  It is treated as a bug and fixed in the name table, the tests and the comments.
     The only screens that show the name are the discoveries list and a called or identified scroll.
+15. **Other spelling mistakes of the EXE are fixed** (like "resurrection", item 14): in the game, "Its cursed!" is "It's cursed!",
+    "wizzes" is "whizzes", "frozen by the evil eyes gaze" has its apostrophe, the key "kriptonite" is "kryptonite", the ring
+    appearance "black onix" is "black onyx" and the ring "berzerking" is "berserking"; in the help file `data/moves`, "Veiw", "weild",
+    "weilded", "hungary", "COMMMAND" and "automaticaly" are spelled correctly, "pay fred" is "pay the shopkeeper" and "!" is listed
+    as the shell command, not redraw.  The regression's `help` session ignores the changed rows (`ignore=` takes several markers); the
+    `helporig` session still matches the EXE's own help file exactly.
 
 ## Known gaps and open questions
 - **Verified against HACK.EXE** (see "Verification" below): screens and random-number streams match for every

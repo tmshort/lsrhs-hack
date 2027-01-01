@@ -27,34 +27,34 @@ D - (D)escribe magic items known	E - us(E) an <ITEM> <ITEM>
 I - l(I)st an <ITEM>			F - (F)ight <DIR>
 P - (P)ut on <RING>			Q - (Q)uit
 R - (R)emove <RING>			S - (S)ave
-T - (T)ake off <ARMOR>			V - (V)eiw under you
+T - (T)ake off <ARMOR>			V - (V)iew under you
 W - (W)ear <ARMOR>			c - (c)all <ITEM> <WHAT>
 d - (d)rop <ITEM>			e - (e)at <FOOD>
 f - (f)ight <DIR>			g - (g)et
 i - (i)nventory				o - (o)ption
-p - (p)ay fred				q - (q)uaff <POTION>
+p - (p)ay the shopkeeper		q - (q)uaff <POTION>
 r - (r)ead <SCROLL>			s - (s)earch
-t - (t)hrow <ITEM> <DIR>		v - (v)eiw room
-w - (w)eild <WEAPON>			x - weight carried
+t - (t)hrow <ITEM> <DIR>		v - (v)iew room
+w - (w)ield <WEAPON>			x - weight carried
 z - (z)ap <WAND>			: - change command keys
 <ESC> - (esc)ape from command		? - help
 > - down stairs				< - up stairs
 } - save changed command keys		{ - load saved command keys
 [ - tell armor worn			= - tell rings worn
-) - tell weapon weilded			% - tell how hungary you are
-$ - tell score				! - redraw screen
+) - tell weapon wielded			% - tell how hungry you are
+$ - tell score				! - run a shell
 <RETURN> - clear upper line		<SPACE> - clear upper line
 ^C - quit				^D - quit
 ^I - tell unpaid (i)tems		^P - (p)rint last line on upper line
 ^R - (r)edraw screen			^V - (v)ersion of hack 
 . - Rest
-<NUMBER> <COMMMAND> - Repeat <COMMAND> <NUMBER> times
+<NUMBER> <COMMAND> - Repeat <COMMAND> <NUMBER> times
 
 OPTIONS (inverse)
 	passgo -> lets you go around corners (nopassgo*)
 	take* -> lets you take items w/o (g)et (notake)
 	clear* -> clears map while listing items (noclear)
 	nolist -> does not list price list/top score (list*)
-	notakeask* -> automaticaly takes item (takeask)
+	notakeask* -> automatically takes item (takeask)
 	name <NAME> -> lets you name yourself
 * Default

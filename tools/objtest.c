@@ -44,7 +44,7 @@ static const struct tcase cases[] = {
     T('/', WA_DEATH, "wand of death"),
     T('=', RG_TELEPORTATION, "ring of teleportation"), T('=', RG_AGGRAVATE_MONSTER, "ring of aggravate monster"),
     T('=', RG_HUNGER, "ring of hunger"), T('=', RG_MONSTER_CREATION, "ring of monster creation"),
-    T('=', RG_BERZERKING, "ring of berzerking"), T('=', RG_REGENERATION, "ring of regeneration"),
+    T('=', RG_BERSERKING, "ring of berserking"), T('=', RG_REGENERATION, "ring of regeneration"),
     T('=', RG_SEARCHING, "ring of searching"), T('=', RG_SEE_INVISIBLE, "ring of see invisible"),
     T('=', RG_STEALTH, "ring of stealth"), T('=', RG_ANOTHER_CHANCE, "ring of another chance"),
     T('=', RG_POISON_RESISTANCE, "ring of poison resistance"), T('=', RG_FIRE_AND_COLD_RESISTANCE, "ring of fire and cold resistance"),

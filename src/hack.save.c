@@ -31,7 +31,7 @@
 static const char *const potion_app_init[NOBJ] = {"ebony", "magenta", "clear", "emerald", "ruby", "swirly", "white", "yellow", "purple", "puce", "pink", "smokey", "glowing", "bubbly", "orange", "violet", "grey", "light green"};
 static const char *const scroll_app_init[NOBJ] = {"Velox Neb", "Temov", "Garven Deh", "Zelgo Mer", "Andova Begarin", "Elam Ebow", "Kernod Wel", "Tharr", "Venzar Borgavve", "Elbib Yloh", "Verr Yed Horre", "Juyed Awk Yacc", "Hackem Muche", "Lep Gex Ven Zea", "Daiyen Fooels", "Afkpu Zejotydin", "Amgems Slak", "Orkael"};
 static const char *const wand_app_init[NOBJ] = {"oak", "ash", "pine", "maple", "balsa", "steel", "aluminum", "iron", "brass", "silver", "copper", "ebony", "runed", "short", "curved", "marble", "ivory", "bone"};
-static const char *const ring_app_init[NOBJ] = {"opal", "blackened", "ivory", "granite", "silver", "ruby", "jade", "diamond", "copper", "gold", "shining", "tiger eye", "agate", "moonstone", "sapphire", "pearl", "topaz", "black onix"};
+static const char *const ring_app_init[NOBJ] = {"opal", "blackened", "ivory", "granite", "silver", "ruby", "jade", "diamond", "copper", "gold", "shining", "tiger eye", "agate", "moonstone", "sapphire", "pearl", "topaz", "black onyx"};
 
 static int sfd;
 static int save_failed;

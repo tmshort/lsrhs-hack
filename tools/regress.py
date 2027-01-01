@@ -14,10 +14,10 @@ Exit status 0 if every compared screen is identical.
 
 Optional words after the five fields of a line in sessions/manifest.txt:
    moves=orig     run the new build with the original CP437 MOVES (../MOVES) instead of data/moves
-   ignore=TEXT    rows that contain TEXT (no spaces) in both screens are not compared (an intended difference)
+   ignore=A,B,..  rows that contain one of the markers A, B ... (no spaces or commas) in both screens are not compared (an intended difference)
    exit=1         the game ends in this session: the last screen is the one after it exited, which the port scrolls up one
                   line and leaves the cursor on the bottom row (so the shell prompt starts on a fresh line)"""
-import argparse, json, os, shutil, subprocess, sys
+import argparse, json, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -74,14 +74,40 @@ def run_new(s):
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     return out
 
+# Spelling mistakes of HACK.EXE that this reconstruction corrects on purpose (analysis/NOTES_integration.md, items 14 and 15).  The EXE's
+# screens are corrected the same way before they are compared, and the cursor column is moved when the text in front of it changes length.
+EXE_TYPOS = [("Its cursed!", "It's cursed!"), ("wizzes", "whizzes"), ("eyes gaze", "eye's gaze"), ("kriptonite", "kryptonite"),
+             ("black onix", "black onyx"), ("berzerking", "berserking"), ("ressurection", "resurrection")]
+
+def fix_exe_typos(screen):
+    """The text of one screen snapshot (25 rows, then 'cursor=(x,y)') with the EXE's spelling mistakes corrected."""
+    rows = screen.split('\n')
+    m = re.match(r'cursor=\((\d+),(\d+)\)$', rows[-1])
+    cx, cy = (int(m.group(1)), int(m.group(2))) if m else (-1, -1)
+    for old, new in EXE_TYPOS:
+        for r in range(len(rows) - 1):
+            i = rows[r].find(old)
+            while i >= 0:
+                if r == cy and i < cx:
+                    cx += len(new) - len(old)
+                rows[r] = rows[r][:i] + new + rows[r][i + len(old):]
+                i = rows[r].find(old, i + len(new))
+    if m:
+        rows[-1] = 'cursor=(%d,%d)' % (cx, cy)
+    return '\n'.join(rows)
+
+def ignored(s, row):
+    """True if the row contains one of the session's ignore markers (ignore=A,B,...)."""
+    return any(m and m in row for m in s['ignore'].split(','))
+
 def check(s, g, npath):
-    E = json.load(open(g)); N = json.load(open(npath))
+    E = [fix_exe_typos(x) for x in json.load(open(g))]; N = json.load(open(npath))
     lim = s['limit'] or min(len(E), len(N))
     for i in range(min(lim, len(E), len(N))):
         e, n = E[i], N[i]
         if s['ignore']:                                   # blank the rows that are meant to differ
-            e = '\n'.join('' if s['ignore'] in r else r for r in e.split('\n'))
-            n = '\n'.join('' if s['ignore'] in r else r for r in n.split('\n'))
+            e = '\n'.join('' if ignored(s, r) else r for r in e.split('\n'))
+            n = '\n'.join('' if ignored(s, r) else r for r in n.split('\n'))
         if s['exits'] and i == min(lim, len(E), len(N)) - 1:   # the screen after the game exited: the port scrolled it up a line
             e = '\n'.join(e.split('\n')[1:25] + [''])          # (the cursor line is not compared: it is parked at the bottom row)
             n = '\n'.join(n.split('\n')[:25])
@@ -92,7 +118,7 @@ def check(s, g, npath):
         if s['exits'] and i == min(lim, len(E), len(N)) - 1:
             continue
         for r in range(25):
-            if s['ignore'] and s['ignore'] in E[i].split('\n')[r]:
+            if s['ignore'] and ignored(s, E[i].split('\n')[r]):
                 continue
             if EA[i][r * 80:(r + 1) * 80] != NA[i][r * 80:(r + 1) * 80]:
                 cols = [c for c in range(80) if EA[i][r * 80 + c] != NA[i][r * 80 + c]]

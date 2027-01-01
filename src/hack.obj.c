@@ -59,7 +59,7 @@ int *ring_slot(int otyp)
     case RG_AGGRAVATE_MONSTER:  return &u_aggravate;
     case RG_HUNGER:  return &u_hunger_ring;
     case RG_MONSTER_CREATION:  return &u_monster_creation;
-    case RG_BERZERKING:  return &u_berserk;
+    case RG_BERSERKING:  return &u_berserk;
     case RG_REGENERATION:  return &u_regeneration;
     case RG_SEARCHING:  return &u_searching;
     case RG_SEE_INVISIBLE:  return &u_see_invisible;
@@ -272,7 +272,7 @@ void buzz(int type, pos_t pos, int delta, int range)
                         if (u_hp < 1)
                             killer = ray_name[type];
                     } else {
-                        pline("The %s wizzes by you!", ray_name[type]);
+                        pline("The %s whizzes by you!", ray_name[type]);
                     }
                 }
             } else if (rn2(20) < 24 - MON_DEFENSE(mp)) {
@@ -463,14 +463,14 @@ int cantdrop(struct obj *obj)
     }
     if (obj == uwep) {
         if (obj->ofl & OF_CURSED) {
-            pline("Its cursed!  You can't.");
+            pline("It's cursed!  You can't.");
             return 1;
         }
         uwep = NULL;
     }
     if (obj == uarms) {
         if (obj->ofl & OF_CURSED) {
-            pline("Its cursed!  You can't.");
+            pline("It's cursed!  You can't.");
             return 1;
         }
         u_ac -= obj_spe(obj) + 2;

@@ -174,7 +174,7 @@ static void spring_trap(pos_t newpos, struct trap *trap)
     case TR_DART:
         n = d(dlevel / 5 + 1, 3);
         if (mhitu_roll(16, n, 1) == 0) {
-            pline("A dart wizzes by you and vanishes!");
+            pline("A dart whizzes by you and vanishes!");
         } else {
             pline("You get hit by a dart!");
             if (rn2(6 - dlevel / 10) == 0) poisoned("dart");

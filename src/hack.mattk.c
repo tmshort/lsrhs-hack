@@ -191,7 +191,7 @@ static int evil_eye_hook(int when)
     } else if (when == 0) {
         if ((LEVL(mtmp->mpos).fl & CF_CANSEE) != 0 && multi >= 0 && u_magic_prot == 0) {
             if (rn2(3) == 0) {
-                monnam("You are frozen by %s%ss gaze!", mtmp);
+                monnam("You are frozen by %s%s's gaze!", mtmp);
                 nomul(-rn1(10, 5));
             }
         }

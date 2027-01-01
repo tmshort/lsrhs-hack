@@ -20,7 +20,7 @@ r41         10:00:00.00   0     0    0
 r44         07:07:07.07   0     0    0
 r33         12:34:56.78   0     0    0
 # The help screen (the '?' command, paged with spaces): reads data/moves
-help        12:00:00.00   0     0    0    ignore=Letters
+help        12:00:00.00   0     0    0    ignore=Letters,(T)ake,(t)hrow,carried,weapon,Repeat,notakeask*,(p)ay,score
 # The same with the original CP437 MOVES: must match HACK.EXE exactly (tests the pass-through in port_text_to_cp437)
 helporig    12:00:00.00   0     0    0    moves=orig
 # Buy a tinderbox, lantern and oil, fill and light the lantern, wait 45 turns: its timer fires (lamp_tick) after 35

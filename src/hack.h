@@ -251,7 +251,7 @@ enum {                       /* rings (olet '='): index of ring_name[] */
     RG_AGGRAVATE_MONSTER = 1,
     RG_HUNGER = 2,
     RG_MONSTER_CREATION = 3,
-    RG_BERZERKING = 4,
+    RG_BERSERKING = 4,
     RG_REGENERATION = 5,
     RG_SEARCHING = 6,
     RG_SEE_INVISIBLE = 7,
@@ -317,7 +317,7 @@ enum {                       /* food (olet '%'): index of foodname[] */
 };
 enum {                       /* keys (olet ','): the material */
     KY_BRASS = 0,
-    KY_KRIPTONITE = 1,
+    KY_KRYPTONITE = 1,
     KY_IRON = 2,
     KY_SILVER = 3,
     KY_GLASS = 4,
@@ -538,7 +538,7 @@ extern int u_teleportitis;  /* DS:48a6 ring of teleportation: random teleports (
 extern int u_aggravate;  /* DS:48a8 ring of aggravate monster */
 extern int u_hunger_ring;  /* DS:48aa ring of hunger */
 extern int u_monster_creation;  /* DS:48ac ring of monster creation: halves the random-spawn interval */
-extern int u_berserk;  /* DS:48ae ring of berzerking */
+extern int u_berserk;  /* DS:48ae ring of berserking */
 extern int u_regeneration;  /* DS:48b0 ring of regeneration */
 extern int u_searching;  /* DS:48b2 ring of searching: search every turn */
 extern int u_see_invisible;  /* DS:48b4 ring of see invisible */

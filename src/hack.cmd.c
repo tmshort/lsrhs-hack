@@ -618,7 +618,7 @@ int dowear(struct obj *obj)                        /* EXE f106c */
         u_ac += 2;
     } else {
         if ((uarms->ofl & OF_CURSED) != 0) {
-            pline("Its cursed!  You can't.");
+            pline("It's cursed!  You can't.");
             return 0;
         }
         u_ac -= obj_spe(uarms);
@@ -801,7 +801,7 @@ int douse(struct obj *obj)                         /* EXE f1374 */
     case ')':
         if (obj == uwep) {
             if ((obj->ofl & OF_CURSED) != 0) {
-                pline("Its cursed!  You can't.");
+                pline("It's cursed!  You can't.");
             } else {
                 uwep = NULL;
                 prinv(obj);
@@ -815,7 +815,7 @@ int douse(struct obj *obj)                         /* EXE f1374 */
             doremove(NULL);
         } else if (obj == uarms) {
             if ((obj->ofl & OF_CURSED) != 0) {
-                pline("Its cursed!  You can't.");
+                pline("It's cursed!  You can't.");
             } else {
                 u_ac -= obj_spe(obj) + 2;
                 redraw_flags |= REDRAW_AC;
@@ -845,7 +845,7 @@ int douse(struct obj *obj)                         /* EXE f1374 */
  * 0x14cf  lock/unlock a door with a key
  * --------------------------------------------------------------------------------------- */
 /* Which room's doors a key opens (the EXE's rule).  The six ordinary keys (brass .. copper) open only the doors of a
- * room whose type has the key's number (brass: ROOM_ORDINARY, kriptonite: ROOM_SHOP, iron: ROOM_WALLS, silver:
+ * room whose type has the key's number (brass: ROOM_ORDINARY, kryptonite: ROOM_SHOP, iron: ROOM_WALLS, silver:
  * ROOM_LOCK_ENTRY, glass: ROOM_LOCK_EXIT, copper: ROOM_COLORS).  The skeleton key opens any room of an even type and the
  * magic key any room of an odd type. */
 static int key_fits_room(const struct obj *key, const struct room *r)
@@ -911,7 +911,7 @@ int dolist(struct obj *obj)                        /* EXE f15f7 */
 int dotakeoff(struct obj *obj)                     /* EXE f1604 */
 {
     if ((obj->ofl & OF_CURSED) != 0) {
-        pline("Its cursed!  You can't.");
+        pline("It's cursed!  You can't.");
         return 0;
     }
     if (obj == uleft)
@@ -1011,7 +1011,7 @@ int doremove(struct obj *unused_obj UNUSED)                                 /* E
         prinv_wearing(a);
         return 0;
     }
-    pline("Its cursed!  You can't.");
+    pline("It's cursed!  You can't.");
     return 0;
 }
 
@@ -1226,7 +1226,7 @@ int doeat(struct obj *obj)                         /* EXE f1ca4 */
 int dowield(struct obj *obj)                       /* EXE f1e7f */
 {
     if (uwep != NULL && (uwep->ofl & OF_CURSED) != 0) {
-        pline("Its cursed!  You can't.");
+        pline("It's cursed!  You can't.");
         return 0;
     }
     if (obj->olet == '"' || obj->olet == '[') {

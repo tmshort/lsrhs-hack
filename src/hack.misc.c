@@ -1411,7 +1411,7 @@ static void shop_give(const struct shopitem *it)
         int t = rn2(NOBJ);
         obj->otyp = (unsigned char)t;
         objknown[t] |= ID_RING;
-        if (t <= RG_BERZERKING) {
+        if (t <= RG_BERSERKING) {
             obj->ofl |= OF_CURSED;
         } else if (t > RG_ADORNMENT) {
             int v = (t == RG_INCREASE_HIT_POINTS) ? rn1(5, 3) : rnd(3);

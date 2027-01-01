@@ -56,7 +56,7 @@ const char *const wand_name[NOBJ] = {
     "sleep", "cold", "death"
 };
 const char *const ring_name[NOBJ] = {
-    "teleportation", "aggravate monster", "hunger", "monster creation", "berzerking",
+    "teleportation", "aggravate monster", "hunger", "monster creation", "berserking",
     "regeneration", "searching", "see invisible", "stealth", "another chance",
     "poison resistance", "fire and cold resistance", "protection from magic", "adornment",
     "gain strength", "increase damage", "protection", "increase hit points"
@@ -64,7 +64,7 @@ const char *const ring_name[NOBJ] = {
 
 /* DS:3092 key materials (',' class), indexed by otyp 0..7 */
 static const char *const key_adj[8] = {
-    "brass", "kriptonite", "iron", "silver", "glass", "copper", "skeleton", "magic"
+    "brass", "kryptonite", "iron", "silver", "glass", "copper", "skeleton", "magic"
 };
 /* DS:304a tool descriptions (singular, complete sentence), otyp 0..6 */
 static const char *const tool_desc[7] = {
@@ -832,7 +832,7 @@ struct obj *mkobj(int cls)   /* EXE fcdee */
         otyp = pick_by_prob(ring_prob);
         o->otyp = (unsigned char)otyp;
         t = otyp;
-        if (t <= RG_BERZERKING) {
+        if (t <= RG_BERSERKING) {
             o->ofl |= OF_CURSED;
         } else if (t > RG_ADORNMENT) {
             if (t == RG_INCREASE_HIT_POINTS)

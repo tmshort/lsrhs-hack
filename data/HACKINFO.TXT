@@ -185,7 +185,7 @@ Items:
 	poison resistance -> protects you from poison (most of the time)
 	protection from magic -> protects you from magic missiles, paralysis, stoning and rust
 	aggravate monster -> aggravates monsters, cursed
-	berzerking -> won't let you stop fighting, cursed
+	berserking -> won't let you stop fighting, cursed
 	increase damage -> increases damage, may be cursed
 	create monster -> creates monsters, cursed
 ^ - Traps (invisible until found or set off)
@@ -229,6 +229,8 @@ Special Rooms:
 		Paul's Potionary -> buy potions
 
 Commands:
+Movement: lowercase letters (h j k l y u b n) walk one step (a count repeats it), UPPERCASE letters run, and
+Ctrl-letters run but not around corners.
 A - NUL
 B - run SW
 C - NUL
@@ -296,32 +298,32 @@ $ - tell score
 ! - Run a shell
 <RETURN> - clear upper line
 <SPACE> - clear upper line
-<BACKSPACE> run W
+<BACKSPACE> run W (not around corners)
 ^A - NUL
-^B - run SW
+^B - run SW (not around corners)
 ^C - quit
 ^D - quit
 ^E - NUL
 ^F - NUL
 ^G - NUL
-^H - run W
+^H - run W (not around corners)
 ^I - tell unpaid (i)tems
-^J - run S
-^K - run N
-^L - run E
+^J - run S (not around corners)
+^K - run N (not around corners)
+^L - run E (not around corners)
 ^M - NUL
-^N - run SE
+^N - run SE (not around corners)
 ^O - NUL
 ^P - (p)rint last line on upper line
 ^Q - NUL
 ^R - (r)edraw screen
 ^S - NUL
 ^T - NUL
-^U - run NE
+^U - run NE (not around corners)
 ^V - (v)ersion of hack (1.21 is the most current)
 ^W - NUL
 ^X - NUL
-^Y - run NW
+^Y - run NW (not around corners)
 ^Z - NUL
 
 OPTIONS (inverse)
