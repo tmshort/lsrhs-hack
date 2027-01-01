@@ -883,7 +883,7 @@ static int dolock(struct obj *key)                        /* EXE f14cf */
             return 0;
     }
     door = u_pos + u_dir;
-    if ((levl[door].fl & CF_TYPE) != CT_DOOR) {
+    if (cell_typ(door) != CT_DOOR) {
         pline("There's no door there.");
         return 0;
     }

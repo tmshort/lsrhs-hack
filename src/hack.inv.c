@@ -1020,7 +1020,7 @@ static void refresh_floor_cb(pos_t p)   /* EXE fd4a8 */
  * needed.  (EXE "newsym".)  EXE fd4cf */
 void newsym(pos_t p)   /* EXE fd4cf */
 {
-    int typ = levl[p].fl & CF_TYPE;
+    int typ = (int)cell_typ(p);               /* 0 (stone) for a cell outside the map: west of x = 0, which digging can reach */
     struct monst *m;
 
     if (typ == CT_STONE || (typ < CT_DOOR && (levl[u_pos].fl & CF_TYPE) == CT_CORR))
@@ -1107,7 +1107,9 @@ void show_background(pos_t p)   /* EXE fd748 */
 /* Unless both p and the cell behind the hero (u_pos - direction) are lit, unsee_cell p.  EXE fd791 */
 void maybe_unsee(pos_t p)   /* EXE fd791 */
 {
-    if ((levl[p].fl & CF_LIT) == 0 || (levl[u_pos - u_dir].fl & CF_LIT) == 0)
+    if (p < 0 || p >= NCELLS)
+        return;
+    if ((levl[p].fl & CF_LIT) == 0 || (cell_fl(u_pos - u_dir) & CF_LIT) == 0)
         unsee_cell(p);
 }
 
