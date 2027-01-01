@@ -1686,9 +1686,10 @@ int dodrop(struct obj *obj)                        /* EXE f27a4 */
     wt = obj_weight(obj);
     u_wtcur -= wt;
     if (u_swallowed == 0) {
+        char olet = obj->olet;                 /* addobj may merge obj into a stack and free it */
         addobj(obj, &fobj, u_pos);
         if (u_invisible != 0)
-            set_glyph(u_pos, obj->olet);
+            set_glyph(u_pos, olet);
     } else {
         struct obj *loot = (u_stuck)->minvent;
         addobj(obj, &loot, 0);
