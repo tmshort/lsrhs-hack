@@ -83,7 +83,7 @@ check: levtest timertest objtest attacktest fuzz
 
 # save and restore round trip (needs python3 with pyte: pip install pyte).  Seeds 2 and 3 end with a save that restores; 1 does not
 check-save: hack
-	@set -e; for sd in 2 3; do $(PYTHON) tools/savetest.py ./hack $$sd | tail -1; done
+	@set -e; for sd in 2 3; do $(PYTHON) tools/savetest.py ./hack $$sd; done     # no pipe: its exit status must count
 
 # build with the HACK_DOSTIME test hook for comparison against HACK.EXE: ./hack_test
 testbin:
