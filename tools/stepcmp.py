@@ -6,6 +6,8 @@
 """Run HACK.EXE (emulated) and ./hack_test with the same keys and report the first keystroke
 after which the screens differ.   usage: stepcmp.py 'KEYS' [--time H:M:S.C] [--show N]"""
 import argparse, json, os, shutil, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from regress import fix_exe_typos        # the EXE's spelling mistakes that are corrected on purpose
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 py = os.path.join(root, '.venv/bin/python')
 testbin = os.path.join(root, os.environ.get('HACK_TESTBIN', 'hack_test'))      # `make coverage` runs these tools on hack_cov
@@ -26,7 +28,7 @@ if a.dive: os.environ['HACK_DIVE'] = a.dive
 else: os.environ.pop('HACK_DIVE', None)
 subprocess.run([py, root + '/tools/ptyrun.py', '--bin', testbin, '--dir', run + '/new', '--keys', a.keys,
                 '--time', a.time, '--env', a.env + ('' if not a.godhp else ''), '--snap', run + '/new.json', '--delay', a.delay], stdout=subprocess.DEVNULL, stderr=open(run + '/new.err', 'w'))
-E = json.load(open(run + '/exe.json')); N = json.load(open(run + '/new.json'))
+E = [fix_exe_typos(x) for x in json.load(open(run + '/exe.json'))]; N = json.load(open(run + '/new.json'))
 print('snapshots: exe=%d new=%d' % (len(E), len(N)))
 def state_report():
     if os.path.exists(run + '/exe.state') and os.path.exists(run + '/new.state'):
