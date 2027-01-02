@@ -11,6 +11,15 @@ seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 d = os.getcwd() + "/run/save_%d" % seed
 shutil.rmtree(d, ignore_errors=True); os.makedirs(d); shutil.copy("data/moves", d + "/moves")
 
+def try_again():
+    """The hero died (or left) before the save.  Every game is different (the clock seeds it), so play another one, a few times."""
+    n = int(os.environ.get("SAVETEST_TRY", "1"))
+    if n >= 8:
+        sys.exit("FAILED: %d games ended before they could be saved" % n)
+    print("the game ended before it could be saved: trying another one", flush=True)
+    os.environ["SAVETEST_TRY"] = str(n + 1)
+    os.execv(sys.executable, [sys.executable] + sys.argv)
+
 def session(keys, wait_exit=False, nrand=0):
     pid, fd = pty.fork()
     if pid == 0:
@@ -96,7 +105,7 @@ before = last_status(out)
 send(b"%"); drain(0.4)                                   # "You are ... hungry": reads the hunger timer
 hunger_before = top_line(out)
 if not send(b"S"):
-    sys.exit("SKIP: the game ended before it could be saved")
+    try_again()
 drain(0.8)
 time.sleep(0.3); drain(0.3)
 p, st = os.waitpid(pid, os.WNOHANG)
@@ -106,6 +115,8 @@ print("save exit   :", st if p else "still running", "| files:", files)
 if not p:
     os.kill(pid, signal.SIGKILL); os.waitpid(pid, 0)
     sys.exit("save did not exit")
+if "hack.sav" not in files and "hack.lst" in files:      # a score, no save: the game was over
+    try_again()
 t2, s2 = session(["%"], wait_exit=False)
 after = last_status(t2)
 hunger_after = top_line(t2)

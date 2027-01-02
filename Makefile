@@ -87,7 +87,8 @@ check: levtest timertest objtest attacktest crashtest fuzz
 	done
 	@echo "check: ok"
 
-# save and restore round trip (needs python3 with pyte: pip install pyte).  Seeds 2 and 3 end with a save that restores; 1 does not
+# save and restore round trip (needs python3 with pyte: pip install pyte).  Two games; one that
+# ends before the save is replaced by another
 check-save: hack
 	@set -e; for sd in 2 3; do $(PYTHON) tools/savetest.py ./hack $$sd; done     # no pipe: its exit status must count
 
